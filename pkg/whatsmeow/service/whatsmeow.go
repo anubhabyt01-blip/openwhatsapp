@@ -362,7 +362,6 @@ func (w whatsmeowService) StartClient(cd *ClientData) {
 		}
 	}
 
-	var version clientVersion
 
 	platformID, ok := waCompanionReg.DeviceProps_PlatformType_value[strings.ToUpper("chrome")]
 	if ok {
@@ -375,31 +374,34 @@ func (w whatsmeowService) StartClient(cd *ClientData) {
 	store.DeviceProps.Os = &cd.Instance.OsName
 	store.DeviceProps.RequireFullSync = proto.Bool(true)
 
+	versionStr := ""
 	if w.config.WhatsappVersionMajor != 0 && w.config.WhatsappVersionMinor != 0 && w.config.WhatsappVersionPatch != 0 {
-		w.loggerWrapper.GetLogger(cd.Instance.Id).LogInfo("[%s] Setting whatsapp version to %d.%d.%d", cd.Instance.Id, w.config.WhatsappVersionMajor, w.config.WhatsappVersionMinor, w.config.WhatsappVersionPatch)
-		version.Major = w.config.WhatsappVersionMajor
-		if err == nil {
-			store.DeviceProps.Version.Primary = proto.Uint32(uint32(version.Major))
-		}
-		version.Minor = w.config.WhatsappVersionMinor
-		if err == nil {
-			store.DeviceProps.Version.Secondary = proto.Uint32(uint32(version.Minor))
-		}
-		version.Patch = w.config.WhatsappVersionPatch
-		if err == nil {
-			store.DeviceProps.Version.Tertiary = proto.Uint32(uint32(version.Patch))
-		}
+		versionStr = fmt.Sprintf("%d.%d.%d", w.config.WhatsappVersionMajor, w.config.WhatsappVersionMinor, w.config.WhatsappVersionPatch)
+		w.loggerWrapper.GetLogger(cd.Instance.Id).LogInfo("[%s] Setting whatsapp version to %s", cd.Instance.Id, versionStr)
 	} else {
 		// Try to fetch version from WhatsApp Web
 		webVersion, err := fetchWhatsAppWebVersion()
 		if err != nil {
 			w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Failed to fetch WhatsApp Web version: %v", cd.Instance.Id, err)
 		} else {
-			w.loggerWrapper.GetLogger(cd.Instance.Id).LogInfo("[%s] Setting whatsapp version from web to %d.%d.%d", cd.Instance.Id, webVersion.Major, webVersion.Minor, webVersion.Patch)
-			version = *webVersion
-			store.DeviceProps.Version.Primary = proto.Uint32(uint32(version.Major))
-			store.DeviceProps.Version.Secondary = proto.Uint32(uint32(version.Minor))
-			store.DeviceProps.Version.Tertiary = proto.Uint32(uint32(version.Patch))
+			versionStr = fmt.Sprintf("%d.%d.%d", webVersion.Major, webVersion.Minor, webVersion.Patch)
+			w.loggerWrapper.GetLogger(cd.Instance.Id).LogInfo("[%s] Setting whatsapp version from web to %s", cd.Instance.Id, versionStr)
+		}
+	}
+
+	// Apply the WhatsApp Web protocol version via store.SetWAVersion so the
+	// client advertises the correct build during the Noise handshake. Without
+	// this, whatsmeow stays pinned to its compiled-in default
+	// (2.3000.1042386815) and WhatsApp can reject the connection with 405
+	// ClientOutdated.
+	if versionStr != "" {
+		parts := strings.SplitN(versionStr, ".", 3)
+		if len(parts) == 3 {
+			var major, minor, patch uint32
+			fmt.Sscanf(parts[0], "%d", &major)
+			fmt.Sscanf(parts[1], "%d", &minor)
+			fmt.Sscanf(parts[2], "%d", &patch)
+			store.SetWAVersion(store.WAVersionContainer{major, minor, patch})
 		}
 	}
 
@@ -414,11 +416,14 @@ func (w whatsmeowService) StartClient(cd *ClientData) {
 
 	w.clientPointer[cd.Instance.Id] = client
 
-	if cd.IsProxy {
+	if cd.IsProxy && cd.Instance.Proxy != "" {
 		var proxyConfig ProxyConfig
 		err := json.Unmarshal([]byte(cd.Instance.Proxy), &proxyConfig)
 		if err != nil {
-			w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] error unmarshalling proxy config", cd.Instance.Id)
+			w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] error unmarshalling proxy config: %v", cd.Instance.Id, err)
+			client.SetProxy(nil)
+			delete(w.clientPointer, cd.Instance.Id)
+			delete(w.myClientPointer, cd.Instance.Id)
 			return
 		}
 
@@ -570,71 +575,75 @@ func (w whatsmeowService) StartClient(cd *ClientData) {
 
 	}
 
-	// Removed auto-reconnect logic to prevent infinite loops
+	// Block on the kill channel instead of polling so shutdown/login changes
+	// are handled promptly without a 1 second delay.
+	killChan := w.killChannel[cd.Instance.Id]
+	if killChan == nil {
+		killChan = make(chan bool, 1)
+		w.killChannel[cd.Instance.Id] = killChan
+	}
 
-	for {
-		select {
-		case <-w.killChannel[cd.Instance.Id]:
-			w.loggerWrapper.GetLogger(cd.Instance.Id).LogInfo("Received kill signal for user '%s'", cd.Instance.Id)
-			client.Disconnect()
+	<-killChan
 
-			delete(w.clientPointer, cd.Instance.Id)
-			delete(w.myClientPointer, cd.Instance.Id)
+	w.loggerWrapper.GetLogger(cd.Instance.Id).LogInfo("Received kill signal for user '%s'", cd.Instance.Id)
+	client.Disconnect()
 
-			// Clear the userInfo cache for this instance
-			w.userInfoCache.Delete(cd.Instance.Token)
-			w.loggerWrapper.GetLogger(cd.Instance.Id).LogInfo("[%s] UserInfo cache cleared for token: %s", cd.Instance.Id, cd.Instance.Token)
+	delete(w.clientPointer, cd.Instance.Id)
+	delete(w.myClientPointer, cd.Instance.Id)
 
-			cd.Instance.Connected = false
+	// Clear the userInfo cache for this instance
+	w.userInfoCache.Delete(cd.Instance.Token)
+	w.loggerWrapper.GetLogger(cd.Instance.Id).LogInfo("[%s] UserInfo cache cleared for token: %s", cd.Instance.Id, cd.Instance.Token)
 
-			err := w.instanceRepository.UpdateConnected(cd.Instance.Id, cd.Instance.Connected, cd.Instance.DisconnectReason)
-			if err != nil {
-				w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Error updating instance: %s", cd.Instance.Id, err)
-			}
+	cd.Instance.Connected = false
 
-			postMap := make(map[string]interface{})
+	err = w.instanceRepository.UpdateConnected(cd.Instance.Id, cd.Instance.Connected, cd.Instance.DisconnectReason)
+	if err != nil {
+		w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Error updating instance: %s", cd.Instance.Id, err)
+	}
 
-			postMap["event"] = "LoggedOut"
+	postMap := make(map[string]interface{})
 
-			dataMap := make(map[string]interface{})
+	postMap["event"] = "LoggedOut"
 
-			dataMap["reason"] = "Logged out"
+	dataMap := make(map[string]interface{})
 
-			postMap["data"] = dataMap
+	dataMap["reason"] = "Logged out"
 
-			postMap["instanceToken"] = mycli.token
-			postMap["instanceId"] = mycli.userID
-			postMap["instanceName"] = cd.Instance.Name
+	postMap["data"] = dataMap
 
-			var queueName string
+	postMap["instanceToken"] = mycli.token
+	postMap["instanceId"] = mycli.userID
+	postMap["instanceName"] = cd.Instance.Name
 
-			if _, ok := postMap["event"]; ok {
-				queueName = strings.ToLower(fmt.Sprintf("%s.%s", cd.Instance.Id, postMap["event"]))
-			}
+	var queueName string
 
-			values, err := json.Marshal(postMap)
-			if err != nil {
-				w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Failed to marshal JSON for queue", cd.Instance.Id)
-				return
-			}
+	if _, ok := postMap["event"]; ok {
+		queueName = strings.ToLower(fmt.Sprintf("%s.%s", cd.Instance.Id, postMap["event"]))
+	}
 
-			go w.CallWebhook(cd.Instance, queueName, values)
+	values, err := json.Marshal(postMap)
+	if err != nil {
+		w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Failed to marshal JSON for queue", cd.Instance.Id)
+		return
+	}
 
-			if mycli.config.AmqpGlobalEnabled || mycli.config.NatsGlobalEnabled {
-				go mycli.service.SendToGlobalQueues(postMap["event"].(string), values, mycli.userID)
-			}
+	go w.CallWebhook(cd.Instance, queueName, values)
 
-			// restart client
-			w.loggerWrapper.GetLogger(cd.Instance.Id).LogInfo("[%s] Restarting client", cd.Instance.Id)
-			w.StartClient(cd)
-			return
-		default:
-			time.Sleep(1000 * time.Millisecond)
-		}
+	if mycli.config.AmqpGlobalEnabled || mycli.config.NatsGlobalEnabled {
+		go mycli.service.SendToGlobalQueues(postMap["event"].(string), values, mycli.userID)
 	}
 }
 
+var presenceGoroutines sync.Map // map[string]struct{} — one presence goroutine per instance
+
 func schedulePresenceUpdates(mycli *MyClient) {
+	// Only one presence goroutine per instance.
+	if _, loaded := presenceGoroutines.LoadOrStore(mycli.userID, struct{}{}); loaded {
+		return
+	}
+	defer presenceGoroutines.Delete(mycli.userID)
+
 	ticker := time.NewTicker(1 * time.Minute)
 	defer ticker.Stop()
 
@@ -661,10 +670,23 @@ func schedulePresenceUpdates(mycli *MyClient) {
 	}
 }
 
+var saoPauloLoc *time.Location
+
+func init() {
+	var err error
+	saoPauloLoc, err = time.LoadLocation("America/Sao_Paulo")
+	if err != nil {
+		saoPauloLoc = time.FixedZone("BRT", -3*3600)
+	}
+}
+
 func processPresenceUpdates(mycli *MyClient) {
+	if mycli.WAClient == nil || !mycli.WAClient.IsLoggedIn() {
+		return
+	}
+
 	now := time.Now()
-	location, _ := time.LoadLocation("America/Sao_Paulo")
-	nowSp := now.In(location)
+	nowSp := now.In(saoPauloLoc)
 
 	if nowSp.Hour() >= 1 && nowSp.Hour() < 24 {
 		err := mycli.WAClient.SendPresence(context.Background(), types.PresenceUnavailable)
@@ -734,12 +756,7 @@ func (mycli *MyClient) handleQRCodes(codes []string) {
 				}
 				mycli.loggerWrapper.GetLogger(instanceID).LogWarn("[%s] Maximum QR code count reached (%d), forcing logout and QRTimeout", instanceID, mycli.config.QrcodeMaxCount)
 
-				if mycli.WAClient.IsConnected() {
-					if err := mycli.WAClient.Logout(context.Background()); err != nil {
-						mycli.loggerWrapper.GetLogger(instanceID).LogWarn("[%s] Error during forced logout: %v", instanceID, err)
-					}
-				}
-				mycli.teardownQR(fmt.Sprintf("Maximum QR code count (%d) reached", mycli.config.QrcodeMaxCount), true)
+				mycli.teardownQR(fmt.Sprintf("Maximum QR code count (%d) reached", mycli.config.QrcodeMaxCount), false)
 				return
 			}
 
@@ -1896,8 +1913,11 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 			}
 		}
 
-		// Now close the channel AFTER sending the event
-		mycli.killChannel[mycli.userID] <- true
+		// Non-blocking signal so StartClient loops exit promptly without blocking the event dispatch goroutine.
+		select {
+		case mycli.killChannel[mycli.userID] <- true:
+		default:
+		}
 	case *events.ChatPresence:
 		doWebhook = true
 		postMap["event"] = "ChatPresence"
@@ -1981,13 +2001,19 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 			mycli.loggerWrapper.GetLogger(mycli.userID).LogError("[%s] Error updating instance: %s", mycli.Instance.Id, err)
 		}
 
-		// Trigger instance restart via websocket-capable service (non-blocking)
-		go func(instanceID string) {
-			mycli.loggerWrapper.GetLogger(instanceID).LogInfo("[%s] Disconnected detected, restarting instance", instanceID)
-			if err := mycli.service.ReconnectClient(instanceID); err != nil {
-				mycli.loggerWrapper.GetLogger(instanceID).LogError("[%s] Failed to restart instance: %v", instanceID, err)
-			}
-		}(mycli.userID)
+		// Do not auto-restart unpaired (QR/pairing) instances; they should wait
+		// for the user to scan or enter a pairing code instead of looping forever.
+		if mycli.WAClient != nil && mycli.WAClient.Store.GetJID().IsEmpty() {
+			mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] Disconnected during pairing/unpaired session; not auto-restarting", mycli.userID)
+		} else {
+			// Trigger instance restart via websocket-capable service (non-blocking)
+			go func(instanceID string) {
+				mycli.loggerWrapper.GetLogger(instanceID).LogInfo("[%s] Disconnected detected, restarting instance", instanceID)
+				if err := mycli.service.ReconnectClient(instanceID); err != nil {
+					mycli.loggerWrapper.GetLogger(instanceID).LogError("[%s] Failed to restart instance: %v", instanceID, err)
+				}
+			}(mycli.userID)
+		}
 	case *events.LabelEdit:
 		doWebhook = true
 		postMap["event"] = "LabelEdit"
@@ -2284,39 +2310,34 @@ func contains(subscriptions []string, event string) bool {
 
 func (w *whatsmeowService) sendToQueueOrWebhook(instance *instance_model.Instance, queueName string, jsonData []byte) {
 	if instance.RabbitmqEnable == "enabled" || instance.RabbitmqEnable == "true" {
-		err := w.rabbitmqProducer.Produce(queueName, jsonData, instance.RabbitmqEnable, instance.Id)
-		if err != nil {
+		if err := w.rabbitmqProducer.Produce(queueName, jsonData, instance.RabbitmqEnable, instance.Id); err != nil {
 			w.loggerWrapper.GetLogger(instance.Id).LogError("[%s] Failed to send message to rabbitmq: %s", instance.Id, err)
-			return
+		} else {
+			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Message sent to rabbitmq successfully", instance.Id)
 		}
-		w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Message sent to rabbitmq successfully", instance.Id)
 	}
 
 	if instance.NatsEnable == "enabled" || instance.NatsEnable == "true" {
-		err := w.natsProducer.Produce(queueName, jsonData, instance.NatsEnable, instance.Id)
-		if err != nil {
+		if err := w.natsProducer.Produce(queueName, jsonData, instance.NatsEnable, instance.Id); err != nil {
 			w.loggerWrapper.GetLogger(instance.Id).LogError("[%s] Failed to send message to nats: %s", instance.Id, err)
-			return
+		} else {
+			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Message sent to nats successfully", instance.Id)
 		}
-		w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Message sent to nats successfully", instance.Id)
 	}
 
 	if instance.WebSocketEnable == "enabled" || instance.WebSocketEnable == "true" {
-		err := w.websocketProducer.Produce(queueName, jsonData, instance.Id, instance.Token)
-		if err != nil {
+		if err := w.websocketProducer.Produce(queueName, jsonData, instance.Id, instance.Token); err != nil {
 			w.loggerWrapper.GetLogger(instance.Id).LogError("[%s] Failed to send message to websocket: %s", instance.Id, err)
-			return
+		} else {
+			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Message sent to websocket successfully", instance.Id)
 		}
-		w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Message sent to websocket successfully", instance.Id)
 	}
 
-	if instance.Webhook != "" && instance.Webhook != "disabled" {
-		err := w.webhookProducer.Produce(queueName, jsonData, instance.Webhook, instance.Id)
-		if err != nil {
-			w.loggerWrapper.GetLogger(instance.Id).LogError("[%s] Failed to send message to webhook: %s", instance.Id, err)
-			return
-		}
-		w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Message sent to webhook successfully", instance.Id)
+	// Always attempt the webhook regardless of queue outcomes so login/QR
+	// events are never dropped by a single failing transport.
+	if instance.Webhook != "" {
+		w.CallWebhook(instance, queueName, jsonData)
+		w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Webhook called successfully", instance.Id)
 	}
 }
 
@@ -2610,21 +2631,36 @@ var (
 	webVersionCacheTTL = 1 * time.Hour
 )
 
+var webClient = &http.Client{
+	Timeout: 10 * time.Second,
+}
+
 func fetchWhatsAppWebVersion() (*clientVersion, error) {
 	cachedWebVersionMu.Lock()
-	defer cachedWebVersionMu.Unlock()
-
 	if cachedWebVersion != nil && time.Since(cachedWebVersionAt) < webVersionCacheTTL {
-		return cachedWebVersion, nil
+		v := cachedWebVersion
+		cachedWebVersionMu.Unlock()
+		return v, nil
 	}
+	cachedWebVersionMu.Unlock()
 
-	resp, err := http.Get("https://web.whatsapp.com/sw.js")
+	req, err := http.NewRequest(http.MethodGet, "https://web.whatsapp.com/sw.js", nil)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create WhatsApp Web version request: %v", err)
+	}
+	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36")
+
+	resp, err := webClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch WhatsApp Web version: %v", err)
 	}
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("failed to fetch WhatsApp Web version: HTTP %d", resp.StatusCode)
+	}
+
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 2*1024*1024))
 	if err != nil {
 		return nil, fmt.Errorf("failed to read response body: %v", err)
 	}

@@ -35,9 +35,15 @@ func NewPollService(db *sql.DB, loggerWrapper *logger_wrapper.LoggerManager) Pol
 		loggerWrapper: loggerWrapper,
 	}
 
-	// Auto-migration: create the table if it does not exist
-	if err := service.autoMigrate(); err != nil {
-		loggerWrapper.GetLogger("poll-service").LogError("[POLL] Auto-migration failed: %v", err)
+	// Auto-migration: create the table if it does not exist.
+	// Skip gracefully when no auth database is configured (SQLite-only mode
+	// leaves poll voting unavailable rather than crashing on a nil *sql.DB).
+	if service.db != nil {
+		if err := service.autoMigrate(); err != nil {
+			loggerWrapper.GetLogger("poll-service").LogError("[POLL] Auto-migration failed: %v", err)
+		}
+	} else {
+		loggerWrapper.GetLogger("poll-service").LogWarn("[POLL] No auth database configured; poll voting disabled")
 	}
 
 	return service

@@ -241,8 +241,15 @@ func (i instances) Connect(data *ConnectStruct, instance *instance_model.Instanc
 		return nil, "", "", err
 	}
 
-	// Check whether the instance is already running
-	isInstanceRunning := i.clientPointer[instance.Id] != nil
+	// Check whether the instance is actually running AND connected.
+	client := i.clientPointer[instance.Id]
+	isInstanceRunning := client != nil && client.IsConnected()
+
+	// If the client exists but is not connected (dead/stuck), restart it
+	if client != nil && !client.IsConnected() {
+		i.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Client exists but is not connected; restarting", instance.Id)
+		isInstanceRunning = false
+	}
 
 	// Sync the settings to the running instance (if it is already connected)
 	err = i.whatsmeowService.UpdateInstanceSettings(instance.Id)
@@ -258,7 +265,11 @@ func (i instances) Connect(data *ConnectStruct, instance *instance_model.Instanc
 	if !isInstanceRunning {
 		i.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Starting new client instance", instance.Id)
 
-		i.killChannel[instance.Id] = make(chan bool)
+		// Only create a kill channel if one does not already exist; do not
+		// orphan an in-flight StartClient goroutine by overwriting its channel.
+		if i.killChannel[instance.Id] == nil {
+			i.killChannel[instance.Id] = make(chan bool, 1)
+		}
 
 		clientData := &whatsmeow_service.ClientData{
 			Instance:      instance,
@@ -268,14 +279,17 @@ func (i instances) Connect(data *ConnectStruct, instance *instance_model.Instanc
 		}
 
 		if instance.Proxy != "" || i.config.ProxyHost != "" {
-			var proxyConfig ProxyConfig
-			err := json.Unmarshal([]byte(instance.Proxy), &proxyConfig)
-			if err != nil {
-				i.loggerWrapper.GetLogger(instance.Id).LogError("[%s] error unmarshalling proxy config: %v", instance.Id, err)
-				return nil, "", "", err
-			}
-
-			if proxyConfig.Host != "" || i.config.ProxyHost != "" {
+			if instance.Proxy != "" {
+				var proxyConfig ProxyConfig
+				err := json.Unmarshal([]byte(instance.Proxy), &proxyConfig)
+				if err != nil {
+					i.loggerWrapper.GetLogger(instance.Id).LogError("[%s] error unmarshalling proxy config: %v", instance.Id, err)
+					return nil, "", "", err
+				}
+				if proxyConfig.Host != "" || i.config.ProxyHost != "" {
+					clientData.IsProxy = true
+				}
+			} else {
 				clientData.IsProxy = true
 			}
 		}
@@ -417,13 +431,13 @@ func (i instances) GetQr(instance *instance_model.Instance) (*QrcodeStruct, erro
 
 	// If there is no client or the client is logged in, start a new client
 	if client == nil || client.IsLoggedIn() {
+		// Already logged in: no QR needed
 		if client != nil && client.IsLoggedIn() {
-			logger.LogInfo("[%s] Client is logged in, starting new instance for QR code", instance.Id)
-		} else {
-			logger.LogInfo("[%s] No client found, starting new instance for QR code", instance.Id)
+			return nil, fmt.Errorf("session already logged in")
 		}
 
-		// Start a new instance to generate a QR code
+		// No client found: start a new instance to generate a QR code
+		logger.LogInfo("[%s] No client found, starting new instance for QR code", instance.Id)
 		err := i.whatsmeowService.StartInstance(instance.Id)
 		if err != nil {
 			logger.LogError("[%s] Failed to start instance: %v", instance.Id, err)
@@ -432,12 +446,11 @@ func (i instances) GetQr(instance *instance_model.Instance) (*QrcodeStruct, erro
 
 		// Wait briefly for the client to start and generate a QR code
 		logger.LogInfo("[%s] Waiting for QR code generation...", instance.Id)
-		time.Sleep(3 * time.Second)
+		time.Sleep(2 * time.Second)
 
-		// Check again for a client
 		client = i.clientPointer[instance.Id]
-		if client != nil && client.IsLoggedIn() {
-			return nil, fmt.Errorf("session already logged in")
+		if client == nil {
+			return nil, fmt.Errorf("failed to initialize client for QR code")
 		}
 	} else if !client.IsConnected() {
 		// If the client exists but is not connected, it may be waiting for a QR code
@@ -522,11 +535,19 @@ func (i instances) Pair(data *PairStruct, instance *instance_model.Instance) (*P
 			logger.LogError("[%s] Failed to start instance for pairing: %v", instance.Id, err)
 			return nil, fmt.Errorf("failed to start instance: %w", err)
 		}
-		// Wait for the WA websocket connection and initial QR generation to establish.
-		// PairPhone must be called after the QR event is received per whatsmeow docs.
-		time.Sleep(3 * time.Second)
+		// Wait for the WA websocket connection and QR event to establish.
+		// PairPhone must be called after *events.QR is received per whatsmeow docs.
+		// Poll Status for up to ~15s until the client is connected or has a QR.
+		deadline := time.Now().Add(15 * time.Second)
+		for time.Now().Before(deadline) {
+			client = i.clientPointer[instance.Id]
+			if client != nil && (client.IsConnected() || client.IsLoggedIn()) {
+				break
+			}
+			time.Sleep(500 * time.Millisecond)
+		}
 		client = i.clientPointer[instance.Id]
-		if client == nil {
+		if client == nil || !client.IsConnected() {
 			return nil, fmt.Errorf("failed to initialize client for pairing")
 		}
 	}
@@ -587,19 +608,17 @@ func (i instances) Delete(id string) error {
 		return err
 	}
 
-	if i.clientPointer[instance.Id] != nil && i.clientPointer[instance.Id].IsConnected() {
-		if i.clientPointer[instance.Id].IsLoggedIn() {
-			i.clientPointer[instance.Id].Logout(context.Background())
+	if client := i.clientPointer[instance.Id]; client != nil {
+		if client.IsLoggedIn() {
+			client.Logout(context.Background())
 		}
-		i.clientPointer[instance.Id].Disconnect()
+		client.Disconnect()
 	}
 
-	// Clear all instance resources before deleting it
+	// Clear all instance resources before deleting it. Do not close the kill
+	// channel; instead stop/delete the entry so StartClient loops exit cleanly.
 	delete(i.clientPointer, instance.Id)
-	if i.killChannel[instance.Id] != nil {
-		close(i.killChannel[instance.Id])
-		delete(i.killChannel, instance.Id)
-	}
+	delete(i.killChannel, instance.Id)
 
 	// Clear the cache through the whatsmeow service
 	err = i.whatsmeowService.ClearInstanceCache(instance.Id, instance.Token)
@@ -697,7 +716,8 @@ func (i instances) RemoveProxy(id string) error {
 }
 
 func (i instances) ForceReconnect(instanceId string, number string) error {
-	if i.clientPointer[instanceId].IsConnected() && i.clientPointer[instanceId].IsLoggedIn() {
+	client := i.clientPointer[instanceId]
+	if client != nil && client.IsConnected() && client.IsLoggedIn() {
 		return fmt.Errorf("client already connected")
 	}
 
@@ -713,7 +733,20 @@ func (i instances) ForceReconnect(instanceId string, number string) error {
 
 	subscribedEvents := strings.Split(instance.Events, ",")
 
-	i.killChannel[instance.Id] = make(chan bool)
+	// Stop any existing client first so its kill channel is not overwritten.
+	if client != nil {
+		client.Disconnect()
+
+		select {
+		case i.killChannel[instanceId] <- true:
+		case <-time.After(5 * time.Second):
+		}
+
+		delete(i.clientPointer, instanceId)
+	}
+
+	// Only create/replace the kill channel after the old client is stopped.
+	i.killChannel[instanceId] = make(chan bool, 1)
 
 	clientData := &whatsmeow_service.ClientData{
 		Instance:      instance,
@@ -723,41 +756,32 @@ func (i instances) ForceReconnect(instanceId string, number string) error {
 	}
 
 	if instance.Proxy != "" || i.config.ProxyHost != "" {
-		var proxyConfig ProxyConfig
-		err := json.Unmarshal([]byte(instance.Proxy), &proxyConfig)
-		if err != nil {
-			i.loggerWrapper.GetLogger(instance.Id).LogError("[%s] error unmarshalling proxy config: %v", instance.Id, err)
-			return err
-		}
+		if instance.Proxy != "" {
+			var proxyConfig ProxyConfig
+			err := json.Unmarshal([]byte(instance.Proxy), &proxyConfig)
+			if err != nil {
+				i.loggerWrapper.GetLogger(instance.Id).LogError("[%s] error unmarshalling proxy config: %v", instance.Id, err)
+				return err
+			}
 
-		if proxyConfig.Host != "" || i.config.ProxyHost != "" {
+			if proxyConfig.Host != "" || i.config.ProxyHost != "" {
+				clientData.IsProxy = true
+			}
+		} else {
 			clientData.IsProxy = true
 		}
-	}
-
-	if i.clientPointer[instance.Id] != nil {
-		client := i.clientPointer[instance.Id]
-		client.Disconnect()
-
-		select {
-		case i.killChannel[instance.Id] <- true:
-		case <-time.After(5 * time.Second):
-		}
-
-		delete(i.clientPointer, instance.Id)
-		delete(i.killChannel, instance.Id)
 	}
 
 	go i.whatsmeowService.StartClient(clientData)
 
 	time.Sleep(2 * time.Second)
 
-	if i.clientPointer[instance.Id] != nil {
-		if !i.clientPointer[instance.Id].IsConnected() {
+	if i.clientPointer[instanceId] != nil {
+		if !i.clientPointer[instanceId].IsConnected() {
 			return fmt.Errorf("failed to connect")
 		}
 
-		if !i.clientPointer[instance.Id].IsLoggedIn() {
+		if !i.clientPointer[instanceId].IsLoggedIn() {
 			return fmt.Errorf("failed to login")
 		}
 	} else {

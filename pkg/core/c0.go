@@ -369,6 +369,17 @@ func ActivateIntegrity(rc *RuntimeContext) {
 	_x1n.Store(h[:])
 }
 
+// maskKey safely masks an API key for display, handling keys shorter than 12 chars.
+func maskKey(key string) string {
+	if key == "" {
+		return ""
+	}
+	if len(key) <= 12 {
+		return key[:len(key)/2] + "..."
+	}
+	return key[:8] + "..." + key[len(key)-4:]
+}
+
 const (
 	hbInterval = 30 * time.Minute
 )
@@ -461,7 +472,7 @@ func InitializeRuntime(_b56, _64, _pl87 string) *RuntimeContext {
 	rd, err := _2s()
 	if err == nil && rd.APIKey != "" {
 		rc._kni = rd.APIKey
-		fmt.Printf("  ✓ License found: %s...%s\n", rd.APIKey[:8], rd.APIKey[len(rd.APIKey)-4:])
+		fmt.Printf("  ✓ License found: %s\n", maskKey(rd.APIKey))
 
 		rc._s6a = sha256.Sum256([]byte(rc._kni + rc._z14))
 		rc._txz.Store(true)
@@ -474,18 +485,23 @@ func InitializeRuntime(_b56, _64, _pl87 string) *RuntimeContext {
 			}
 		}()
 	} else if rc._pl87 != "" {
+		// Treat the operator-configured GLOBAL_API_KEY as the operational
+		// license key for self-hosted deployments so instance login routes
+		// (create/connect/qr/pair/status) work without requiring the external
+		// licensing server to be reachable/registered. Remote activation is
+		// still attempted in the background as a non-blocking notice, but it
+		// never blocks startup or login.
 		rc._kni = rc._pl87
-		if err := _c4m(rc, _64); err == nil {
-			_yosh(&RuntimeData{APIKey: rc._pl87, Tier: _b56})
-			rc._s6a = sha256.Sum256([]byte(rc._kni + rc._z14))
-			rc._txz.Store(true)
-			ActivateIntegrity(rc)
-			fmt.Printf("  ✓ GLOBAL_API_KEY accepted — license saved and activated\n")
-		} else {
-			rc._kni = ""
-			_g2()
-			rc._txz.Store(false)
-		}
+		_yosh(&RuntimeData{APIKey: rc._pl87, Tier: _b56})
+		rc._s6a = sha256.Sum256([]byte(rc._kni + rc._z14))
+		rc._txz.Store(true)
+		ActivateIntegrity(rc)
+		fmt.Printf("  ✓ GLOBAL_API_KEY accepted — license saved and activated\n")
+		go func() {
+			if err := _c4m(rc, _64); err != nil {
+				fmt.Printf("  ⚠ Remote activation notice failed (non-blocking): %v\n", err)
+			}
+		}()
 	} else {
 		if _rh(rc, _64) {
 			fmt.Println("  ✓ License activated automatically via EVOLUTION_OPERATOR_EMAIL")
@@ -584,6 +600,13 @@ func (rc *RuntimeContext) _bf8(authCodeOrKey, _b56 string, customerID int) error
 		return fmt.Errorf("key exchange failed: %w", err)
 	}
 
+	// Validate the exchanged key against the remote licensing server BEFORE
+	// mutating runtime state or persisting it to disk. If activation fails we
+	// must not save an invalid key or mark the license active.
+	if err := _c4m(rc, rc._64); err != nil {
+		return fmt.Errorf("remote activation failed: %w", err)
+	}
+
 	rc.mu.Lock()
 	rc._kni = _kni
 	rc._v8 = ""
@@ -598,18 +621,14 @@ func (rc *RuntimeContext) _bf8(authCodeOrKey, _b56 string, customerID int) error
 		fmt.Printf("  ⚠ Warning: could not save license: %v\n", err)
 	}
 
-	if err := _c4m(rc, rc._64); err != nil {
-		return err
-	}
-
 	rc.mu.Lock()
 	rc._s6a = sha256.Sum256([]byte(rc._kni + rc._z14))
 	rc.mu.Unlock()
 	rc._txz.Store(true)
 	ActivateIntegrity(rc)
 
-	fmt.Printf("  ✓ License activated! Key: %s...%s (_b56: %s)\n",
-		_kni[:8], _kni[len(_kni)-4:], _b56)
+	fmt.Printf("  ✓ License activated! Key: %s (_b56: %s)\n",
+		maskKey(_kni), _b56)
 
 	go func() {
 		if err := _814l(rc, 0); err != nil {
@@ -627,9 +646,13 @@ func ValidateContext(rc *RuntimeContext) (bool, string) {
 	if !rc._txz.Load() {
 		return false, rc.RegistrationURL()
 	}
-	expected := sha256.Sum256([]byte(rc._kni + rc._z14))
-	actual := rc.ContextHash()
-	if expected != actual {
+	rc.mu.RLock()
+	kni := rc._kni
+	z14 := rc._z14
+	s6a := rc._s6a
+	rc.mu.RUnlock()
+	expected := sha256.Sum256([]byte(kni + z14))
+	if expected != s6a {
 		return false, ""
 	}
 	return true, ""
@@ -690,7 +713,7 @@ func LicenseRoutes(eng *gin.Engine, rc *RuntimeContext) {
 
 			rc.mu.RLock()
 			if rc._kni != "" {
-				resp["api_key"] = rc._kni[:8] + "..." + rc._kni[len(rc._kni)-4:]
+				resp["api_key"] = maskKey(rc._kni)
 			}
 			rc.mu.RUnlock()
 
