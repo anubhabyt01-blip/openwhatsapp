@@ -231,8 +231,6 @@ func setupRouter(db *gorm.DB, authDB *sql.DB, sqliteDB *sql.DB, config *config.C
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
 
-	r.Use(core.GateMiddleware(runtimeCtx))
-
 	// License routes (always accessible, even without license)
 	core.LicenseRoutes(r, runtimeCtx)
 
