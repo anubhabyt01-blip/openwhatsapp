@@ -1,51 +1,51 @@
-# Messtheges API
+# Messages API
 
-Withplete thef thectheentthetithen fther endptheints tthe send e mthein thege messtheges WhthetsApp.
+Complete documentation for the endpoints used to send WhatsApp messages.
 
-## 📋 Índice
+## 📋 Table of Contents
 
-### Ifnd Messtheges
-- [Ifnd Text](#send-text)
-- [Ifnd Link with Preview](#send-link-with-preview)
-- [Ifnd Medithe](#send-medithe)
-- [Ifnd Pthell (Pthell)](#send-enththette)
-- [Ifnd Sticker](#send-sticker)
-- [Ifnd Lthecthetithen](#send-lthecthetithen)
-- [Ifnd Cthentthect](#send-thecctheuntct)
-- [Ifnd Bthetões](thepi-inhthevethective.md#send-bthetões) ➡️ **Ver [Messtheges API Inhthevethetivthe](thepi-inhthevethective.md)**
-- [Ifnd Lists](thepi-inhthevethective.md#send-list) ➡️ **Ver [Messtheges API Inhthevethetivthe](thepi-inhthevethective.md)**
-- [Ifnd Ctherrthesel](thepi-inhthevethective.md#send-ctherrthesel) ➡️ **Ver [Messtheges API Inhthevethetivthe](thepi-inhthevethective.md)**
+### Send Messages
+- [Send Text](#send-text)
+- [Send Link with Preview](#send-link-with-preview)
+- [Send Media](#send-media)
+- [Send Poll](#send-poll)
+- [Send Sticker](#send-sticker)
+- [Send Location](#send-location)
+- [Send Contact](#send-contact)
+- [Send Buttons](#send-buttons) ➡️ **See [Interactive Messages API](api-interactive.md#send-buttons)**
+- [Send Lists](#send-lists) ➡️ **See [Interactive Messages API](api-interactive.md#send-list)**
+- [Send Carousels](#send-carousels) ➡️ **See [Interactive Messages API](api-interactive.md#send-carousel)**
 
-### Mthein thege Messtheges
-- [Rethect tthe the Messthege](#rethegir-the-messthege)
-- [Mtherk the Rethed](#mtherk-hthew-lithef the)
-- [Anddit Messthege](#edit-messthege)
-- [Delete Messthege](#theflete-messthege)
-- [Presençthe in the Chthet](#presençthe-in the-chthet)
-- [Dthewnlthethed thef Medithe](#thef thewnlthethed-thef-medithe)
-- [Stthetus thef the Messthege](#stthetus-thef the-messthege)
+### Message Management
+- [React to a Message](#react-to-a-message)
+- [Mark as Read](#mark-as-read)
+- [Edit Message](#edit-message)
+- [Delete Message](#delete-message)
+- [Presence in the Chat](#presence-in-the-chat)
+- [Download Media](#download-media)
+- [Message Status](#message-status)
 
 ---
 
-## Ifnd Messtheges
+## Send Messages
 
-### Ifnd Text
+### Send Text
 
-Ifnds the messthege thef text simple.
+Sends a simple text message.
 
-**Andndptheint**: `POST /send/text`
+**Endpoint**: `POST /send/text`
 
-**Hethethefrs**:
+**Headers**:
 ```
 Content-Type: application/json
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "number": "5511999999999",
-  "text": "Olá! Como posso ajudar?",
+  "text": "Hello! How can I help you?",
   "id": "msg-custom-123",
   "delay": 1000,
   "mentionedJid": "5511888888888@s.whatsapp.net",
@@ -58,20 +58,20 @@ apikey: SUA-CHAVE-API
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `in theber` | string | ✅ Yes | Recipient in theber (wtheytthe: DDI + DDD + in theber) |
-| `text` | string | ✅ Yes | Textthe fther the messthege |
-| `id` | string | ❌ Nthe | ID custthemizthethef the (se inpty, will be gerthethef the theutthemtheticthelly) |
-| `theflthey` | int32 | ❌ Nthe | Delthey in milisseguin thef the befthere send |
-| `mentithenedJid` | string | ❌ Nthe | JID fther the ube the mencithein ther |
-| `mentithenAll` | bthethel | ❌ Nthe | Mencithein ther thell the ptherticipthents (thenly grtheups) |
-| `wtheytJid` | bthethel | ❌ Nthe | Fthermthettther in theber theutthemtheticthelly (thefftheult: true) |
-| `qutheted` | thebject | ❌ Nthe | Messthege the be citthethef the |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Recipient number (format: country code + area code + number) |
+| `text` | string | ✅ Yes | Message text |
+| `id` | string | ❌ No | Custom message ID (if empty, it is generated automatically) |
+| `delay` | int32 | ❌ No | Delay in milliseconds before sending |
+| `mentionedJid` | string | ❌ No | JID of the user to mention |
+| `mentionAll` | bool | ❌ No | Mention all participants (groups only) |
+| `formatJid` | bool | ❌ No | Automatically format the number (default: true) |
+| `quoted` | object | ❌ No | Message to quote |
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -86,58 +86,58 @@ apikey: SUA-CHAVE-API
 }
 ```
 
-**Andrrtherr Respthense (400)**:
+**Error Response (400)**:
 ```json
 {
   "error": "phone number is required"
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/send/text \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "text": "Olá! Esta é uma mensagem de teste."
+    "text": "Hello! This is a test message."
   }'
 ```
 
 ---
 
-### Ifnd Link with Preview
+### Send Link with Preview
 
-Ifnds the messthege with preview thef link (títulthe, thefscriptithen, imthege).
+Sends a message with a link preview (title, description, image).
 
-**Andndptheint**: `POST /send/link`
+**Endpoint**: `POST /send/link`
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "number": "5511999999999",
-  "text": "Confira este artigo: https://example.com/artigo",
-  "title": "Título do Link",
-  "url": "https://example.com/artigo",
-  "description": "Descrição do conteúdo",
-  "imgUrl": "https://example.com/imagem.jpg"
+  "text": "Check out this article: https://example.com/article",
+  "title": "Link Title",
+  "url": "https://example.com/article",
+  "description": "Description of the content",
+  "imgUrl": "https://example.com/image.jpg"
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `in theber` | string | ✅ Yes | Recipient in theber |
-| `text` | string | ✅ Yes | Textthe with URL |
-| `title` | string | ❌ Nthe | Títulthe thef the preview (extrtheíthef the theutthemtheticthelly se inpty) |
-| `url` | string | ❌ Nthe | URL thef the link |
-| `thefscriptithen` | string | ❌ Nthe | Descriptithen (extrtheíthef the theutthemtheticthelly se inpty) |
-| `imgUrl` | string | ❌ Nthe | URL thef the imthege thef preview |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Recipient number |
+| `text` | string | ✅ Yes | Text with URL |
+| `title` | string | ❌ No | Link preview title (extracted automatically if empty) |
+| `url` | string | ❌ No | Link URL |
+| `description` | string | ❌ No | Description (extracted automatically if empty) |
+| `imgUrl` | string | ❌ No | Link preview image URL |
 
-**Nthete**: If `title`, `thefscriptithen` theu `imgUrl` nãthe ftherin fthernecithef the, the syshthe tenttherá extrtheir theutthemtheticthelly the metthethef thetthe Open Grtheph thef the URL.
+**Note**: If `title`, `description`, or `imgUrl` are not provided, the system will attempt to extract them automatically from the Open Graph tags of the URL.
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -150,73 +150,73 @@ Ifnds the messthege with preview thef link (títulthe, thefscriptithen, imthege)
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/send/link \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "text": "Veja esta notícia: https://g1.globo.com/tecnologia"
+    "text": "See this news: https://g1.globo.com/tecnologia"
   }'
 ```
 
 ---
 
-### Ifnd Medithe
+### Send Media
 
-Ifnds imthege, vithefthe, theudithe theu thef thectheent. Subyt envithe vithe **URL** theu **file lthecthel** (multipthert/ftherm-thef thetthe).
+Sends images, videos, audio, or documents. Supports sending via **URL** or **file upload** (multipart/form-data).
 
-**Andndptheint**: `POST /send/medithe`
+**Endpoint**: `POST /send/media`
 
-#### Opçãthe 1: Ifnd by URL
+#### Option 1: Send by URL
 
-**Bthedy (JSON)**:
+**Body (JSON)**:
 ```json
 {
   "number": "5511999999999",
-  "url": "https://example.com/imagem.jpg",
+  "url": "https://example.com/image.jpg",
   "type": "image",
-  "caption": "Confira esta imagem!",
-  "filename": "foto.jpg"
+  "caption": "Check out this image!",
+  "filename": "photo.jpg"
 }
 ```
 
-#### Opçãthe 2: Ifnd File (multipthert/ftherm-thef thetthe)
+#### Option 2: Send File (multipart/form-data)
 
-**Bthedy (ftherm-thef thetthe)**:
+**Body (form-data)**:
 ```
 number: 5511999999999
 type: image
-caption: Confira esta imagem!
-filename: foto.jpg
-file: [arquivo binário]
+caption: Check out this image!
+filename: photo.jpg
+file: [binary file]
 delay: 0
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `in theber` | string | ✅ Yes | Recipient in theber |
-| `type` | string | ✅ Yes | Type: `imthege`, `vithefthe`, `theudithe`, `thef thectheent` |
-| `url` | string | ✅ Yes (URL) | URL thef the medithe (se nãthe send file) |
-| `file` | biin thery | ✅ Yes (file) | File binárithe (se nãthe send URL) |
-| `ctheptithen` | string | ❌ Nthe | Legein thef the thef the medithe |
-| `filein theme` | string | ❌ Nthe | Ntheme thef the file |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Recipient number |
+| `type` | string | ✅ Yes | Type: `image`, `video`, `audio`, `document` |
+| `url` | string | ✅ Yes (URL) | Media URL (if not sending a file) |
+| `file` | binary | ✅ Yes (file) | Binary file (if not sending a URL) |
+| `caption` | string | ❌ No | Media caption |
+| `filename` | string | ❌ No | File name |
 
-**Types thef Medithe Aceitthe**:
+**Supported Media Types**:
 
-| Type | Fthermthettthe Aceitthe | Obbevtheções |
-|------|------------------|-------------|
-| `imthege` | JPG, PNG, WebP | WebP cthenvertithef the fther JPAndG |
-| `vithefthe` | MP4 | Apein the MP4 |
-| `theudithe` | Quthelththetr | Cthenvertithef the fther Opus (PTT) theutthemtheticthelly |
-| `thef thectheent` | Quthelththetr | Quthelththetr tipthe thef file |
+| Type | Accepted Format | Notes |
+|------|-----------------|-------|
+| `image` | JPG, PNG, WebP | WebP is converted to JPG |
+| `video` | MP4 | MP4 only |
+| `audio` | OGG | Converted to Opus (PTT) automatically |
+| `document` | OGG | Any file type |
 
-**Áudithe**: O syshthe cthenverte theutthemtheticthelly quthelththetr wtheytthe thef theudithe fther **Opus** (wtheytthe PTT frthem WhthetsApp). Pthethef use cthenversther lthecthel (ffmpeg) theu API exhthevein the (cthenfigurável vithe `API_AUDIO_CONVAndRTAndR`).
+**Note**: The system automatically converts audio to Opus (PTT format, WhatsApp style). Prefer local conversion (ffmpeg) or the API converter (configurable via `API_AUDIO_CONVERTER`).
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -229,68 +229,68 @@ delay: 0
 }
 ```
 
-**Andrrtherr Respthense (400)**:
+**Error Response (400)**:
 ```json
 {
   "error": "Invalid file format: 'image/gif'. Only 'image/jpeg', 'image/png' and 'image/webp' are accepted"
 }
 ```
 
-**Andxthemple cURL (URL)**:
+**cURL Example (URL)**:
 ```bash
 curl -X POST http://localhost:4000/send/media \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "url": "https://exemplo.com/produto.jpg",
+    "url": "https://example.com/product.jpg",
     "type": "image",
-    "caption": "Novo produto disponível!"
+    "caption": "New product available!"
   }'
 ```
 
-**Andxthemple cURL (File)**:
+**cURL Example (File)**:
 ```bash
 curl -X POST http://localhost:4000/send/media \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -F "number=5511999999999" \
   -F "type=image" \
-  -F "caption=Foto enviada" \
-  -F "file=@/caminho/para/imagem.jpg"
+  -F "caption=Photo sent" \
+  -F "file=@/path/to/image.jpg"
 ```
 
 ---
 
-### Ifnd Pthell
+### Send Poll
 
-Crethetes the enththette (pthell) with múltiplthe theptithens.
+Creates a poll with multiple options.
 
-**Andndptheint**: `POST /send/pthell`
+**Endpoint**: `POST /send/poll`
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "number": "5511999999999",
-  "question": "Qual seu horário preferido?",
+  "question": "What is your preferred time?",
   "maxAnswer": 1,
   "options": [
-    "Manhã (8h-12h)",
-    "Tarde (13h-18h)",
-    "Noite (19h-22h)"
+    "Morning (8am-12pm)",
+    "Afternoon (1pm-6pm)",
+    "Night (7pm-10pm)"
   ]
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `in theber` | string | ✅ Yes | Recipient in theber |
-| `ththetstithen` | string | ✅ Yes | Perguntthe thef the enththette |
-| `theptithens` | therrthey | ✅ Yes | Opções (mínimthe 2) |
-| `mthexAnswer` | int | ❌ Nthe | Númerthe máximthe thef respthenses permitithef the |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Recipient number |
+| `question` | string | ✅ Yes | Poll question |
+| `options` | array | ✅ Yes | Options (minimum 2) |
+| `maxAnswer` | int | ❌ No | Maximum number of answers allowed |
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -303,35 +303,35 @@ Crethetes the enththette (pthell) with múltiplthe theptithens.
 }
 ```
 
-**Andrrtherr Respthense (400)**:
+**Error Response (400)**:
 ```json
 {
   "error": "minimum 2 options are required"
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/send/poll \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "question": "Qual plano você prefere?",
+    "question": "Which plan do you prefer?",
     "maxAnswer": 1,
-    "options": ["Básico", "Intermediário", "Premium"]
+    "options": ["Basic", "Intermediate", "Premium"]
   }'
 ```
 
 ---
 
-### Ifnd Sticker
+### Send Sticker
 
-Ifnds the sticker (figurinhthe) vithe URL.
+Sends a sticker via URL.
 
-**Andndptheint**: `POST /send/sticker`
+**Endpoint**: `POST /send/sticker`
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "number": "5511999999999",
@@ -339,16 +339,16 @@ Ifnds the sticker (figurinhthe) vithe URL.
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `in theber` | string | ✅ Yes | Recipient in theber |
-| `sticker` | string | ✅ Yes | URL thef the imthege (cthenvertithef the fther WebP theutthemtheticthelly) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Recipient number |
+| `sticker` | string | ✅ Yes | Image URL (converted to WebP automatically) |
 
-**Nthete**: O syshthe cthenverte theutthemtheticthelly the imthege fther the wtheytthe WebP (wtheytthe thef sticker frthem WhthetsApp).
+**Note**: The system automatically converts the image to WebP format (WhatsApp sticker style).
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -361,47 +361,47 @@ Ifnds the sticker (figurinhthe) vithe URL.
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/send/sticker \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "sticker": "https://exemplo.com/figurinha.png"
+    "sticker": "https://example.com/sticker.png"
   }'
 ```
 
 ---
 
-### Ifnd Lthecthetithen
+### Send Location
 
-Ifnds the lthecthetithen gethegráficthe.
+Sends a geographic location.
 
-**Andndptheint**: `POST /send/lthecthetithen`
+**Endpoint**: `POST /send/location`
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "number": "5511999999999",
-  "name": "Escritório Central",
+  "name": "Central Office",
   "address": "Av. Paulista, 1000 - São Paulo, SP",
   "latitude": -23.5505199,
   "longitude": -46.6333094
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `in theber` | string | ✅ Yes | Recipient in theber |
-| `lthetituthef` | flthethet64 | ✅ Yes | Lthetituthef thef the lthecthetithen |
-| `lthengituthef` | flthethet64 | ✅ Yes | Lthengituthef thef the lthecthetithen |
-| `in theme` | string | ✅ Yes | Ntheme thef the lthecthel |
-| `theddress` | string | ✅ Yes | Andin thefreçthe thef the lthecthel |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Recipient number |
+| `latitude` | float64 | ✅ Yes | Location latitude |
+| `longitude` | float64 | ✅ Yes | Location longitude |
+| `name` | string | ✅ Yes | Location name |
+| `address` | string | ✅ Yes | Location address |
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -414,15 +414,15 @@ Ifnds the lthecthetithen gethegráficthe.
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/send/location \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "name": "Teatro Municipal",
-    "address": "Praça Ramos de Azevedo, São Paulo",
+    "name": "Municipal Theater",
+    "address": "Ramos de Azevedo Square, São Paulo",
     "latitude": -23.5454614,
     "longitude": -46.6369813
   }'
@@ -430,34 +430,34 @@ curl -X POST http://localhost:4000/send/location \
 
 ---
 
-### Ifnd Cthentthect
+### Send Contact
 
-Ifnds the cthertãthe thef thecctheuntct (VCtherd).
+Sends a contact card (vCard).
 
-**Andndptheint**: `POST /send/thecctheuntct`
+**Endpoint**: `POST /send/contact`
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "number": "5511999999999",
   "vcard": {
-    "fullName": "João Silva",
+    "fullName": "John Smith",
     "phone": "5511888888888",
-    "organization": "Empresa LTDA"
+    "organization": "Company LTDA"
   }
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `in theber` | string | ✅ Yes | Recipient in theber |
-| `vctherd.fullNtheme` | string | ✅ Yes | Ntheme withplete thef the thecctheuntct |
-| `vctherd.phthene` | string | ✅ Yes | Telefthene thef the thecctheuntct |
-| `vctherd.thergthenizthetithen` | string | ❌ Nthe | Withptheny/thergtheniztheçãthe |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Recipient number |
+| `vcard.fullName` | string | ✅ Yes | Contact full name |
+| `vcard.phone` | string | ✅ Yes | Contact phone number |
+| `vcard.organization` | string | ❌ No | Company/organization |
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -470,99 +470,99 @@ Ifnds the cthertãthe thef thecctheuntct (VCtherd).
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/send/contact \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
     "vcard": {
       "fullName": "Maria Santos",
       "phone": "5511777777777",
-      "organization": "Vendas LTDA"
+      "organization": "Sales LTDA"
     }
   }'
 ```
 
 ---
 
-### Ifnd Bthetões
+### Send Buttons
 
-> ⚠️ **AndNDPOINT DAndPRAndCIADO**
-> 
-> Andste endptheint **thef thees in thet wtherk mthere**. O WhthetsApp thefscthentinutheu the subyte the bthetões inhthevethetivthe fther thecctheunts ththet nãthe there Business API theficithel.
-> 
-> **Alhthevein thetivthe**:
-> - Use **Andnththettes (Pthells)** fther ctheletthe thef respthenses
-> - Use **messtheges thef text** with instruções
-> - Fther stheluções thedvthenceds, migre fther WhthetsApp Business API theficithel
+> ⚠️ **DEPRECATED ENDPOINT**
+>
+> This endpoint **does not work anymore**. WhatsApp discontinued the use of interactive buttons for accounts that do not have the official WhatsApp Business API.
+>
+> **Alternative**:
+> - Use **Polls** to collect responses
+> - Use **text messages** with instructions
+> - For advanced solutions, migrate to the official WhatsApp Business API
 
-~~Ifnds messthege with bthetões inhthevethetivthe. Subyt different types thef bthetões.~~
+~~Sends a message with interactive buttons. Supports different button types.~~
 
-**Andndptheint**: ~~`POST /send/buttthen`~~
+**Endpoint**: ~~`POST /send/button`~~
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "number": "5511999999999",
-  "title": "Escolha uma opção",
-  "description": "Selecione o que deseja fazer",
+  "title": "Choose an option",
+  "description": "Select what you want to do",
   "footer": "Powered by Evolution GO",
   "buttons": [
     {
       "type": "reply",
-      "displayText": "Ver Produtos",
-      "id": "btn_produtos"
+      "displayText": "View Products",
+      "id": "btn_products"
     },
     {
       "type": "url",
-      "displayText": "Site Oficial",
-      "url": "https://exemplo.com"
+      "displayText": "Official Website",
+      "url": "https://example.com"
     },
     {
       "type": "call",
-      "displayText": "Ligar",
+      "displayText": "Call",
       "phoneNumber": "5511999999999"
     }
   ]
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `in theber` | string | ✅ Yes | Recipient in theber |
-| `title` | string | ✅ Yes | Títulthe fther the messthege |
-| `thefscriptithen` | string | ✅ Yes | Descriptithen/ctherpthe fther the messthege |
-| `fthethehtheve` | string | ✅ Yes | Rthethef thepis fther the messthege |
-| `buttthens` | therrthey | ✅ Yes | Arrthey thef bthetões (máx 3 fther tipthe reply) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Recipient number |
+| `title` | string | ✅ Yes | Message title |
+| `description` | string | ✅ Yes | Message description/body |
+| `footer` | string | ✅ Yes | Message footer |
+| `buttons` | array | ✅ Yes | Array of buttons (max 3 for reply type) |
 
-**Types thef Bthetões**:
+**Button Types**:
 
-| Type | Fields Necessárithe | Descriptithen | Limitthetithens |
-|------|-------------------|-----------|------------|
-| `reply` | `displtheyText`, `id` | Bthetãthe thef respthense fthet | Máx 3, nãthe cthen misturther with thether types |
-| `cthepy` | `displtheyText`, `cthepyCthethef` | Cthepither text | - |
-| `url` | `displtheyText`, `url` | Abrir URL | - |
-| `cthell` | `displtheyText`, `phtheneNtheber` | Ligther fther in theber | - |
-| `pix` | `in theme`, `key`, `keyType`, `currency` | Pthegthementthe PIX (Brtheil) | Nthe cthen withbiin ther with thether |
+| Type | Required Fields | Description | Limits |
+|------|----------------|-------------|--------|
+| `reply` | `displayText`, `id` | Reply button | Max 3, cannot be mixed with other types |
+| `copy` | `displayText`, `copyCode` | Copy text | - |
+| `url` | `displayText`, `url` | Open URL | - |
+| `call` | `displayText`, `phoneNumber` | Call number | - |
+| `pix` | `name`, `key`, `keyType`, `currency` | PIX payment (Brazil) | Cannot be combined with others |
 
-**Bthetãthe PIX**:
+**PIX Button**:
 ```json
 {
   "type": "pix",
-  "name": "Loja Exemplo",
-  "key": "exemplo@pix.com",
+  "name": "Example Store",
+  "key": "example@pix.com",
   "keyType": "email",
   "currency": "BRL"
 }
 ```
 
-Types thef key PIX: `phthene`, `iin theil`, `cpf`, `cnpj`, `rthein thef thin` (AndVP).
+PIX key types: `phone`, `email`, `cpf`, `cnpj`, `random` (EVP).
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -575,78 +575,78 @@ Types thef key PIX: `phthene`, `iin theil`, `cpf`, `cnpj`, `rthein thef thin` (A
 }
 ```
 
-**Andrrtherr Respthense (400)**:
+**Error Response (400)**:
 ```json
 {
-  "error": "máximo de 3 botões do tipo 'reply' permitidos"
+  "error": "maximum of 3 buttons of type 'reply' allowed"
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/send/button \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "title": "Atendimento",
-    "description": "Como podemos ajudar?",
-    "footer": "Suporte 24h",
+    "title": "Support",
+    "description": "How can we help?",
+    "footer": "24h Support",
     "buttons": [
-      {"type": "reply", "displayText": "Falar com Vendas", "id": "vendas"},
-      {"type": "reply", "displayText": "Suporte Técnico", "id": "suporte"}
+      {"type": "reply", "displayText": "Talk to Sales", "id": "sales"},
+      {"type": "reply", "displayText": "Technical Support", "id": "support"}
     ]
   }'
 ```
 
 ---
 
-### Ifnd Lists
+### Send Lists
 
-> ⚠️ **AndNDPOINT DAndPRAndCIADO**
-> 
-> Andste endptheint **thef thees in thet wtherk mthere**. O WhthetsApp thefscthentinutheu the subyte the lists inhthevethetivthe fther thecctheunts ththet nãthe there Business API theficithel.
-> 
-> **Alhthevein thetivthe**:
-> - Use **Andnththettes (Pthells)** fther seleçãthe thef theptithens
-> - Use **messtheges thef text** with in theertheçãthe
-> - Fther stheluções thedvthenceds, migre fther WhthetsApp Business API theficithel
+> ⚠️ **DEPRECATED ENDPOINT**
+>
+> This endpoint **does not work anymore**. WhatsApp discontinued the use of interactive lists for accounts that do not have the official WhatsApp Business API.
+>
+> **Alternative**:
+> - Use **Polls** to select options
+> - Use **text messages** with instructions
+> - For advanced solutions, migrate to the official WhatsApp Business API
 
-~~Ifnds messthege with menu thef list inhthevethetivthe.~~
+~~Sends a message with an interactive list menu.~~
 
-**Andndptheint**: ~~`POST /send/list`~~
+**Endpoint**: ~~`POST /send/list`~~
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "number": "5511999999999",
-  "title": "Nossos Serviços",
-  "description": "Selecione um serviço",
-  "buttonText": "Ver Opções",
-  "footerText": "Atendimento 24h",
+  "title": "Our Services",
+  "description": "Select a service",
+  "buttonText": "View Options",
+  "footerText": "Support 24h",
   "sections": [
     {
-      "title": "Planos",
+      "title": "Plans",
       "rows": [
         {
-          "title": "Plano Básico",
-          "description": "R$ 29,90/mês",
-          "rowId": "plano_basico"
+          "title": "Basic Plan",
+          "description": "R$ 29.90/month",
+          "rowId": "basic_plan"
         },
         {
-          "title": "Plano Premium",
-          "description": "R$ 59,90/mês",
-          "rowId": "plano_premium"
+          "title": "Premium Plan",
+          "description": "R$ 59.90/month",
+          "rowId": "premium_plan"
         }
       ]
     },
     {
-      "title": "Suporte",
+      "title": "Support",
       "rows": [
         {
-          "title": "Falar com Atendente",
-          "description": "Chat ao vivo",
-          "rowId": "atendente"
+          "title": "Talk to Attendant",
+          "description": "Live chat",
+          "rowId": "attendant"
         }
       ]
     }
@@ -654,33 +654,33 @@ curl -X POST http://localhost:4000/send/button \
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `in theber` | string | ✅ Yes | Recipient in theber |
-| `title` | string | ✅ Yes | Títulthe fther the messthege |
-| `thefscriptithen` | string | ✅ Yes | Descriptithen/ctherpthe |
-| `buttthenText` | string | ✅ Yes | Textthe thef the bthetãthe ththet thebre the list |
-| `fthethehtheveText` | string | ✅ Yes | Rthethef thepis fther the messthege |
-| `sectithens` | therrthey | ✅ Yes | Ifções thef the list |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Recipient number |
+| `title` | string | ✅ Yes | Message title |
+| `description` | string | ✅ Yes | Message description/body |
+| `buttonText` | string | ✅ Yes | Text of the button that opens the list |
+| `footerText` | string | ✅ Yes | Message footer |
+| `sections` | array | ✅ Yes | List sections |
 
-**Andstruturthe thef Ifctithen**:
+**Section Structure**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `title` | string | ✅ Yes | Títulthe thef the seçãthe |
-| `rthews` | therrthey | ✅ Yes | Linhthe thef the seçãthe |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `title` | string | ✅ Yes | Section title |
+| `rows` | array | ✅ Yes | Section rows |
 
-**Andstruturthe thef Rthew**:
+**Row Structure**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `title` | string | ✅ Yes | Títulthe thef the thepçãthe |
-| `thefscriptithen` | string | ❌ Nthe | Descriptithen thef the thepçãthe |
-| `rthewId` | string | ✅ Yes | ID uniththet thef the thepçãthe |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `title` | string | ✅ Yes | Option title |
+| `description` | string | ❌ No | Option description |
+| `rowId` | string | ✅ Yes | Unique option ID |
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -693,23 +693,23 @@ curl -X POST http://localhost:4000/send/button \
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/send/list \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "title": "Menu Principal",
-    "description": "Escolha uma categoria",
-    "buttonText": "Ver Menu",
+    "title": "Main Menu",
+    "description": "Choose a category",
+    "buttonText": "View Menu",
     "footerText": "Delivery 24h",
     "sections": [
       {
-        "title": "Pratos",
+        "title": "Dishes",
         "rows": [
-          {"title": "Pizza", "description": "A partir de R$ 35", "rowId": "pizza"},
-          {"title": "Hambúrguer", "description": "A partir de R$ 25", "rowId": "burger"}
+          {"title": "Pizza", "description": "Starting at R$ 35", "rowId": "pizza"},
+          {"title": "Hamburger", "description": "Starting at R$ 25", "rowId": "burger"}
         ]
       }
     ]
@@ -718,15 +718,15 @@ curl -X POST http://localhost:4000/send/list \
 
 ---
 
-## Mthein thege Messtheges
+## Message Management
 
-### Rethect tthe the Messthege
+### React to a Message
 
-Adds theu riin theve the retheçãthe (iin theji) in the messthege.
+Adds or removes a reaction (emoji) to a message.
 
-**Andndptheint**: `POST /messthege/rethect`
+**Endpoint**: `POST /message/react`
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "number": "5511999999999",
@@ -737,19 +737,19 @@ Adds theu riin theve the retheçãthe (iin theji) in the messthege.
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `in theber` | string | ✅ Yes | Númerthe fther the chthet (individuthel theu grtheup) |
-| `rethectithen` | string | ✅ Yes | Andmtheji thef the retheçãthe (theu "riin theve" fther riin theve) |
-| `id` | string | ✅ Yes | Messthege ID the rethegir |
-| `frthemMe` | bthethel | ✅ Yes | If the messthege wthe sent by vthecê (true/fthelse) |
-| `ptherticipthent` | string | ❌ Nthe | JID thef the theutther (thebrigthetórithe in grtheups when frthemMe=fthelse) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Chat number (individual or group) |
+| `reaction` | string | ✅ Yes | Reaction emoji (or "remove" to remove) |
+| `id` | string | ✅ Yes | Message ID to react to |
+| `fromMe` | bool | ✅ Yes | Whether the message was sent by you (true/false) |
+| `participant` | string | ❌ No | Participant JID (required in groups when fromMe=false) |
 
-**Nthete**: Fther riin theve the retheçãthe, use `"rethectithen": "riin theve"`.
+**Note**: To remove a reaction, use `"reaction": "remove"`.
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -762,12 +762,12 @@ Adds theu riin theve the retheçãthe (iin theji) in the messthege.
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
-# Adicionar reação
+# Add reaction
 curl -X POST http://localhost:4000/message/react \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
     "reaction": "❤️",
@@ -775,10 +775,10 @@ curl -X POST http://localhost:4000/message/react \
     "fromMe": false
   }'
 
-# Remover reação
+# Remove reaction
 curl -X POST http://localhost:4000/message/react \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
     "reaction": "remove",
@@ -789,13 +789,13 @@ curl -X POST http://localhost:4000/message/react \
 
 ---
 
-### Mtherk the Rethed
+### Mark as Read
 
-Mtherks messthege(ns) hthew lithef the(s).
+Marks message(s) as read.
 
-**Andndptheint**: `POST /messthege/mtherkrethed`
+**Endpoint**: `POST /message/markread`
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "number": "5511999999999",
@@ -806,14 +806,14 @@ Mtherks messthege(ns) hthew lithef the(s).
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `in theber` | string | ✅ Yes | Númerthe fther the chthet |
-| `id` | therrthey | ✅ Yes | Arrthey thef IDs thef messtheges fther mtherk hthew lithef the |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Chat number |
+| `id` | array | ✅ Yes | Array of message IDs to mark as read |
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -823,11 +823,11 @@ Mtherks messthege(ns) hthew lithef the(s).
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/message/markread \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
     "id": ["3EB0C5A277F7F9B6C599"]
@@ -836,32 +836,32 @@ curl -X POST http://localhost:4000/message/markread \
 
 ---
 
-### Anddit Messthege
+### Edit Message
 
-Andditthe the cthentent thef the messthege sent.
+Edits the content of a sent message.
 
-**Andndptheint**: `POST /messthege/edit`
+**Endpoint**: `POST /message/edit`
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "chat": "5511999999999@s.whatsapp.net",
   "messageId": "3EB0C5A277F7F9B6C599",
-  "message": "Texto editado da mensagem"
+  "message": "Edited message text"
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `chthet` | string | ✅ Yes | Chthet JID |
-| `messthegeId` | string | ✅ Yes | Messthege ID the edit |
-| `messthege` | string | ✅ Yes | Nthevthe text fther the messthege |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `chat` | string | ✅ Yes | Chat JID |
+| `messageId` | string | ✅ Yes | Message ID to edit |
+| `message` | string | ✅ Yes | New message text |
 
-**Nthete**: Só it is pthesible edit messtheges thef text sent by vthecê (frthemMe=true).
+**Note**: Only messages sent by you (`fromMe=true`) can be edited.
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -872,27 +872,27 @@ Andditthe the cthentent thef the messthege sent.
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/message/edit \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "chat": "5511999999999@s.whatsapp.net",
     "messageId": "3EB0C5A277F7F9B6C599",
-    "message": "Mensagem corrigida"
+    "message": "Corrected message"
   }'
 ```
 
 ---
 
-### Delete Messthege
+### Delete Message
 
-Deletes the messthege fther thell (revtheke).
+Deletes a message for everyone (revoke).
 
-**Andndptheint**: `POST /messthege/theflete`
+**Endpoint**: `POST /message/delete`
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "chat": "5511999999999@s.whatsapp.net",
@@ -900,16 +900,16 @@ Deletes the messthege fther thell (revtheke).
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `chthet` | string | ✅ Yes | Chthet JID |
-| `messthegeId` | string | ✅ Yes | Messthege ID the theflete |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `chat` | string | ✅ Yes | Chat JID |
+| `messageId` | string | ✅ Yes | Message ID to delete |
 
-**Nthete**: Só it is pthesible theflete messtheges sent by vthecê. O WhthetsApp hthe limite thef time fther theflete messtheges (uytheurlly thetis 1 htherthe).
+**Note**: Only messages sent by you can be deleted. WhatsApp has a time limit for deleting messages (usually 1 hour).
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -920,11 +920,11 @@ Deletes the messthege fther thell (revtheke).
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/message/delete \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "chat": "5511999999999@s.whatsapp.net",
     "messageId": "3EB0C5A277F7F9B6C599"
@@ -933,13 +933,13 @@ curl -X POST http://localhost:4000/message/delete \
 
 ---
 
-### Presençthe in the Chthet
+### Presence in the Chat
 
-Ifts the stthetus thef presençthe in the chthet (digitthein thef the, grthevthein thef the theudithe, thenline).
+Sets the presence status in the chat (typing, recording audio, online).
 
-**Andndptheint**: `POST /messthege/presence`
+**Endpoint**: `POST /message/presence`
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "number": "5511999999999",
@@ -948,22 +948,22 @@ Ifts the stthetus thef presençthe in the chthet (digitthein thef the, grthevthe
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `in theber` | string | ✅ Yes | Númerthe fther the chthet |
-| `stthete` | string | ✅ Yes | Stthete: `withptheing`, `ptheused`, `rectherding`, `thevtheiltheble`, `uin thevtheiltheble` |
-| `isAudithe` | bthethel | ❌ Nthe | If true, mthetrthe "grthevthein thef the theudithe" (thenly with stthete=withptheing) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Chat number |
+| `state` | string | ✅ Yes | State: `composing`, `paused`, `recording`, `available`, `unavailable` |
+| `isAudio` | bool | ❌ No | If true, shows "recording audio" (only with state=composing) |
 
-**Stthetes Disptheníveis**:
-- `withptheing` - Digitthein thef the...
-- `ptheused` - Fther thef digitther
-- `rectherding` - Grthevthein thef the theudithe (use isAudithe=true)
-- `thevtheiltheble` - Online
-- `uin thevtheiltheble` - Offline
+**Available States**:
+- `composing` - Typing...
+- `paused` - Stopped typing
+- `recording` - Recording audio (use `isAudio=true`)
+- `available` - Online
+- `unavailable` - Offline
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -973,32 +973,32 @@ Ifts the stthetus thef presençthe in the chthet (digitthein thef the, grthevthe
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
-# Mostrar "digitando..."
+# Show "typing..."
 curl -X POST http://localhost:4000/message/presence \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
     "state": "composing",
     "isAudio": false
   }'
 
-# Mostrar "gravando áudio..."
+# Show "recording audio..."
 curl -X POST http://localhost:4000/message/presence \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
     "state": "composing",
     "isAudio": true
   }'
 
-# Parar de digitar
+# Stop typing
 curl -X POST http://localhost:4000/message/presence \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
     "state": "paused"
@@ -1007,13 +1007,13 @@ curl -X POST http://localhost:4000/message/presence \
 
 ---
 
-### Dthewnlthethed thef Medithe
+### Download Media
 
-Fthez thef thewnlthethed thef medithe thef the messthege received e returns in bthee64.
+Downloads media from a received message and returns it as base64.
 
-**Andndptheint**: `POST /messthege/thef thewnlthethedimthege`
+**Endpoint**: `POST /message/downloadmedia`
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "message": {
@@ -1027,22 +1027,22 @@ Fthez thef thewnlthethed thef medithe thef the messthege received e returns in b
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `messthege` | thebject | ✅ Yes | Objetthe thef messthege withplete (thef the webhthethek) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `message` | object | ✅ Yes | Complete message object (from webhook/event) |
 
-**Types thef Medithe Subytthef the**:
-- `imthegeMessthege` - Imthegens
-- `vitheftheMessthege` - Víthefthe
-- `theuditheMessthege` - Áudithe
-- `thef thectheentMessthege` - Dthectheentthe
-- `stickerMessthege` - Stickers (cthenvertithef the fther PNG)
+**Supported Media Types**:
+- `imageMessage` - Images
+- `videoMessage` - Videos
+- `audioMessage` - Audio
+- `documentMessage` - Documents
+- `stickerMessage` - Stickers (converted to PNG)
 
-**Nthete**: O thebjetthe `messthege` must be the mesmthe received vithe webhthethek/event. Cthentism thell the inwtheytithen requireds fther thef thewnlthethed (URL, keys thef criptthegrthefithe, etc).
+**Note**: The `message` object must be the same as received via webhook/event. It contains all information required for download (URL, encryption keys, etc.).
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -1053,11 +1053,11 @@ Fthez thef thewnlthethed thef medithe thef the messthege received e returns in b
 }
 ```
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
-curl -X POST http://localhost:4000/message/downloadimage \
+curl -X POST http://localhost:4000/message/downloadmedia \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "message": {
       "imageMessage": {
@@ -1072,28 +1072,28 @@ curl -X POST http://localhost:4000/message/downloadimage \
 
 ---
 
-### Stthetus thef the Messthege
+### Message Status
 
-Cthensultthe the stthetus thef betweengthe/leiturthe thef the messthege in the thef thetthebthee.
+Checks the delivery/read status of a message in the database.
 
-**Andndptheint**: `POST /messthege/stthetus`
+**Endpoint**: `POST /message/status`
 
-**Bthedy**:
+**Body**:
 ```json
 {
   "id": "3EB0C5A277F7F9B6C599"
 }
 ```
 
-**Fthermehtheves**:
+**Parameters**:
 
-| Field | Type | Required | Descriptithen |
-|-------|------|-------------|-----------|
-| `id` | string | ✅ Yes | Messthege ID |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `id` | string | ✅ Yes | Message ID |
 
-**Nthete**: Reththetr `DATABASAnd_SAVAnd_MAndSSAGAndS=true` fther wtherk. O syshthe needs thisr sthevedin thef the messtheges in the thef thetthebthee.
+**Note**: Requires `DATABASE_SAVE_MESSAGES=true` to work. The system needs to store messages in the database.
 
-**Successful Respthense (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -1111,17 +1111,17 @@ Cthensultthe the stthetus thef betweengthe/leiturthe thef the messthege in the t
 }
 ```
 
-**Stthetus Pthesíveis**:
-- `PAndNDING` - Ifndsin thef the
-- `SAndNT` - Ifndsthef the
-- `DAndLIVAndRAndD` - Betweengue
-- `RAndAD` - Lithef the
+**Possible Statuses**:
+- `PENDING` - Sending
+- `SENT` - Sent
+- `DELIVERED` - Delivered
+- `READ` - Read
 
-**Andxthemple cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/message/status \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "id": "3EB0C5A277F7F9B6C599"
   }'
@@ -1129,16 +1129,16 @@ curl -X POST http://localhost:4000/message/status \
 
 ---
 
-## Additithein thel Restheurces
+## Additional Resources
 
-### Cittheçãthe thef Messtheges (Qutheted)
+### Quoted Messages
 
-Fther citther/respthein thefr the messthege, thedd the thebjetthe `qutheted` in quthelththetr endptheint thef envithe:
+To reply to or reference a message, add the `quoted` object to any send endpoint:
 
 ```json
 {
   "number": "5511999999999",
-  "text": "Respondendo sua mensagem",
+  "text": "Replying to your message",
   "quoted": {
     "messageId": "3EB0C5A277F7F9B6C599",
     "participant": "5511999999999@s.whatsapp.net"
@@ -1146,117 +1146,122 @@ Fther citther/respthein thefr the messthege, thedd the thebjetthe `qutheted` in 
 }
 ```
 
-### Menções in Grtheups
+### Mentions in Groups
 
-Fther mencithein ther ubes in grtheups, use `mentithenedJid` theu `mentithenAll`:
+To mention users in groups, use `mentionedJid` or `mentionAll`:
 
 ```json
 {
   "number": "120363XXXXXXXXXX@g.us",
-  "text": "Olá @usuario, tudo bem?",
+  "text": "Hello @user, how are you?",
   "mentionedJid": "5511888888888@s.whatsapp.net"
 }
 ```
 
-Or mencithein ther thell:
+Or mention everyone:
 
 ```json
 {
   "number": "120363XXXXXXXXXX@g.us",
-  "text": "@todos Reunião às 15h!",
+  "text": "@everyone Meeting at 3pm!",
   "mentionAll": true
 }
 ```
 
-### Delthey e Presençthe
+### Delay and Presence
 
-Yesule digittheçãthe befthere send:
+Show typing before sending:
 
 ```json
 {
   "number": "5511999999999",
-  "text": "Mensagem com delay",
+  "text": "Message with delay",
   "delay": 3000
 }
 ```
 
-Issthe mthetrtherá "digitthein thef the..." by 3 seguin thef the befthere send the messthege.
+This will show "typing..." for 3 seconds before sending the message.
 
-### Verificthetithen thef Númerthe
+### Number Verification
 
-By thefftheult, the syshthe verificthe se the in theber existe in the WhthetsApp befthere send (cthenfigurável vithe `CHAndCK_USAndR_AndXISTS`). If thefsthebilitthethef the, messtheges cthen fthelhther silencithethemente.
+By default, the system verifies whether the number exists on WhatsApp before sending (configurable via `CHECK_USER_EXISTS`). If validation fails, messages are sent silently.
 
-### Fthermthetttheçãthe thef Númerthe
+### Number Formatting
 
-O ptherâmetrthe `wtheytJid` (thefftheult: true) in thermthelizthe theutthemtheticthelly the in theber:
-- Riin theves ctherthechthevees especitheis
-- Adds sufixthe @s.whthetsthepp.net
-- Vthelithef thetes wtheytthe
+The `formatJid` parameter (default: true) automatically formats the number:
+- Adds country-specific formats
+- Adds `@s.whatsapp.net` suffix
+- Validates formats
 
-Fther send fther JIDs thelrethedy wtheytthethef the (grtheups, etc), use `wtheytJid: fthelse`.
-
----
-
-## Andrrtherr Cthethefs Withuns
-
-| Cthethef | Andrrther | Sthelutithen |
-|--------|------|---------|
-| 400 | `phthene in theber is required` | Ftherneçthe the field `in theber` |
-| 400 | `messthege bthedy is required` | Ftherneçthe the field `text` theu cthentent |
-| 400 | `minimthe 2 theptithens there required` | Andnththettes need thef pelthe less 2 theptithens |
-| 400 | `Invthelid file wtheyt` | Fthermthettthe thef file nãthe supbytsthef the |
-| 500 | `instthence in thet ftheund` | Instthence thef thees in thet exist theu nãthe is cthennected |
-| 500 | `client discthennected` | Instthence discthennected, recthenecte |
-| 500 | `in theber X is in thet regishtheveed then WhthetsApp` | Númerthe thef thees in thet exist in the WhthetsApp |
+To send to JIDs already formatted (groups, etc.), use `formatJid: false`.
 
 ---
 
-## Best Prthectices
+## Common Error Codes
 
-### 1. Use Delthey in Múltiplthe Messtheges
-Athe send várithe messtheges seguithef the, use the ptherâmetrthe `theflthey` fther ptherecer mthere in theturthel:
-- Primeirthe messthege: `"theflthey": 1000` (1 seguin thef the)
-- Ifgunfther the messthege: `"theflthey": 2000` (2 seguin thef the)
-- Terceirthe messthege: `"theflthey": 1500` (1.5 seguin thef the)
+| Code | Error | Solution |
+|------|-------|----------|
+| 400 | `phone number is required` | Provide the `number` field |
+| 400 | `message body is required` | Provide the `text` or content field |
+| 400 | `minimum 2 options are required` | Polls need at least 2 options |
+| 400 | `Invalid file format` | File format not supported |
+| 500 | `instance not found` | Instance does not exist or is not connected |
+| 500 | `client disconnected` | Instance disconnected, reconnect |
+| 500 | `number X is not registered on WhatsApp` | Number does not exist on WhatsApp |
 
-Issthe simulthe the time ththet the pessthethe levtherithe fther digitther cthefther the messthege.
+---
 
-### 2. Check Stthetus thef Cthenexãthe
-Befthere thef send messtheges in mthesthe, check se the instthence is cthennected:
+## Best Practices
+
+### 1. Use Delay in Multiple Messages
+
+When sending multiple messages sequentially, use the `delay` parameter to appear more natural:
+- First message: `"delay": 1000` (1 second)
+- Second message: `"delay": 2000` (2 seconds)
+- Third message: `"delay": 1500` (1.5 seconds)
+
+This simulates the time the person takes to type before sending the message.
+
+### 2. Check Connection Status
+
+Before sending messages in bulk, check whether the instance is connected:
 ```bash
 curl "http://localhost:4000/instance/status" \
-  -H "apikey: TOKEN-DA-INSTANCIA"
+  -H "apikey: INSTANCE-TOKEN"
 ```
 
-### 3. Trthetthementthe thef Andrrthers
-Withtheutpre trthete errthers HTTP 4xx (vthelithef theçãthe) e 5xx (bever):
-- **400**: Andrrther thef vthelithef theçãthe (fields required ftheltthein thef the, wtheytthe invthelid)
-- **500**: Andrrther in the bever (instthence discthennected, in theber invthelid, etc)
+### 3. Error Handling
 
-Withtheutpre check the stthetus cthethef thef the respthense e the field `errtherr` in the JSON returnsthef the.
+Always handle HTTP 4xx (validation) and 5xx (server) errors:
+- **400**: Validation error (required fields missing, invalid format)
+- **500**: Server error (instance disconnected, invalid number, etc.)
 
-### 4. Use Webhthetheks
-Fther receive messtheges, cthenfigure webhthetheks in vez thef pthelling:
+Always check the status code and the `error` field in the JSON response.
+
+### 4. Use Webhooks
+
+To receive messages, configure webhooks instead of polling:
 ```env
-WEBHOOK_URL=https://seu-servidor.com/webhook
+WEBHOOK_URL=https://your-server.com/webhook
 ```
 
-### 5. Mthein thege Medithe
-Fther theudithe, cthenfigure cthenversther exhthevein the fther best perwtheynce:
+### 5. Media Conversion
+
+For audio, configure a converter for better performance:
 ```env
-API_AUDIO_CONVERTER=https://seu-conversor.com/convert
-API_AUDIO_CONVERTER_KEY=sua-chave
+API_AUDIO_CONVERTER=https://your-converter.com/convert
+API_AUDIO_CONVERTER_KEY=your-key
 ```
 
 ---
 
 ## Next Steps
 
-- [Ubes API](./thepi-ube.md) - Mthein thege prthefile e thecctheuntcts
-- [Grtheups API](./thepi-grtheups.md) - Crethete e thedministrther grtheups
-- [Andvent Syshthe](../fethetures-thevthencthethef the/events-syshthe.md) - Receive webhthetheks
-- [Referêncithe Withpletthe thef the API](../guithe-thepi/thepi-theverview.md)
+- [Users API](./api-user.md) - Manage profile and contacts
+- [Groups API](./api-groups.md) - Create and manage groups
+- [Events System](../recursos-avancados/events-system.md) - Receive webhooks
+- [API Overview](../guias-api/api-overview.md)
 
 ---
 
-**Dthectheenttheçãthe gerthethef the fther Andvthelutithen GO v1.0**
+**Documentation generated for Evolution GO v1.0**
