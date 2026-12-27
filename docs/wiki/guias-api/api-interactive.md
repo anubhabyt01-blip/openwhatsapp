@@ -22,21 +22,21 @@ Sends a message with interactive buttons. Supports quick reply, URL, call, copy,
 **Headers**:
 ```
 Content-Type: application/json
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
 **Body**:
 ```json
 {
   "number": "5511999999999",
-  "title": "Título da Mensagem",
-  "description": "Texto do corpo da mensagem",
-  "footer": "Texto do rodapé",
+  "title": "Message Title",
+  "description": "Message body text",
+  "footer": "Footer text",
   "buttons": [
     {
       "type": "reply",
-      "displayText": "Texto do Botão",
-      "id": "identificador_unico"
+      "displayText": "Button Text",
+      "id": "unique_identifier"
     }
   ],
   "delay": 1000,
@@ -90,16 +90,16 @@ Maximum 3 buttons. Cannot be mixed with other types.
 ```bash
 curl -X POST http://localhost:4000/send/button \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "title": "Atendimento",
-    "description": "Como podemos ajudar você hoje?",
-    "footer": "Responda clicando em um botão",
+    "title": "Support",
+    "description": "How can we help you today?",
+    "footer": "Reply by clicking a button",
     "buttons": [
-      {"type": "reply", "displayText": "Suporte Técnico", "id": "suporte"},
-      {"type": "reply", "displayText": "Financeiro", "id": "financeiro"},
-      {"type": "reply", "displayText": "Vendas", "id": "vendas"}
+      {"type": "reply", "displayText": "Technical Support", "id": "support"},
+      {"type": "reply", "displayText": "Financial", "id": "financial"},
+      {"type": "reply", "displayText": "Sales", "id": "sales"}
     ]
   }'
 ```
@@ -111,16 +111,16 @@ These can be freely combined with each other.
 ```bash
 curl -X POST http://localhost:4000/send/button \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "title": "Nossos Canais",
-    "description": "Escolha como deseja entrar em contato:",
-    "footer": "Empresa XYZ",
+    "title": "Our Channels",
+    "description": "Choose how you want to contact us:",
+    "footer": "Company XYZ",
     "buttons": [
-      {"type": "url", "displayText": "Acessar Site", "url": "https://empresa.com"},
-      {"type": "call", "displayText": "Ligar para Nós", "phoneNumber": "+5511999999999"},
-      {"type": "copy", "displayText": "Copiar Email", "copyCode": "contato@empresa.com"}
+      {"type": "url", "displayText": "Visit Website", "url": "https://company.com"},
+      {"type": "call", "displayText": "Call Us", "phoneNumber": "+5511999999999"},
+      {"type": "copy", "displayText": "Copy Email", "copyCode": "contact@company.com"}
     ]
   }'
 ```
@@ -132,16 +132,16 @@ Must be sent **alone**, without any other buttons.
 ```bash
 curl -X POST http://localhost:4000/send/button \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "title": "Pagamento PIX",
-    "description": "Realize o pagamento via PIX:",
+    "title": "PIX Payment",
+    "description": "Make payment via PIX:",
     "buttons": [
       {
         "type": "pix",
         "currency": "BRL",
-        "name": "Empresa XYZ LTDA",
+        "name": "Company XYZ LTDA",
         "keyType": "CNPJ",
         "key": "12345678000199"
       }
@@ -160,25 +160,25 @@ Sends a message with options organized into sections. The user taps the button t
 **Headers**:
 ```
 Content-Type: application/json
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
 **Body**:
 ```json
 {
   "number": "5511999999999",
-  "title": "Título da Lista",
-  "description": "Texto do corpo da mensagem",
-  "buttonText": "Texto do botão que abre a lista",
-  "footerText": "Texto do rodapé",
+  "title": "List Title",
+  "description": "Message body text",
+  "buttonText": "Button text that opens the list",
+  "footerText": "Footer text",
   "sections": [
     {
-      "title": "Nome da Seção",
+      "title": "Section Name",
       "rows": [
         {
-          "title": "Título da Opção",
-          "description": "Descrição da opção",
-          "rowId": "identificador_unico"
+          "title": "Option Title",
+          "description": "Option description",
+          "rowId": "unique_identifier"
         }
       ]
     }
@@ -197,7 +197,7 @@ apikey: SUA-CHAVE-API
 | `number` | string | ✅ Yes | Recipient number |
 | `description` | string | ✅ Yes | Message body text |
 | `sections` | array | ✅ Yes | Array of sections containing rows |
-| `buttonText` | string | ❌ No | Text on the button that opens the list (default: "Ver Menu") |
+| `buttonText` | string | ❌ No | Text on the button that opens the list (default: "View Menu") |
 | `title` | string | ❌ No | Bold title at the top |
 | `footerText` | string | ❌ No | Footer text |
 | `delay` | int32 | ❌ No | Delay in milliseconds before sending |
@@ -248,35 +248,35 @@ apikey: SUA-CHAVE-API
 ```bash
 curl -X POST http://localhost:4000/send/list \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "title": "Cardápio Digital",
-    "description": "Escolha um item do nosso cardápio:",
-    "buttonText": "Ver Cardápio",
-    "footerText": "Restaurante XYZ",
+    "title": "Digital Menu",
+    "description": "Choose an item from our menu:",
+    "buttonText": "View Menu",
+    "footerText": "Restaurant XYZ",
     "sections": [
       {
-        "title": "Pratos Principais",
+        "title": "Main Dishes",
         "rows": [
-          {"title": "Filé Mignon", "description": "Com arroz e batata - R$ 45,90", "rowId": "file_mignon"},
-          {"title": "Salmão Grelhado", "description": "Com legumes - R$ 52,90", "rowId": "salmao"},
-          {"title": "Frango Parmegiana", "description": "Com purê - R$ 35,90", "rowId": "frango"}
+          {"title": "Filet Mignon", "description": "With rice and potatoes - R$ 45.90", "rowId": "file_mignon"},
+          {"title": "Grilled Salmon", "description": "With vegetables - R$ 52.90", "rowId": "salmon"},
+          {"title": "Chicken Parmesan", "description": "With mashed potatoes - R$ 35.90", "rowId": "chicken"}
         ]
       },
       {
-        "title": "Bebidas",
+        "title": "Beverages",
         "rows": [
-          {"title": "Suco Natural", "description": "Laranja, Limão ou Maracujá - R$ 8,00", "rowId": "suco"},
-          {"title": "Refrigerante", "description": "Lata 350ml - R$ 6,00", "rowId": "refri"},
-          {"title": "Água Mineral", "description": "500ml - R$ 4,00", "rowId": "agua"}
+          {"title": "Natural Juice", "description": "Orange, Lemon or Passion Fruit - R$ 8.00", "rowId": "juice"},
+          {"title": "Soda", "description": "350ml Can - R$ 6.00", "rowId": "soda"},
+          {"title": "Mineral Water", "description": "500ml - R$ 4.00", "rowId": "water"}
         ]
       },
       {
-        "title": "Sobremesas",
+        "title": "Desserts",
         "rows": [
-          {"title": "Pudim", "description": "R$ 12,00", "rowId": "pudim"},
-          {"title": "Petit Gâteau", "description": "R$ 18,00", "rowId": "petit_gateau"}
+          {"title": "Flan", "description": "R$ 12.00", "rowId": "flan"},
+          {"title": "Petit Gateau", "description": "R$ 18.00", "rowId": "petit_gateau"}
         ]
       }
     ]
@@ -288,18 +288,18 @@ curl -X POST http://localhost:4000/send/list \
 ```bash
 curl -X POST http://localhost:4000/send/list \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "description": "Selecione o serviço desejado:",
-    "buttonText": "Ver Serviços",
+    "description": "Select the desired service:",
+    "buttonText": "View Services",
     "sections": [
       {
-        "title": "Atendimento",
+        "title": "Support",
         "rows": [
-          {"title": "Falar com Atendente", "description": "Atendimento humano", "rowId": "atendente"},
-          {"title": "FAQ", "description": "Perguntas frequentes", "rowId": "faq"},
-          {"title": "Abrir Ticket", "description": "Registrar ocorrência", "rowId": "ticket"}
+          {"title": "Talk to Attendant", "description": "Human support", "rowId": "attendant"},
+          {"title": "FAQ", "description": "Frequently asked questions", "rowId": "faq"},
+          {"title": "Open Ticket", "description": "Register occurrence", "rowId": "ticket"}
         ]
       }
     ]
@@ -317,28 +317,28 @@ Sends a message with swipeable cards, each with an image, text, footer, and butt
 **Headers**:
 ```
 Content-Type: application/json
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
 **Body**:
 ```json
 {
   "number": "5511999999999",
-  "body": "Texto do corpo principal",
-  "footer": "Texto do rodapé principal",
+  "body": "Main body text",
+  "footer": "Main footer text",
   "cards": [
     {
       "header": {
-        "title": "Título do Card",
-        "imageUrl": "https://url-da-imagem.com/foto.jpg"
+        "title": "Card Title",
+        "imageUrl": "https://image-url.com/photo.jpg"
       },
-      "body": "Texto do corpo do card",
-      "footer": "Rodapé do card",
+      "body": "Card body text",
+      "footer": "Card footer",
       "buttons": [
         {
           "type": "REPLY",
-          "displayText": "Texto do Botão",
-          "id": "id_rastreio"
+          "displayText": "Button Text",
+          "id": "tracking_id"
         }
       ]
     }
@@ -413,22 +413,22 @@ apikey: SUA-CHAVE-API
 ```bash
 curl -X POST http://localhost:4000/send/carousel \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "body": "Confira nossos produtos em destaque!",
-    "footer": "Loja Virtual XYZ",
+    "body": "Check out our featured products!",
+    "footer": "XYZ Virtual Store",
     "cards": [
       {
         "header": {
           "title": "Smartphone Pro Max",
           "imageUrl": "https://placehold.co/600x400/1a1a2e/white?text=Smartphone"
         },
-        "body": "Tela 6.7 AMOLED, 256GB, Câmera 108MP.\nDe R$ 4.999 por R$ 3.799!",
-        "footer": "12x sem juros",
+        "body": "6.7 AMOLED screen, 256GB, 108MP Camera.\nFrom R$ 4,999 to R$ 3,799!",
+        "footer": "12x interest-free",
         "buttons": [
-          {"type": "REPLY", "displayText": "Comprar", "id": "comprar_smartphone"},
-          {"type": "URL", "displayText": "Ver Detalhes", "id": "https://loja.com/smartphone"}
+          {"type": "REPLY", "displayText": "Buy", "id": "buy_smartphone"},
+          {"type": "URL", "displayText": "See Details", "id": "https://store.com/smartphone"}
         ]
       },
       {
@@ -436,23 +436,23 @@ curl -X POST http://localhost:4000/send/carousel \
           "title": "Notebook Ultra",
           "imageUrl": "https://placehold.co/600x400/16213e/white?text=Notebook"
         },
-        "body": "Intel i7, 16GB RAM, SSD 512GB, Tela 15.6 FHD.\nPor apenas R$ 5.299!",
-        "footer": "Frete grátis",
+        "body": "Intel i7, 16GB RAM, SSD 512GB, 15.6 FHD screen.\nJust R$ 5,299!",
+        "footer": "Free shipping",
         "buttons": [
-          {"type": "REPLY", "displayText": "Comprar", "id": "comprar_notebook"},
-          {"type": "URL", "displayText": "Ver Detalhes", "id": "https://loja.com/notebook"}
+          {"type": "REPLY", "displayText": "Buy", "id": "buy_notebook"},
+          {"type": "URL", "displayText": "See Details", "id": "https://store.com/notebook"}
         ]
       },
       {
         "header": {
-          "title": "Fone Bluetooth",
-          "imageUrl": "https://placehold.co/600x400/0f3460/white?text=Fone"
+          "title": "Bluetooth Headphones",
+          "imageUrl": "https://placehold.co/600x400/0f3460/white?text=Headphones"
         },
-        "body": "Cancelamento de ruído ativo, 30h bateria.\nR$ 299,90",
-        "footer": "Envio imediato",
+        "body": "Active noise cancellation, 30h battery.\nR$ 299.90",
+        "footer": "Immediate shipping",
         "buttons": [
-          {"type": "REPLY", "displayText": "Comprar", "id": "comprar_fone"},
-          {"type": "CALL", "displayText": "Ligar p/ Comprar", "id": "+5511999999999"}
+          {"type": "REPLY", "displayText": "Buy", "id": "buy_headphones"},
+          {"type": "CALL", "displayText": "Call to Buy", "id": "+5511999999999"}
         ]
       }
     ]
@@ -464,42 +464,42 @@ curl -X POST http://localhost:4000/send/carousel \
 ```bash
 curl -X POST http://localhost:4000/send/carousel \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
-    "body": "Conheça nossos planos:",
+    "body": "Meet our plans:",
     "cards": [
       {
         "header": {
-          "title": "Plano Básico",
-          "imageUrl": "https://placehold.co/600x400/2ecc71/white?text=Basico"
+          "title": "Basic Plan",
+          "imageUrl": "https://placehold.co/600x400/2ecc71/white?text=Basic"
         },
-        "body": "Ideal para pequenas empresas.\n- 1.000 mensagens/mês\n- 1 instância\n- Suporte email\n\nR$ 97/mês",
+        "body": "Ideal for small businesses.\n- 1,000 messages/month\n- 1 instance\n- Email support\n\nR$ 97/month",
         "buttons": [
-          {"type": "REPLY", "displayText": "Contratar Básico", "id": "plano_basico"},
-          {"type": "COPY", "displayText": "Copiar Link", "copyCode": "https://planos.com/basico"}
+          {"type": "REPLY", "displayText": "Hire Basic", "id": "basic_plan"},
+          {"type": "COPY", "displayText": "Copy Link", "copyCode": "https://plans.com/basic"}
         ]
       },
       {
         "header": {
-          "title": "Plano Pro",
+          "title": "Pro Plan",
           "imageUrl": "https://placehold.co/600x400/3498db/white?text=Pro"
         },
-        "body": "Para empresas em crescimento.\n- 10.000 mensagens/mês\n- 5 instâncias\n- Suporte prioritário\n\nR$ 297/mês",
+        "body": "For growing businesses.\n- 10,000 messages/month\n- 5 instances\n- Priority support\n\nR$ 297/month",
         "buttons": [
-          {"type": "REPLY", "displayText": "Contratar Pro", "id": "plano_pro"},
-          {"type": "COPY", "displayText": "Copiar Link", "copyCode": "https://planos.com/pro"}
+          {"type": "REPLY", "displayText": "Hire Pro", "id": "pro_plan"},
+          {"type": "COPY", "displayText": "Copy Link", "copyCode": "https://plans.com/pro"}
         ]
       },
       {
         "header": {
-          "title": "Plano Enterprise",
+          "title": "Enterprise Plan",
           "imageUrl": "https://placehold.co/600x400/9b59b6/white?text=Enterprise"
         },
-        "body": "Solução completa.\n- Mensagens ilimitadas\n- Instâncias ilimitadas\n- Suporte 24/7\n\nSob consulta",
+        "body": "Complete solution.\n- Unlimited messages\n- Unlimited instances\n- 24/7 support\n\nOn request",
         "buttons": [
-          {"type": "REPLY", "displayText": "Solicitar Orçamento", "id": "plano_enterprise"},
-          {"type": "CALL", "displayText": "Falar com Vendas", "id": "+5511999999999"}
+          {"type": "REPLY", "displayText": "Request Quote", "id": "enterprise_plan"},
+          {"type": "CALL", "displayText": "Talk to Sales", "id": "+5511999999999"}
         ]
       }
     ]
@@ -529,21 +529,21 @@ The instance must have the `BUTTON_CLICK` or `MESSAGE` event enabled in its even
 {
   "event": "ButtonClick",
   "data": {
-    "buttonId": "suporte",
-    "buttonText": "Suporte Técnico",
+    "buttonId": "support",
+    "buttonText": "Technical Support",
     "type": "native_flow_response",
     "phone": "5511999999999",
     "jid": "5511999999999@s.whatsapp.net",
-    "pushName": "João Silva",
+    "pushName": "John Smith",
     "messageId": "3EB034D434158AD2CC0B9A",
     "chat": "5511999999999@s.whatsapp.net",
     "fromMe": false,
     "timestamp": 1711990500,
     "extraData": {}
   },
-  "instanceToken": "token_da_instancia",
-  "instanceId": "uuid-da-instancia",
-  "instanceName": "nome_da_instancia"
+  "instanceToken": "instance_token",
+  "instanceId": "instance-uuid",
+  "instanceName": "instance_name"
 }
 ```
 
@@ -577,8 +577,8 @@ The instance must have the `BUTTON_CLICK` or `MESSAGE` event enabled in its even
 {
   "event": "ButtonClick",
   "data": {
-    "buttonId": "vendas",
-    "buttonText": "Vendas",
+    "buttonId": "sales",
+    "buttonText": "Sales",
     "type": "native_flow_response",
     "phone": "5511999999999",
     "jid": "5511999999999@s.whatsapp.net",
@@ -588,9 +588,9 @@ The instance must have the `BUTTON_CLICK` or `MESSAGE` event enabled in its even
     "fromMe": false,
     "timestamp": 1711991000
   },
-  "instanceToken": "teste123",
+  "instanceToken": "test123",
   "instanceId": "4ee8ab07-8a67-42a8-a029-f382315912b1",
-  "instanceName": "minha_instancia"
+  "instanceName": "my_instance"
 }
 ```
 
@@ -601,19 +601,19 @@ The instance must have the `BUTTON_CLICK` or `MESSAGE` event enabled in its even
   "event": "ButtonClick",
   "data": {
     "buttonId": "file_mignon",
-    "buttonText": "Filé Mignon",
+    "buttonText": "Filet Mignon",
     "type": "list_response",
     "phone": "5511999999999",
     "jid": "5511999999999@s.whatsapp.net",
-    "pushName": "Pedro Oliveira",
+    "pushName": "Peter Oliveira",
     "messageId": "3EB0XXXXXXXXXXXXXX",
     "chat": "5511999999999@s.whatsapp.net",
     "fromMe": false,
     "timestamp": 1711991500
   },
-  "instanceToken": "teste123",
+  "instanceToken": "test123",
   "instanceId": "4ee8ab07-8a67-42a8-a029-f382315912b1",
-  "instanceName": "minha_instancia"
+  "instanceName": "my_instance"
 }
 ```
 
@@ -623,8 +623,8 @@ The instance must have the `BUTTON_CLICK` or `MESSAGE` event enabled in its even
 {
   "event": "ButtonClick",
   "data": {
-    "buttonId": "comprar_smartphone",
-    "buttonText": "Comprar",
+    "buttonId": "buy_smartphone",
+    "buttonText": "Buy",
     "type": "native_flow_response",
     "phone": "5511999999999",
     "jid": "5511999999999@s.whatsapp.net",
@@ -634,9 +634,9 @@ The instance must have the `BUTTON_CLICK` or `MESSAGE` event enabled in its even
     "fromMe": false,
     "timestamp": 1711992000
   },
-  "instanceToken": "teste123",
+  "instanceToken": "test123",
   "instanceId": "4ee8ab07-8a67-42a8-a029-f382315912b1",
-  "instanceName": "minha_instancia"
+  "instanceName": "my_instance"
 }
 ```
 
@@ -666,22 +666,22 @@ The instance must have the `BUTTON_CLICK` or `MESSAGE` event enabled in its even
 
 **Reply** (Quick Response):
 ```json
-{"type": "reply", "displayText": "Suporte", "id": "btn_suporte"}
+{"type": "reply", "displayText": "Support", "id": "btn_support"}
 ```
 
 **URL** (Opens a Link):
 ```json
-{"type": "url", "displayText": "Acessar Site", "url": "https://empresa.com"}
+{"type": "url", "displayText": "Visit Website", "url": "https://company.com"}
 ```
 
 **Call** (Phone Call):
 ```json
-{"type": "call", "displayText": "Ligar Agora", "phoneNumber": "+5511999999999"}
+{"type": "call", "displayText": "Call Now", "phoneNumber": "+5511999999999"}
 ```
 
 **Copy** (Copy Text):
 ```json
-{"type": "copy", "displayText": "Copiar Código", "copyCode": "DESCONTO20"}
+{"type": "copy", "displayText": "Copy Code", "copyCode": "DISCOUNT20"}
 ```
 
 **PIX** (Payment):
@@ -689,11 +689,13 @@ The instance must have the `BUTTON_CLICK` or `MESSAGE` event enabled in its even
 {
   "type": "pix",
   "currency": "BRL",
-  "name": "Empresa XYZ",
+  "name": "Company XYZ",
   "keyType": "CPF",
   "key": "12345678901"
 }
 ```
+
+PIX key types: `phone`, `email`, `cpf`, `cnpj`, `random` (EVP).
 
 ---
 
