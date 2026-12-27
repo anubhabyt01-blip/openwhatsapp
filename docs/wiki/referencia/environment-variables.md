@@ -202,7 +202,7 @@ CHECK_USER_EXISTS=true
 EVENT_IGNORE_STATUS=true
 
 # Webhook
-WEBHOOK_URL=https://seu-servidor.com/webhook
+WEBHOOK_URL=https://your-server.com/webhook
 
 # RabbitMQ (optional)
 AMQP_URL=amqp://admin:admin@rabbitmq:5672/default
