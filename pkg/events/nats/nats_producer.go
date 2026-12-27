@@ -75,7 +75,7 @@ func (p *natsProducer) Produce(
 	return nil
 }
 
-// CreateGlobalQueues não faz nada para NATS producer pois os subjects são criados dinamicamente
+// CreateGlobalQueues does nothing for the NATS producer because subjects are created dynamically
 func (p *natsProducer) CreateGlobalQueues() error {
 	return nil
 }

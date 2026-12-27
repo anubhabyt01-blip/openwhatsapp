@@ -1,41 +1,41 @@
-# FAQ - Perguntas Frequentes
+# FAQ - Frequently Asked Questions
 
-Respostas para questões comuns sobre o Evolution GO.
+Answers to common questions about Evolution GO.
 
-## Visão Geral
+## Overview
 
-### O que é Evolution GO?
+### What is Evolution GO?
 
-Gateway de API WhatsApp construído em Go que fornece interface RESTful para comunicação com o protocolo WhatsApp Web. Permite automação de mensagens, gerenciamento multi-instância e integração via APIs padronizadas.
+A WhatsApp API gateway built in Go that provides a RESTful interface for communicating with the WhatsApp Web protocol. It supports message automation, multi-instance management, and integration through standardized APIs.
 
-### Diferença entre Evolution GO e Evolution API (Node.js)?
+### What is the difference between Evolution GO and Evolution API (Node.js)?
 
-- **Evolution GO**: Implementação em Go, foco em performance e baixo consumo de recursos
-- **Evolution API V2**: Implementação em Node.js/TypeScript, maior maturidade e conjunto de features
+- **Evolution GO**: Go implementation focused on performance and low resource use
+- **Evolution API V2**: Node.js/TypeScript implementation with greater maturity and a broader feature set
 
-Ambos utilizam a biblioteca whatsmeow para conexão com WhatsApp.
+Both use the whatsmeow library to connect to WhatsApp.
 
-### Suporte a múltiplas instâncias?
+### Does it support multiple instances?
 
-Sim. É possível gerenciar quantas instâncias forem necessárias, cada uma representando uma conta WhatsApp independente com sessão isolada.
+Yes. You can manage as many instances as needed. Each instance represents an independent WhatsApp account with an isolated session.
 
 ---
 
-## Instalação
+## Installation
 
-### SQLite vs PostgreSQL
+### SQLite vs. PostgreSQL
 
-**PostgreSQL** é fortemente recomendado para produção devido a:
-- Performance superior em ambientes multiusuário
-- Suporte a conexões concorrentes
-- Recursos empresariais (replicação, backup incremental)
+**PostgreSQL** is strongly recommended for production because it offers:
+- Better performance in multi-user environments
+- Support for concurrent connections
+- Enterprise features such as replication and incremental backups
 
-SQLite é adequado apenas para desenvolvimento/testes.
+SQLite is suitable only for development and testing.
 
-### Geração de API Key
+### Generating an API Key
 
 ```bash
-# UUID v4 (recomendado)
+# UUID v4 (recommended)
 uuidgen
 
 # OpenSSL
@@ -47,42 +47,42 @@ python3 -c "import uuid; print(uuid.uuid4())"
 
 ---
 
-## Operações
+## Operations
 
-### Processo de Conexão
+### Connection Process
 
-1. Criar instância: `POST /instance/create`
-2. Iniciar conexão: `POST /instance/connect`
-3. Obter QR Code: `GET /instance/qr?instanceName=NOME`
-4. Escanear QR Code no WhatsApp (Aparelhos Conectados)
-5. Aguardar estabelecimento da conexão
+1. Create an instance: `POST /instance/create`
+2. Start the connection: `POST /instance/connect`
+3. Get the QR code: `GET /instance/qr?instanceName=NAME`
+4. Scan the QR code in WhatsApp (Linked Devices)
+5. Wait for the connection to be established
 
-### Validade do QR Code
+### QR Code Validity
 
-Aproximadamente 40 segundos. Após expiração, novo QR Code é gerado automaticamente até atingir `QRCODE_MAX_COUNT` (padrão: 5 tentativas).
+About 40 seconds. After it expires, a new QR code is generated automatically until `QRCODE_MAX_COUNT` is reached (5 attempts by default).
 
-### Envio para Múltiplos Destinatários
+### Sending to Multiple Recipients
 
-Realizar requisições individuais para cada destinatário. Para volume alto:
-- Implementar fila de envio
-- Adicionar delay entre requisições (2-5 segundos recomendado)
-- Utilizar worker pool para paralelização controlada
+Send a separate request to each recipient. For high volumes:
+- Implement a sending queue
+- Add a delay between requests (2-5 seconds is recommended)
+- Use a worker pool for controlled parallelism
 
-### Limites de Envio
+### Sending Limits
 
-O WhatsApp não divulga limites oficiais, mas observa-se:
-- Aproximadamente 1000 mensagens/dia para números não salvos
-- Risco de bloqueio com padrões identificados como spam
-- Recomendações:
-  - Começar com volume baixo (~100/dia)
-  - Escalar gradualmente
-  - Personalizar mensagens
-  - Evitar conteúdo idêntico em massa
-  - Respeitar opt-out de usuários
+WhatsApp does not publish official limits, but observed guidance includes:
+- About 1,000 messages per day to numbers that are not saved
+- A risk of being blocked when activity is identified as spam
+- Recommendations:
+  - Start with a low volume (about 100 per day)
+  - Scale gradually
+  - Personalize messages
+  - Avoid sending identical content in bulk
+  - Respect user opt-outs
 
-### Recepção de Mensagens
+### Receiving Messages
 
-Configure webhook ao criar instância ou via atualização:
+Configure a webhook when creating an instance or by updating it:
 
 ```json
 {
@@ -91,121 +91,121 @@ Configure webhook ao criar instância ou via atualização:
 }
 ```
 
-Eventos serão enviados via POST HTTP para o endpoint configurado.
+Events are sent to the configured endpoint using HTTP POST.
 
 ---
 
 ## Troubleshooting
 
-### QR Code Não Exibido
+### QR Code Is Not Displayed
 
-**Diagnóstico**:
+**Diagnosis:**
 ```bash
 docker-compose logs -f evolution-go
 ```
 
-**Soluções**:
-- Verificar conectividade com banco de dados
-- Deletar e recriar instância
-- Verificar logs para erros específicos
+**Solutions:**
+- Check database connectivity
+- Delete and recreate the instance
+- Check the logs for specific errors
 
-### Falha no Envio de Mensagens
+### Message Sending Fails
 
-**Verificações**:
-1. Status da conexão: `GET /instance/status?instanceName=NOME`
-2. Formato do número: DDI + DDD + número (ex: `5511999999999`)
-3. Validação do destinatário: `CHECK_USER_EXISTS=true`
+**Checks:**
+1. Connection status: `GET /instance/status?instanceName=NAME`
+2. Number format: country code + area code + number (for example, `5511999999999`)
+3. Recipient validation: `CHECK_USER_EXISTS=true`
 
-### Desconexão Espontânea
+### Unexpected Disconnection
 
-**Causas comuns**:
-- WhatsApp Web ativo em outro dispositivo
-- Bloqueio preventivo do WhatsApp
-- Instabilidade de rede
-- Versão do protocolo desatualizada
+**Common causes:**
+- WhatsApp Web is active on another device
+- WhatsApp applied a preventive block
+- Network instability
+- The protocol version is outdated
 
-**Resolução**: Reconectar via `POST /instance/reconnect`
+**Resolution:** Reconnect using `POST /instance/reconnect`.
 
-### Webhook Não Recebe Eventos
+### Webhook Does Not Receive Events
 
-**Verificações**:
-- URL acessível publicamente (não localhost)
-- Endpoint retorna status 200
-- Firewall/proxy não bloqueando
+**Checks:**
+- The URL is publicly accessible (not localhost)
+- The endpoint returns status 200
+- The firewall or proxy is not blocking requests
 - Logs: `docker-compose logs -f evolution-go | grep webhook`
 
 ---
 
 ## Performance
 
-### Capacidade por Servidor
+### Capacity per Server
 
-Estimativas baseadas em uso típico:
+Estimates based on typical usage:
 
-| RAM | CPU | Instâncias Estimadas |
+| RAM | CPU | Estimated Instances |
 |-----|-----|---------------------|
 | 1GB | 1 core | 5-10 |
 | 2GB | 2 cores | 20-30 |
 | 4GB | 4 cores | 50-100 |
 | 8GB | 8 cores | 200+ |
 
-**Fatores de impacto**:
-- Volume de mensagens
-- Uso de webhook vs filas
-- `DATABASE_SAVE_MESSAGES` habilitado
-- Processamento de mídia
+**Factors that affect capacity:**
+- Message volume
+- Use of webhooks vs. queues
+- Whether `DATABASE_SAVE_MESSAGES` is enabled
+- Media processing
 
-### Otimização
+### Optimization
 
-**Configuração**:
+**Configuration:**
 ```env
-# Desabilitar salvamento de mensagens
+# Disable message saving
 DATABASE_SAVE_MESSAGES=false
 
-# Ignorar eventos desnecessários
+# Ignore unnecessary events
 EVENT_IGNORE_STATUS=true
-EVENT_IGNORE_GROUP=false  # conforme necessidade
+EVENT_IGNORE_GROUP=false  # as needed
 
-# Usar PostgreSQL
+# Use PostgreSQL
 POSTGRES_AUTH_DB=postgresql://...
 POSTGRES_USERS_DB=postgresql://...
 ```
 
-**Infraestrutura**:
-- Connection pooling adequado
-- Índices de banco otimizados
-- Escalabilidade horizontal (múltiplos servidores)
-- Load balancer para distribuição
+**Infrastructure:**
+- Configure connection pooling appropriately
+- Optimize database indexes
+- Scale horizontally across multiple servers
+- Use a load balancer to distribute traffic
 
 ---
 
-## Segurança
+## Security
 
-### Proteção de API Key
+### Protecting the API Key
 
-- Não versionar no controle de código
-- Utilizar variáveis de ambiente
-- Rotação periódica (recomendado: 90 dias)
-- HTTPS obrigatório em produção
-- Rate limiting por chave
+- Do not commit it to source control
+- Use environment variables
+- Rotate it periodically (90 days is recommended)
+- Require HTTPS in production
+- Apply rate limits per key
 
-### Armazenamento de Mensagens
+### Message Storage
 
-Configurar `DATABASE_SAVE_MESSAGES=false` se histórico não for necessário:
-- Reduz uso de storage
-- Melhora privacidade
-- Aumenta performance
+Set `DATABASE_SAVE_MESSAGES=false` if message history is not needed:
+- Reduces storage use
+- Improves privacy
+- Increases performance
 
-### Backup Seguro
+### Secure Backup
 
 ```bash
-# Backup com criptografia
+# Encrypted backup
 docker exec postgres pg_dumpall -U postgres | \
   gzip | \
   gpg --encrypt --recipient seu@email.com \
   > backup-$(date +%Y%m%d).sql.gz.gpg
 
-# Restauração
+# Restore
 gpg --decrypt backup-20250111.sql.gz.gpg | \
   gunzip | \
   docker exec -i postgres psql -U postgres
@@ -213,62 +213,62 @@ gpg --decrypt backup-20250111.sql.gz.gpg | \
 
 ---
 
-## Limitações do WhatsApp
+## WhatsApp Limitations
 
-### Envio para Números Não Salvos
+### Sending to Unsaved Numbers
 
-WhatsApp limita envios para números não salvos na agenda. Boas práticas:
-- Priorizar números salvos
-- Aguardar resposta antes de enviar mais mensagens
-- Evitar volume alto para números desconhecidos
+WhatsApp limits messages sent to numbers that are not saved in your contacts. Recommended practices:
+- Prioritize saved numbers
+- Wait for a reply before sending more messages
+- Avoid high volumes to unknown numbers
 
-### Prevenção de Banimento
+### Preventing Bans
 
-**Práticas recomendadas**:
-- Não enviar spam
-- Respeitar opt-out de usuários
-- Usar contas WhatsApp Business verificadas
-- Adicionar delay entre mensagens
-- Personalizar conteúdo
+**Recommended practices:**
+- Do not send spam
+- Respect user opt-outs
+- Use verified WhatsApp Business accounts
+- Add a delay between messages
+- Personalize content
 
-**Em caso de bloqueio**:
-- Utilizar número diferente
-- Considerar WhatsApp Business API oficial
-- Revisar práticas de envio
+**If an account is blocked:**
+- Use a different number
+- Consider the official WhatsApp Business API
+- Review your sending practices
 
 ---
 
-## Desenvolvimento
+## Development
 
-### Contribuição
+### Contributing
 
-Consulte [Guia de Contribuição](../desenvolvimento/contributing.md) para processo de contribuição ao projeto.
+See the [Contribution Guide](../desenvolvimento/contributing.md) for the project's contribution process.
 
-### Reporte de Bugs
+### Reporting Bugs
 
-Utilize [Issues no GitLab](https://git.evoai.app/Evolution/evolution-go/issues) incluindo:
-- Versão do Evolution GO
-- Ambiente (Docker/local, SO)
+Use [GitLab Issues](https://git.evoai.app/Evolution/evolution-go/issues) and include:
+- Evolution GO version
+- Environment (Docker/local, operating system)
 - Steps to reproduce
-- Logs relevantes
-- Comportamento esperado vs observado
+- Relevant logs
+- Expected and observed behavior
 
 ---
 
-## Recursos
+## Resources
 
-### Documentação
-- [Guia de Instalação](../fundamentos/installation.md)
-- [Configuração](../fundamentos/configuration.md)
-- [Referência de API](./api-reference.md)
+### Documentation
+- [Installation Guide](../fundamentos/installation.md)
+- [Configuration](../fundamentos/configuration.md)
+- [API Reference](./api-reference.md)
 - [Swagger UI](http://localhost:4000/swagger/index.html)
 
-### Suporte
-- [Issues GitLab](https://git.evoai.app/Evolution/evolution-go/issues)
-- [Documentação Completa](https://git.evoai.app/Evolution/evolution-go/-/wikis)
+### Support
+- [GitLab Issues](https://git.evoai.app/Evolution/evolution-go/issues)
+- [Full Documentation](https://git.evoai.app/Evolution/evolution-go/-/wikis)
 
 ---
 
-**Não encontrou resposta?** Abra uma [issue](https://git.evoai.app/Evolution/evolution-go/issues) com sua questão.
+**Did not find an answer?** Open an [issue](https://git.evoai.app/Evolution/evolution-go/issues) with your question.
 
-**Documentação Evolution GO v1.0**
+**Evolution GO Documentation v1.0**

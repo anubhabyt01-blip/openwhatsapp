@@ -103,7 +103,7 @@ func (m *MinioMediaStorage) Store(ctx context.Context, data []byte, fileName str
 		return "", fmt.Errorf("failed to store object: %w", err)
 	}
 
-	// Gerando URL assinada com validade de 7 dias
+	// Generate a signed URL valid for 7 days
 	reqParams := make(url.Values)
 	presignedURL, err := m.client.PresignedGetObject(ctx, m.bucketName, filePath, time.Hour*24*7, reqParams)
 	if err != nil {
@@ -142,7 +142,7 @@ func (m *MinioMediaStorage) GetURL(ctx context.Context, fileName string) (string
 		return "", fmt.Errorf("failed to get object stats: %w", err)
 	}
 
-	// Gerando URL assinada com validade de 7 dias
+	// Generate a signed URL valid for 7 days
 	reqParams := make(url.Values)
 	presignedURL, err := m.client.PresignedGetObject(ctx, m.bucketName, filePath, time.Hour*24*7, reqParams)
 	if err != nil {

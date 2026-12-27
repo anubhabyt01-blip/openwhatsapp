@@ -541,11 +541,11 @@ definitions:
         type: string
       subtitle:
         description: Optional subtitle rendered below the title.
-        example: Somente hoje
+        example: Today only
         type: string
       title:
         description: Optional visible title above the media.
-        example: Oferta do dia
+        example: Deal of the day
         type: string
       videoUrl:
         description: Public URL to a video. Used only when `imageUrl` is empty.
@@ -657,9 +657,9 @@ definitions:
   github_com_EvolutionAPI_evolution-go_pkg_sendMessage_service.ListStruct:
     properties:
       buttonText:
-        description: Label of the button that opens the list. Defaults to "Ver Menu"
+        description: Label of the button that opens the list. Defaults to "View Menu"
           when empty.
-        example: Abrir cardapio
+        example: Open menu
         type: string
       delay:
         description: Typing delay (milliseconds) applied before sending the message.
@@ -667,7 +667,7 @@ definitions:
         type: integer
       description:
         description: Body description text (required).
-        example: Escolha o plano ideal para voce
+        example: Choose the ideal plan for you
         type: string
       footerText:
         description: Footer text (required).
@@ -9006,9 +9006,9 @@ paths:
     get:
       consumes:
       - application/json
-      description: Retorna todos os votos de uma enquete específica
+      description: Returns all votes for a specific poll
       parameters:
-      - description: ID da mensagem da enquete
+      - description: Poll message ID
         in: path
         name: pollMessageId
         required: true
@@ -9192,7 +9192,7 @@ paths:
 
         Required body fields: `number`, `title`, `description`, `footerText`, `buttonText`, `sections`.
         Each section must contain one or more `rows`. When `rowId` is omitted, the server generates a fallback ID.
-        When `buttonText` is empty, the server falls back to "Ver Menu".
+        When `buttonText` is empty, the server falls back to "View Menu".
 
         Uses legacy `ListMessage` format (no ViewOnceMessage wrapper) so it renders on iOS, Android and WhatsApp Web.
       parameters:

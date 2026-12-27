@@ -6,19 +6,19 @@ services:
     networks:
       - network_public
     environment:
-      # Servidor
+      # Server
       SERVER_PORT: 4000
       CLIENT_NAME: "evolution"
 
-      # Segurança (OBRIGATÓRIO)
-      GLOBAL_API_KEY: "sua-chave-api-segura-aqui"
+      # Security (REQUIRED)
+      GLOBAL_API_KEY: "your-secure-api-key-here"
 
-      # Banco de Dados PostgreSQL (RECOMENDADO)
-      POSTGRES_AUTH_DB: "postgresql://postgres:senha@postgres:5432/evogo_auth?sslmode=disable"
-      POSTGRES_USERS_DB: "postgresql://postgres:senha@postgres:5432/evogo_users?sslmode=disable"
+      # PostgreSQL Database (RECOMMENDED)
+      POSTGRES_AUTH_DB: "postgresql://postgres:password@postgres:5432/evogo_auth?sslmode=disable"
+      POSTGRES_USERS_DB: "postgresql://postgres:password@postgres:5432/evogo_users?sslmode=disable"
       DATABASE_SAVE_MESSAGES: "false"
 
-      # Logs e Debug
+      # Logs and Debug
       WADEBUG: "INFO"
       LOGTYPE: "console"
       LOG_DIRECTORY: "/app/logs"
@@ -27,37 +27,37 @@ services:
       LOG_MAX_AGE: "30"
       LOG_COMPRESS: "true"
 
-      # Conexão
+      # Connection
       CONNECT_ON_STARTUP: "true"
       WEBHOOK_FILES: "true"
 
-      # Sistema
+      # System
       OS_NAME: "Linux"
 
-      # Conversor de Áudio (Opcional)
+      # Audio Converter (Optional)
       API_AUDIO_CONVERTER: ""
       API_AUDIO_CONVERTER_KEY: ""
 
-      # Proxy (Opcional)
+      # Proxy (Optional)
       PROXY_HOST: ""
       PROXY_PORT: ""
       PROXY_USERNAME: ""
       PROXY_PASSWORD: ""
 
-      # RabbitMQ (Opcional)
+      # RabbitMQ (Optional)
       AMQP_URL: ""
       AMQP_GLOBAL_ENABLED: "false"
       AMQP_GLOBAL_EVENTS: ""
 
-      # NATS (Opcional)
+      # NATS (Optional)
       NATS_URL: ""
       NATS_GLOBAL_ENABLED: "false"
 
-      # Eventos
+      # Events
       EVENT_IGNORE_GROUP: "false"
       EVENT_IGNORE_STATUS: "true"
 
-      # MinIO/S3 (Opcional)
+      # MinIO/S3 (Optional)
       MINIO_ENABLED: "false"
       MINIO_ENDPOINT: ""
       MINIO_ACCESS_KEY: ""
@@ -79,7 +79,7 @@ services:
         delay: 5s
         max_attempts: 3
       labels:
-        # Traefik Labels (ajuste conforme necessário)
+        # Traefik Labels (adjust as needed)
         - traefik.enable=true
         - traefik.http.routers.evolution_go.rule=Host(`evolution.seudominio.com`)
         - traefik.http.routers.evolution_go.entrypoints=websecure

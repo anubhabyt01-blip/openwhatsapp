@@ -1,170 +1,170 @@
-# Instâncias WhatsApp
+# WhatsApp Instances
 
-Como funcionam as conexões do WhatsApp no Evolution GO - explicado de forma simples.
+A simple explanation of how WhatsApp connections work in Evolution GO.
 
-## 📋 Índice
+## 📋 Contents
 
-- [O que é uma Instância](#o-que-é-uma-instância)
-- [Informações de uma Instância](#informações-de-uma-instância)
-- [Estados da Instância](#estados-da-instância)
-- [Ciclo de Vida](#ciclo-de-vida)
-- [Configurações Avançadas](#configurações-avançadas)
-- [Sistema de Eventos](#sistema-de-eventos)
+- [What Is an Instance](#what-is-an-instance)
+- [Instance Information](#instance-information)
+- [Instance States](#instance-states)
+- [Lifecycle](#lifecycle)
+- [Advanced Settings](#advanced-settings)
+- [Event System](#event-system)
 - [Proxy](#proxy)
-- [Boas Práticas](#boas-práticas)
+- [Best Practices](#best-practices)
 
 ---
 
-## O que é uma Instância
+## What Is an Instance
 
-Uma **instância** é uma conexão independente com o WhatsApp. Pense assim:
+An **instance** is an independent connection to WhatsApp. Think of it this way:
 
-### Analogia do Celular
+### Phone Analogy
 
-Imagine que cada instância é como um celular separado:
-- 📱 Celular 1 = Instância "vendas"
-- 📱 Celular 2 = Instância "suporte"  
-- 📱 Celular 3 = Instância "marketing"
+Imagine that each instance is a separate phone:
+- 📱 Phone 1 = Instance “sales”
+- 📱 Phone 2 = Instance “support”
+- 📱 Phone 3 = Instance “marketing”
 
-Cada um:
-- Tem seu próprio número do WhatsApp
-- Envia e recebe mensagens independentemente
-- Não interfere nos outros
-- Tem suas próprias configurações
+Each one:
+- Has its own WhatsApp number
+- Sends and receives messages independently
+- Does not interfere with the others
+- Has its own settings
 
-### Características
+### Features
 
-**Isolamento**: Cada instância é completamente separada
-- Não compartilham mensagens
-- Não compartilham contatos
-- Não compartilham configurações
+**Isolation**: Each instance is completely separate
+- They do not share messages
+- They do not share contacts
+- They do not share settings
 
-**Persistência**: A conexão fica salva
-- Se o servidor reiniciar, reconecta automaticamente
-- Não precisa escanear QR Code novamente
-- Sessão guardada com segurança
+**Persistence**: The connection is saved
+- If the server restarts, it reconnects automatically
+- You do not need to scan a QR code again
+- The session is stored securely
 
-**Multi-Device**: Usa o protocolo do WhatsApp Web
-- Funciona como WhatsApp no computador
-- Não desconecta o celular
-- Até 4 dispositivos por número
-
----
-
-## Informações de uma Instância
-
-### Dados Básicos
-
-Toda instância tem essas informações:
-
-**id** - Identificador único (como um CPF)
-```
-Exemplo: abc-123-def-456
-```
-
-**name** - Nome amigável
-```
-Exemplo: "vendas", "suporte", "atendimento-24h"
-Deve ser único no sistema
-```
-
-**token** - Chave de acesso
-```
-Exemplo: "token-vendas-secreto-123"
-Usado para autenticar requisições
-Deve ser único no sistema
-```
-
-**jid** - ID do WhatsApp (seu número)
-```
-Formato: 5511999999999@s.whatsapp.net
-Só aparece depois de conectar
-```
-
-**connected** - Está conectado?
-```
-true = Conectado e funcionando
-false = Desconectado
-```
-
-**qrcode** - QR Code para conectar
-```
-Formato: imagem_base64|codigo_texto
-Expira em ~40 segundos
-```
-
-### Dados de Integração
-
-**webhook** - URL para receber notificações
-```
-Exemplo: https://meusite.com/webhook
-Recebe eventos em tempo real
-```
-
-**events** - Quais eventos quer receber
-```
-Exemplo: "MESSAGE,GROUP_UPDATE,CALL"
-Pode ser "ALL" para receber tudo
-```
-
-**rabbitmqEnable** - Usar RabbitMQ?
-```
-"true" = Sim, enviar eventos
-"false" = Não usar
-```
-
-**websocketEnable** - Usar WebSocket?
-```
-"true" = Sim, eventos em tempo real
-"false" = Não usar
-```
+**Multi-Device**: Uses the WhatsApp Web protocol
+- Works like WhatsApp on a computer
+- Does not disconnect the phone
+- Up to 4 devices per number
 
 ---
 
-## Estados da Instância
+## Instance Information
 
-### Diagrama de Estados
+### Basic Data
+
+Every instance has this information:
+
+**id** - Unique identifier (like a national ID number)
+```
+Example: abc-123-def-456
+```
+
+**name** - Friendly name
+```
+Example: "sales", "support", "customer-service-24h"
+Must be unique in the system
+```
+
+**token** - Access key
+```
+Example: "sales-secret-token-123"
+Used to authenticate requests
+Must be unique in the system
+```
+
+**jid** - WhatsApp ID (your number)
+```
+Format: 5511999999999@s.whatsapp.net
+Only appears after connecting
+```
+
+**connected** - Is it connected?
+```
+true = Connected and working
+false = Disconnected
+```
+
+**qrcode** - QR code used to connect
+```
+Format: image_base64|text_code
+Expires in about 40 seconds
+```
+
+### Integration Data
+
+**webhook** - URL for receiving notifications
+```
+Example: https://mysite.com/webhook
+Receives events in real time
+```
+
+**events** - Events to receive
+```
+Example: "MESSAGE,GROUP_UPDATE,CALL"
+Can be "ALL" to receive everything
+```
+
+**rabbitmqEnable** - Use RabbitMQ?
+```
+"true" = Yes, send events
+"false" = Do not use
+```
+
+**websocketEnable** - Use WebSocket?
+```
+"true" = Yes, real-time events
+"false" = Do not use
+```
+
+---
+
+## Instance States
+
+### State Diagram
 
 ```
 ┌──────────────┐
-│   CRIADA     │ ← Acabou de criar
+│   CREATED    │ ← Just created
 └──────┬───────┘
-       │ (aguardando conexão)
+       │ (waiting for connection)
        ▼
 ┌──────────────┐
-│ DESCONECTADA │ ← Sem conexão WhatsApp
+│DISCONNECTED  │ ← No WhatsApp connection
 └──────┬───────┘
-       │ (conectar)
+       │ (connect)
        ▼
 ┌──────────────┐
-│  CONECTANDO  │ ← Iniciando conexão
+│ CONNECTING   │ ← Starting connection
 └──────┬───────┘
-       │ (gera QR Code)
+       │ (generates QR code)
        ▼
 ┌──────────────┐
-│AGUARDANDO QR │ ← Esperando escanear
+│ WAITING FOR QR│ ← Waiting for scan
 └──────┬───────┘
-       │ (escaneia no celular)
+       │ (scan with phone)
        ▼
 ┌──────────────┐
-│    ABERTA    │ ← Conectado! ✓
+│    OPEN      │ ← Connected! ✓
 └──────┬───────┘
-       │ (pode enviar/receber)
+       │ (can send/receive)
        │
-       │ (se desconectar)
+       │ (if disconnected)
        ▼
 ┌──────────────┐
-│ DESCONECTADA │
+│DISCONNECTED  │
 └──────────────┘
 ```
 
-### Verificando o Estado
+### Check the State
 
-**Via API**:
+**Through the API**:
 ```bash
-GET /instance/status?instanceName=vendas
+GET /instance/status?instanceName=sales
 
-Resposta:
+Response:
 {
   "connected": true,
   "loggedIn": true,
@@ -175,616 +175,616 @@ Resposta:
 
 ---
 
-## Ciclo de Vida
+## Lifecycle
 
-### 1. Criar Instância
+### 1. Create an Instance
 
 **Endpoint**: `POST /instance/create`
 
-**O que acontece**:
-1. Sistema verifica se o nome já existe
-2. Gera um ID único automaticamente
-3. Salva no banco de dados
-4. Retorna informações da instância
-5. **Não conecta ainda** - apenas cria o registro
+**What happens**:
+1. The system checks whether the name already exists
+2. It automatically generates a unique ID
+3. It saves the instance in the database
+4. It returns the instance information
+5. **It does not connect yet**—it only creates the record
 
-**Exemplo**:
+**Example**:
 ```json
 POST /instance/create
 {
-  "name": "vendas",
-  "token": "meu-token-vendas"
+  "name": "sales",
+  "token": "my-sales-token"
 }
 
-Resposta:
+Response:
 {
   "id": "abc-123",
-  "name": "vendas",
-  "token": "meu-token-vendas",
+  "name": "sales",
+  "token": "my-sales-token",
   "connected": false
 }
 ```
 
-### 2. Conectar Instância
+### 2. Connect an Instance
 
 **Endpoint**: `POST /instance/connect`
 
-**O que acontece**:
-1. Sistema inicia cliente WhatsApp
-2. Gera QR Code
-3. Salva QR Code no banco
-4. Aguarda você escanear
+**What happens**:
+1. The system starts the WhatsApp client
+2. It generates a QR code
+3. It saves the QR code in the database
+4. It waits for you to scan it
 
-**Exemplo**:
+**Example**:
 ```json
 POST /instance/connect
 {
-  "instanceName": "vendas",
-  "webhookUrl": "https://meusite.com/webhook",
+  "instanceName": "sales",
+  "webhookUrl": "https://mysite.com/webhook",
   "subscribe": ["MESSAGE", "GROUP_UPDATE"]
 }
 ```
 
-**Importante**: A conexão é assíncrona! O QR Code aparece depois de alguns segundos.
+**Important**: The connection is asynchronous. The QR code appears after a few seconds.
 
-### 3. Obter QR Code
+### 3. Get a QR Code
 
-**Endpoint**: `GET /instance/qr?instanceName=vendas`
+**Endpoint**: `GET /instance/qr?instanceName=sales`
 
-**O que acontece**:
-1. Sistema verifica se já está conectado
-2. Se não estiver, retorna o QR Code
-3. QR Code tem duas partes separadas por `|`
+**What happens**:
+1. The system checks whether the instance is already connected
+2. If not, it returns the QR code
+3. The QR code has two parts separated by `|`
 
-**Formato do QR Code**:
+**QR code format**:
 ```
-parte1|parte2
+part1|part2
 
-parte1 = imagem PNG em base64
-parte2 = código texto do QR
+part1 = base64 PNG image
+part2 = QR text code
 ```
 
-**Uso prático**:
+**Practical use**:
 ```html
-<!-- Mostrar QR Code na página -->
-<img src="parte1" />
+<!-- Display the QR code on the page -->
+<img src="part1" />
 
-<!-- Ou usar a biblioteca JS -->
-<qrcode value="parte2"></qrcode>
+<!-- Or use the JavaScript library -->
+<qrcode value="part2"></qrcode>
 ```
 
-### 4. Parear com Código
+### 4. Pair with a Code
 
 **Endpoint**: `POST /instance/pair`
 
-**Alternativa ao QR Code**: Você recebe um código de 8 dígitos para digitar no celular.
+**Alternative to a QR code**: You receive an 8-digit code to enter on your phone.
 
-**Exemplo**:
+**Example**:
 ```json
 POST /instance/pair
 {
-  "instanceName": "vendas",
+  "instanceName": "sales",
   "phone": "5511999999999"
 }
 
-Resposta:
+Response:
 {
   "pairingCode": "1234-5678"
 }
 ```
 
-**Como usar**:
-1. Abra WhatsApp no celular
-2. Vá em Dispositivos Conectados
-3. Conectar Dispositivo
-4. Digite o código: 1234-5678
+**How to use it**:
+1. Open WhatsApp on your phone
+2. Go to Linked Devices
+3. Link a device
+4. Enter the code: 1234-5678
 
-### 5. Reconectar
+### 5. Reconnect
 
 **Endpoint**: `POST /instance/reconnect`
 
-**Diferença importante**:
-- **Connect**: Primeira vez, precisa de QR Code
-- **Reconnect**: Já conectou antes, reutiliza sessão
+**Important difference**:
+- **Connect**: First time; requires a QR code
+- **Reconnect**: Connected before; reuses the session
 
-**Quando usar**:
-- Após reiniciar o servidor
-- Quando perder conexão temporária
-- Para forçar reconexão
+**When to use it**:
+- After restarting the server
+- After a temporary connection loss
+- To force a reconnection
 
-**Não precisa de QR Code!** A sessão já está salva.
+**No QR code is needed!** The session is already saved.
 
-### 6. Desconectar
+### 6. Disconnect
 
 **Endpoint**: `POST /instance/disconnect`
 
-**O que acontece**:
-1. Fecha a conexão com WhatsApp
-2. Para de receber mensagens
-3. **Mantém a sessão salva**
-4. Pode reconectar depois sem QR Code
+**What happens**:
+1. Closes the WhatsApp connection
+2. Stops receiving messages
+3. **Keeps the session saved**
+4. You can reconnect later without a QR code
 
-**Quando usar**:
-- Manutenção temporária
-- Pausar operação
-- Trocar configurações
+**When to use it**:
+- Temporary maintenance
+- Pausing operations
+- Changing settings
 
-### 7. Logout
+### 7. Log Out
 
 **Endpoint**: `POST /instance/logout`
 
-**Diferença de Disconnect**:
-- **Disconnect**: Desliga mas mantém sessão
-- **Logout**: Remove a sessão completamente
+**How it differs from Disconnect**:
+- **Disconnect**: Turns off the connection but keeps the session
+- **Logout**: Removes the session completely
 
-**O que acontece**:
-1. Remove sessão do WhatsApp
-2. Desconecta completamente
-3. **Precisa de novo QR Code** para conectar de novo
-4. Como se nunca tivesse conectado
+**What happens**:
+1. Removes the WhatsApp session
+2. Disconnects completely
+3. **A new QR code is required** to connect again
+4. It is as if the instance had never connected
 
-**Quando usar**:
-- Trocar de número
-- Limpar conexão completamente
-- Resetar instância
+**When to use it**:
+- Switching numbers
+- Completely clearing the connection
+- Resetting the instance
 
-### 8. Deletar
+### 8. Delete
 
 **Endpoint**: `DELETE /instance/delete/:id`
 
-**O que acontece**:
-1. Faz logout se estiver conectado
-2. Remove todas as mensagens dessa instância
-3. Remove todas as labels dessa instância
-4. **Deleta tudo do banco de dados**
-5. Operação irreversível!
+**What happens**:
+1. Logs out if the instance is connected
+2. Removes all messages for that instance
+3. Removes all labels for that instance
+4. **Deletes everything from the database**
+5. This operation cannot be undone
 
-**⚠️ ATENÇÃO**: Não tem como desfazer!
+**⚠️ WARNING**: There is no way to undo this!
 
 ---
 
-## Configurações Avançadas
+## Advanced Settings
 
-### O que São
+### What They Are
 
-Configurações extras para mudar o comportamento da instância.
+Additional settings for changing an instance's behavior.
 
-### Opções Disponíveis
+### Available Options
 
-**alwaysOnline** - Aparecer sempre online
+**alwaysOnline** - Always appear online
 ```
-true = Sempre mostra como "online"
-false = Normal (online quando está usando)
-```
-
-**rejectCall** - Rejeitar chamadas automaticamente
-```
-true = Rejeita chamadas de voz/vídeo
-false = Aceita normalmente
+true = Always show as "online"
+false = Normal (online when in use)
 ```
 
-**msgRejectCall** - Mensagem ao rejeitar
+**rejectCall** - Automatically reject calls
 ```
-Exemplo: "Desculpe, não atendo chamadas. Envie mensagem de texto."
-Enviada automaticamente quando rejeitar
-```
-
-**readMessages** - Marcar como lidas automaticamente
-```
-true = Marca todas as mensagens recebidas como lidas
-false = Normal (você marca manualmente)
+true = Reject voice/video calls
+false = Handle normally
 ```
 
-**ignoreGroups** - Ignorar mensagens de grupo
+**msgRejectCall** - Message sent when rejecting a call
 ```
-true = Não processa eventos de grupos
-false = Normal (recebe tudo)
-```
-
-**ignoreStatus** - Ignorar status/stories
-```
-true = Não processa atualizações de status
-false = Normal (recebe tudo)
+Example: "Sorry, I can't take calls. Please send a text message."
+Sent automatically when a call is rejected
 ```
 
-### Como Configurar
+**readMessages** - Automatically mark messages as read
+```
+true = Mark all incoming messages as read
+false = Normal (you mark them manually)
+```
+
+**ignoreGroups** - Ignore group messages
+```
+true = Do not process group events
+false = Normal (receive everything)
+```
+
+**ignoreStatus** - Ignore statuses/stories
+```
+true = Do not process status updates
+false = Normal (receive everything)
+```
+
+### Configure Settings
 
 **Endpoint**: `POST /instance/:id/advanced-settings`
 
-**Exemplo**:
+**Example**:
 ```json
 {
   "alwaysOnline": true,
   "rejectCall": true,
-  "msgRejectCall": "Não atendo chamadas, envie mensagem!",
+  "msgRejectCall": "I can't take calls; please send a message!",
   "readMessages": false,
   "ignoreGroups": false,
   "ignoreStatus": true
 }
 ```
 
-**Efeito**: Aplica instantaneamente sem precisar reconectar!
+**Effect**: Applied immediately without reconnecting!
 
 ---
 
-## Sistema de Eventos
+## Event System
 
-### O que São Eventos
+### What Events Are
 
-Notificações que o Evolution GO envia quando algo acontece.
+Notifications that Evolution GO sends when something happens.
 
-**Analogia**: Como notificações do celular
-- "Nova mensagem recebida!"
-- "Fulano entrou no grupo!"
-- "Chamada recebida!"
+**Analogy**: Like phone notifications
+- “New message received!”
+- “Someone joined the group!”
+- “Incoming call!”
 
-### Tipos de Eventos
+### Event Types
 
-**Mensagens**:
-- `MESSAGE` - Mensagem recebida
-- `MESSAGE_SENT` - Mensagem enviada
-- `MESSAGE_UPDATE` - Mensagem editada/deletada
-- `MESSAGE_REACTION` - Reação em mensagem
+**Messages**:
+- `MESSAGE` - Message received
+- `MESSAGE_SENT` - Message sent
+- `MESSAGE_UPDATE` - Message edited/deleted
+- `MESSAGE_REACTION` - Reaction to a message
 
-**Grupos**:
-- `GROUP_UPDATE` - Grupo atualizado
-- `GROUP_PARTICIPANT_UPDATE` - Alguém entrou/saiu
+**Groups**:
+- `GROUP_UPDATE` - Group updated
+- `GROUP_PARTICIPANT_UPDATE` - Someone joined/left
 
-**Conexão**:
-- `CONNECTION_UPDATE` - Mudou status de conexão
-- `QR_CODE` - QR Code gerado
-- `QRCODE_UPDATED` - QR Code atualizado
+**Connection**:
+- `CONNECTION_UPDATE` - Connection status changed
+- `QR_CODE` - QR code generated
+- `QRCODE_UPDATED` - QR code updated
 
-**Outros**:
-- `PRESENCE_UPDATE` - Alguém ficou online/offline
-- `CALL` - Chamada recebida
-- `CONTACT_UPDATE` - Contato atualizado
-- `LABEL` - Label criada/atualizada
+**Other**:
+- `PRESENCE_UPDATE` - Someone came online/went offline
+- `CALL` - Incoming call
+- `CONTACT_UPDATE` - Contact updated
+- `LABEL` - Label created/updated
 
-### Como Subscrever
+### Subscribe to Events
 
-**Ao conectar, escolha quais eventos quer**:
+**Choose the events you want when connecting**:
 
 ```json
 POST /instance/connect
 {
-  "instanceName": "vendas",
+  "instanceName": "sales",
   "subscribe": ["MESSAGE", "GROUP_UPDATE", "CALL"]
 }
 ```
 
-**Opções**:
-- Lista específica: `["MESSAGE", "CALL"]`
-- Todos os eventos: `["ALL"]`
-- Apenas mensagens (padrão): `["MESSAGE"]`
+**Options**:
+- Specific list: `["MESSAGE", "CALL"]`
+- All events: `["ALL"]`
+- Messages only (default): `["MESSAGE"]`
 
-### Destinos dos Eventos
+### Event Destinations
 
-Pode enviar para vários lugares ao mesmo tempo:
+Events can be sent to multiple destinations at the same time:
 
 **Webhook** (HTTP POST):
 ```json
 {
-  "webhookUrl": "https://meusite.com/webhook"
+  "webhookUrl": "https://mysite.com/webhook"
 }
 ```
 
-**RabbitMQ** (Fila de mensagens):
+**RabbitMQ** (message queue):
 ```json
 {
   "rabbitmqEnable": "true"
 }
 ```
 
-**WebSocket** (Tempo real):
+**WebSocket** (real time):
 ```json
 {
   "websocketEnable": "true"
 }
 ```
 
-**NATS** (Sistema de eventos):
+**NATS** (event system):
 ```json
 {
   "natsEnable": "true"
 }
 ```
 
-**Pode ativar todos juntos!** Cada evento será enviado para todos os destinos configurados.
+**You can enable them all together!** Each event is sent to every configured destination.
 
 ---
 
 ## Proxy
 
-### O que é Proxy
+### What a Proxy Is
 
-Um servidor intermediário entre você e o WhatsApp.
+An intermediary server between you and WhatsApp.
 
-**Analogia**: Como usar uma empresa de correio
-- Você → Correio → Destinatário
-- Seu IP fica escondido
-- WhatsApp vê o IP do proxy
+**Analogy**: Like using a courier service
+- You → Courier → Recipient
+- Your IP address is hidden
+- WhatsApp sees the proxy's IP address
 
-### Quando Usar
+### When to Use One
 
-**Recomendado se**:
-- Tem muitas instâncias (>10)
-- Quer esconder seu IP real
-- Precisa de múltiplos IPs
-- WhatsApp bloqueou seu IP
+**Recommended if**:
+- You have many instances (>10)
+- You want to hide your real IP address
+- You need multiple IP addresses
+- WhatsApp has blocked your IP address
 
-### Como Configurar
+### Configure a Proxy
 
 **Endpoint**: `POST /instance/proxy/:id`
 
-**Exemplo**:
+**Example**:
 ```json
-  {
-  "host": "proxy.exemplo.com",
+{
+  "host": "proxy.example.com",
   "port": "8080",
-  "username": "usuario",      // Opcional
-  "password": "senha"          // Opcional
+  "username": "user",       // Optional
+  "password": "password"    // Optional
 }
 ```
 
-**Importante**: Precisa reconectar para aplicar!
+**Important**: Reconnect for the change to take effect!
 
-### Como Remover
+### Remove a Proxy
 
 **Endpoint**: `DELETE /instance/proxy/:id`
 
-Remove o proxy e volta a conexão direta.
+Removes the proxy and switches back to a direct connection.
 
 ---
 
-## Boas Práticas
+## Best Practices
 
-### 1. Nomeação
+### 1. Naming
 
-Use nomes descritivos:
+Use descriptive names:
 
-**✅ Bom**:
-- `vendas-regiao-sul`
-- `suporte-nivel-1`
-- `marketing-campanhas`
-- `atendimento-24h`
+**✅ Good**:
+- `sales-south-region`
+- `support-level-1`
+- `marketing-campaigns`
+- `customer-service-24h`
 
-**❌ Ruim**:
-- `teste`
+**❌ Avoid**:
+- `test`
 - `instance1`
-- `minha-instancia`
+- `my-instance`
 - `zap`
 
-### 2. Gerenciar Eventos
+### 2. Manage Events
 
-**Subscreva apenas o necessário**:
+**Subscribe only to what you need**:
 
 ```json
-// ✅ Bom - Apenas o que precisa
+// ✅ Good - only what you need
 {"subscribe": ["MESSAGE", "GROUP_UPDATE"]}
 
-// ❌ Ruim - Muito tráfego desnecessário
+// ❌ Avoid - unnecessary traffic
 {"subscribe": ["ALL"]}
 ```
 
-Menos eventos = menos processamento = mais rápido
+Fewer events = less processing = faster performance
 
-### 3. Configurações Avançadas
+### 3. Advanced Settings
 
-**Otimize para seu caso**:
+**Optimize settings for your use case**:
 
 ```json
-// Bot de atendimento
+// Customer service bot
 {
-  "ignoreGroups": true,    // Não precisa de grupos
-  "ignoreStatus": true,    // Não precisa de status
-  "readMessages": true     // Marca como lido automaticamente
+  "ignoreGroups": true,    // Does not need groups
+  "ignoreStatus": true,    // Does not need statuses
+  "readMessages": true    // Automatically marks messages as read
 }
 
-// Monitoramento de grupos
+// Group monitoring
 {
-  "ignoreGroups": false,   // Precisa de grupos
-  "ignoreStatus": true,    // Não precisa de status
-  "readMessages": false    // Não marca como lido
+  "ignoreGroups": false,   // Needs groups
+  "ignoreStatus": true,    // Does not need statuses
+  "readMessages": false   // Does not mark messages as read
 }
 ```
 
-### 4. Use Proxy
+### 4. Use a Proxy
 
-**Se tiver muitas instâncias** (>10):
+**If you have many instances** (>10):
 
-- Evita bloqueio de IP
-- Distribui a carga
-- Mais estável
+- Helps avoid IP blocks
+- Distributes the load
+- Improves stability
 
-### 5. Monitore Logs
+### 5. Monitor Logs
 
-**Acompanhe sua instância**:
-
-```bash
-GET /instance/logs/vendas?level=ERROR&limit=50
-```
-
-Veja erros antes que causem problemas!
-
-### 6. Limpeza Regular
-
-**Delete instâncias não usadas**:
+**Keep an eye on your instance**:
 
 ```bash
-DELETE /instance/delete/teste-antigo
+GET /instance/logs/sales?level=ERROR&limit=50
 ```
 
-Libera recursos e organiza o sistema.
+Find errors before they cause problems!
 
-### 7. Reconexão vs Logout
+### 6. Clean Up Regularly
 
-**Entenda a diferença**:
+**Delete unused instances**:
 
-| Situação | Use |
-|----------|-----|
-| Reiniciou servidor | Reconnect |
-| Perdeu conexão | Reconnect |
-| Trocar de número | Logout |
-| Limpar tudo | Logout + Delete |
+```bash
+DELETE /instance/delete/old-test
+```
+
+Frees resources and keeps the system organized.
+
+### 7. Reconnect vs. Logout
+
+**Know the difference**:
+
+| Situation | Use |
+|-----------|-----|
+| Server restarted | Reconnect |
+| Connection lost | Reconnect |
+| Switching numbers | Logout |
+| Clear everything | Logout + Delete |
 
 ---
 
-## Limitações
+## Limitations
 
-### Limites do WhatsApp
+### WhatsApp Limits
 
-**Dispositivos**:
-- Máximo 4 dispositivos por número
-- Evolution GO conta como 1 dispositivo
+**Devices**:
+- Maximum of 4 devices per number
+- Evolution GO counts as 1 device
 
-**QR Code**:
-- Expira em ~40 segundos
-- Máximo de tentativas por hora
+**QR code**:
+- Expires in about 40 seconds
+- Limited number of attempts per hour
 
-**Reconexão**:
-- Não reconecte mais de 1x por minuto
-- Pode ser bloqueado temporariamente
+**Reconnection**:
+- Do not reconnect more than once per minute
+- The account may be temporarily blocked
 
-### Limites do Evolution GO
+### Evolution GO Limits
 
-**Por Servidor**:
-- Depende da RAM disponível
-- Cada instância usa ~50-100MB
-- Exemplo: 16GB RAM = ~100 instâncias
+**Per server**:
+- Depends on available RAM
+- Each instance uses about 50-100MB
+- Example: 16GB RAM = about 100 instances
 
-**Banco de Dados**:
-- PostgreSQL: 100 conexões simultâneas (padrão)
-- Pode configurar mais se necessário
+**Database**:
+- PostgreSQL: 100 simultaneous connections (default)
+- You can configure a higher limit if needed
 
 ---
 
 ## Troubleshooting
 
-### "no active session found"
+### `no active session found`
 
-**Problema**: Cliente não existe.
+**Problem**: Client does not exist.
 
-**Causa**: Não conectou ainda ou sessão expirou.
+**Cause**: It has not connected yet or the session expired.
 
-**Solução**:
-1. Conecte via `POST /instance/connect`
-2. Escaneie QR Code
-3. Aguarde conectar
+**Solution**:
+1. Connect with `POST /instance/connect`
+2. Scan the QR code
+3. Wait for the connection to complete
 
-### "client disconnected"
+### `client disconnected`
 
-**Problema**: Perdeu conexão com WhatsApp.
+**Problem**: Lost the connection to WhatsApp.
 
-**Causa**: Internet caiu ou WhatsApp instável.
+**Cause**: Internet connection dropped or WhatsApp is unstable.
 
-**Solução**:
+**Solution**:
 ```bash
 POST /instance/reconnect
 ```
 
-### QR Code não aparece
+### QR Code Does Not Appear
 
-**Problema**: QR Code vazio ou nulo.
+**Problem**: QR code is empty or null.
 
-**Causa**: Cliente ainda inicializando.
+**Cause**: Client is still starting up.
 
-**Solução**:
-1. Aguarde 2-3 segundos após `/connect`
-2. Tente `/instance/qr` novamente
-3. Se persistir, tente reconectar
+**Solution**:
+1. Wait 2-3 seconds after `/connect`
+2. Try `/instance/qr` again
+3. If the issue continues, try reconnecting
 
-### Não reconecta após reiniciar
+### Does Not Reconnect After Restart
 
-**Problema**: Precisa escanear QR Code de novo.
+**Problem**: You have to scan a QR code again.
 
-**Causa**: Sessão corrompida ou expirada.
+**Cause**: Session is corrupted or expired.
 
-**Solução**:
+**Solution**:
 ```bash
-# 1. Logout completo
+# 1. Log out completely
 POST /instance/logout
 
-# 2. Conectar de novo
+# 2. Connect again
 POST /instance/connect
 
-# 3. Escanear novo QR Code
+# 3. Scan the new QR code
 ```
 
-### Mensagens não chegam
+### Messages Do Not Arrive
 
-**Problema**: Eventos não são recebidos.
+**Problem**: Events are not received.
 
-**Causa**: Configuração de eventos errada.
+**Cause**: Incorrect event configuration.
 
-**Solução**:
-1. Verifique se inscreveu no evento `MESSAGE`
-2. Teste o webhook/RabbitMQ
-3. Veja os logs da instância
+**Solution**:
+1. Check that you subscribed to the `MESSAGE` event
+2. Test the webhook/RabbitMQ
+3. Check the instance logs
 
 ---
 
-## Exemplo Completo
+## Complete Example
 
-### Do Zero até Enviar Mensagem
+### From Setup to Sending a Message
 
 ```bash
-# 1. Criar instância
+# 1. Create an instance
 POST /instance/create
 {
-  "name": "vendas",
-  "token": "token-vendas-123"
+  "name": "sales",
+  "token": "sales-token-123"
 }
 
-# 2. Conectar
+# 2. Connect
 POST /instance/connect
 {
-  "instanceName": "vendas",
-  "webhookUrl": "https://meusite.com/webhook",
+  "instanceName": "sales",
+  "webhookUrl": "https://mysite.com/webhook",
   "subscribe": ["MESSAGE"]
 }
 
-# 3. Aguardar 2 segundos...
+# 3. Wait 2 seconds...
 
-# 4. Pegar QR Code
-GET /instance/qr?instanceName=vendas
+# 4. Get the QR code
+GET /instance/qr?instanceName=sales
 
-# 5. Escanear QR Code no celular
+# 5. Scan the QR code with your phone
 
-# 6. Aguardar conectar (~5 segundos)
+# 6. Wait for the connection (about 5 seconds)
 
-# 7. Enviar mensagem! 🎉
+# 7. Send a message!
 POST /send/text
-Headers: apikey: token-vendas-123
+Headers: apikey: sales-token-123
 {
   "number": "5511999999999",
-  "text": "Olá! Primeira mensagem!"
+  "text": "Hello! This is my first message!"
 }
 ```
 
 ---
 
-## Resumo Rápido
+## Quick Summary
 
-| Conceito | Explicação |
-|----------|------------|
-| **Instância** | Uma conexão WhatsApp independente |
-| **QR Code** | Código para parear com celular |
-| **Connect** | Primeira conexão (precisa QR) |
-| **Reconnect** | Reconexão (não precisa QR) |
-| **Logout** | Remove sessão completamente |
-| **Delete** | Apaga tudo (irreversível) |
-| **Eventos** | Notificações quando algo acontece |
-| **Proxy** | Servidor intermediário |
+| Concept | Explanation |
+|---------|-------------|
+| **Instance** | An independent WhatsApp connection |
+| **QR code** | Code used to pair with a phone |
+| **Connect** | First connection (requires QR code) |
+| **Reconnect** | Reconnection (does not require QR code) |
+| **Logout** | Removes the session completely |
+| **Delete** | Deletes everything (cannot be undone) |
+| **Events** | Notifications when something happens |
+| **Proxy** | Intermediary server |
 
-**Lembre-se**:
-- 📱 Cada instância = 1 WhatsApp
-- 🔄 Reconnect não precisa de QR Code
-- 🚪 Logout remove tudo
-- 📊 Configure apenas eventos necessários
-- 🔒 Use proxy para muitas instâncias
-- 🗑️ Delete instâncias não usadas
+**Remember**:
+- 📱 Each instance = 1 WhatsApp account
+- 🔄 Reconnect does not require a QR code
+- 🚪 Logout removes everything
+- 📊 Configure only the events you need
+- 🔒 Use a proxy for many instances
+- 🗑️ Delete unused instances
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Evolution GO Documentation v1.0**

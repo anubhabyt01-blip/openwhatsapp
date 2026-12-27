@@ -1,65 +1,63 @@
-# Deploy com Docker
+# Docker Deployment
 
-Guia de deploy do Evolution GO usando Docker, Docker Compose, Swarm e Kubernetes.
+Guide to deploying Evolution GO with Docker, Docker Compose, Swarm, and Kubernetes.
 
-## Índice
+## Contents
 
-- [Visão Geral](#visão-geral)
-- [Deploy com Docker Compose](#deploy-com-docker-compose)
-- [Deploy com Docker Swarm](#deploy-com-docker-swarm)
-- [Deploy com Kubernetes](#deploy-com-kubernetes)
-- [Otimização e Gestão](#otimização-e-gestão)
+- [Overview](#overview)
+- [Docker Compose Deployment](#docker-compose-deployment)
+- [Docker Swarm Deployment](#docker-swarm-deployment)
+- [Kubernetes Deployment](#kubernetes-deployment)
+- [Optimization and Management](#optimization-and-management)
 - [Troubleshooting](#troubleshooting)
+- [Useful Commands](#useful-commands)
 
 ---
 
-## Visão Geral
+## Overview
 
-### Estratégias de Deploy
+### Deployment Strategies
 
-| Estratégia | Uso Recomendado | Complexidade | Escalabilidade |
-|------------|-----------------|--------------|----------------|
-| **Docker Compose** | Desenvolvimento, testes, deploys pequenos | Baixa | Limitada (single-host) |
-| **Docker Swarm** | Produção pequena/média, HA | Média | Boa (multi-host) |
-| **Kubernetes** | Produção enterprise, orquestração avançada | Alta | Excelente |
+| Strategy | Recommended Use | Complexity | Scalability |
+|----------|-----------------|------------|-------------|
+| **Docker Compose** | Development, testing, small deployments | Low | Limited (single host) |
+| **Docker Swarm** | Small/medium production, high availability | Medium | Good (multi-host) |
+| **Kubernetes** | Enterprise production, advanced orchestration | High | Excellent |
 
-### Arquitetura de Componentes
+### Component Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                     EVOLUTION GO STACK                          │
 ├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
 │  ┌──────────────┐      ┌──────────────┐      ┌──────────────┐ │
 │  │ Evolution GO │◄────►│  PostgreSQL  │      │  RabbitMQ    │ │
 │  │   (API)      │      │   (Auth DB)  │      │  (Events)    │ │
 │  │  Port: 4000  │      │   (Users DB) │      │  Port: 5672  │ │
 │  └──────┬───────┘      └──────────────┘      └──────────────┘ │
-│         │                                                       │
 │         │              ┌──────────────┐      ┌──────────────┐ │
 │         └─────────────►│    MinIO     │      │     NATS     │ │
 │                        │   (Media)    │      │  (Optional)  │ │
 │                        │  Port: 9000  │      │  Port: 4222  │ │
 │                        └──────────────┘      └──────────────┘ │
-│                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-### Imagem Docker
+### Docker Image
 
 - **Registry**: `evoapicloud/evolution-go`
 - **Tags**: `latest`, `v1.x.x`
 - **Base**: Alpine Linux 3.19.1
-- **Tamanho**: ~50MB (compactada)
-- **Arquiteturas**: amd64, arm64
+- **Size**: approximately 50 MB (compressed)
+- **Architectures**: amd64, arm64
 
 ---
 
-## Deploy com Docker Compose
+## Docker Compose Deployment
 
-### Setup Básico
+### Basic Setup
 
-Configuração mínima com Evolution GO + PostgreSQL.
+Minimal configuration with Evolution GO and PostgreSQL.
 
 #### docker-compose.yml
 
@@ -76,7 +74,7 @@ services:
     environment:
       SERVER_PORT: 4000
       CLIENT_NAME: "evolution"
-      GLOBAL_API_KEY: "SUBSTITUA-POR-UUID-FORTE"
+      GLOBAL_API_KEY: "REPLACE-WITH-STRONG-UUID"
 
       POSTGRES_AUTH_DB: "postgresql://postgres:postgres@postgres:5432/evogo_auth?sslmode=disable"
       POSTGRES_USERS_DB: "postgresql://postgres:postgres@postgres:5432/evogo_users?sslmode=disable"
@@ -126,28 +124,28 @@ networks:
 ```sql
 CREATE DATABASE evogo_auth;
 CREATE DATABASE evogo_users;
-SELECT 'Databases criados com sucesso!' as message;
+SELECT 'Databases created successfully!' as message;
 ```
 
 #### Deploy
 
 ```bash
-# Gerar API Key
+# Generate an API key
 uuidgen
 
-# Editar docker-compose.yml e inserir API Key
+# Edit docker-compose.yml and set the API key
 
-# Iniciar
+# Start
 docker-compose up -d
 
-# Verificar
+# Verify
 docker-compose logs -f evolution-go
 curl http://localhost:4000/server/ok
 ```
 
-### Setup Completo
+### Complete Setup
 
-Incluindo RabbitMQ, MinIO e NATS.
+This setup includes RabbitMQ, MinIO, and NATS.
 
 ```yaml
 version: '3.8'
@@ -160,7 +158,7 @@ services:
       - "4000:4000"
     environment:
       SERVER_PORT: 4000
-      GLOBAL_API_KEY: "SUA-CHAVE-AQUI"
+      GLOBAL_API_KEY: "YOUR-KEY-HERE"
 
       POSTGRES_AUTH_DB: "postgresql://postgres:senha@postgres:5432/evogo_auth?sslmode=disable"
       POSTGRES_USERS_DB: "postgresql://postgres:senha@postgres:5432/evogo_users?sslmode=disable"
@@ -169,7 +167,7 @@ services:
       AMQP_URL: "amqp://admin:admin@rabbitmq:5672/default"
       AMQP_GLOBAL_ENABLED: "true"
       AMQP_GLOBAL_EVENTS: "messages.upsert,messages.update,connection.update"
-      
+
       MINIO_ENABLED: "true"
       MINIO_ENDPOINT: "minio:9000"
       MINIO_ACCESS_KEY: "minioadmin"
@@ -237,26 +235,26 @@ volumes:
   minio_data:
 ```
 
-**Acessos:**
+**Access:**
 - Evolution GO: http://localhost:4000
 - Swagger: http://localhost:4000/swagger/index.html
 - RabbitMQ: http://localhost:15672 (admin/admin)
 - MinIO: http://localhost:9001 (minioadmin/minioadmin)
 
-### Configurações Avançadas
+### Advanced Configuration
 
-#### Arquivo .env
+#### .env File
 
 ```bash
 # .env
 EVOLUTION_VERSION=latest
 POSTGRES_VERSION=15-alpine
 
-# Portas
+# Ports
 EVOLUTION_PORT=4000
 POSTGRES_PORT=5432
 
-# Credenciais
+# Credentials
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=senha_forte
 RABBITMQ_USER=admin
@@ -267,7 +265,7 @@ GLOBAL_API_KEY=df16caad-d0d2-41b2-bec5-75b90048a0db
 CLIENT_NAME=evolution-prod
 ```
 
-Referência no compose:
+Reference it in Compose:
 ```yaml
 services:
   evolution-go:
@@ -332,9 +330,9 @@ services:
 
 ---
 
-## Deploy com Docker Swarm
+## Docker Swarm Deployment
 
-### Inicialização
+### Initialize
 
 ```bash
 # Manager node
@@ -343,18 +341,18 @@ docker swarm init --advertise-addr 192.168.1.10
 # Worker nodes
 docker swarm join --token SWMTKN-1-xxxxx 192.168.1.10:2377
 
-# Verificar cluster
+# Check the cluster
 docker node ls
 ```
 
-### Preparação
+### Prepare
 
 ```bash
 # Volumes
 docker volume create evolution_go_data
 docker volume create evolution_go_logs
 
-# Rede
+# Network
 docker network create --driver overlay network_public
 ```
 
@@ -370,14 +368,12 @@ services:
       - network_public
     environment:
       SERVER_PORT: 4000
-      GLOBAL_API_KEY: "sua-chave-api"
+      GLOBAL_API_KEY: "your-api-key"
       POSTGRES_AUTH_DB: "postgresql://user:pass@postgres:5432/evogo_auth"
       POSTGRES_USERS_DB: "postgresql://user:pass@postgres:5432/evogo_users"
-
     volumes:
       - evolution_go_data:/app/dbdata
       - evolution_go_logs:/app/logs
-
     deploy:
       replicas: 3
       placement:
@@ -414,7 +410,7 @@ networks:
     external: true
 ```
 
-### Deploy e Gerenciamento
+### Deploy and Manage
 
 ```bash
 # Deploy
@@ -428,21 +424,21 @@ docker service ps evolution_evolution_go
 # Logs
 docker service logs evolution_evolution_go -f
 
-# Escalar
+# Scale
 docker service scale evolution_evolution_go=5
 
-# Atualizar (rolling update)
+# Update (rolling update)
 docker service update --image evoapicloud/evolution-go:v1.2.0 evolution_evolution_go
 
-# Remover
+# Remove
 docker stack rm evolution
 ```
 
 ---
 
-## Deploy com Kubernetes
+## Kubernetes Deployment
 
-### Manifests Básicos
+### Basic Manifests
 
 #### Namespace
 
@@ -629,10 +625,10 @@ spec:
         averageUtilization: 80
 ```
 
-### Deploy Kubernetes
+### Deploy to Kubernetes
 
 ```bash
-# Aplicar manifests
+# Apply manifests
 kubectl apply -f namespace.yaml
 kubectl apply -f configmap.yaml
 kubectl apply -f secrets.yaml
@@ -641,41 +637,41 @@ kubectl apply -f service.yaml
 kubectl apply -f ingress.yaml
 kubectl apply -f hpa.yaml
 
-# Verificar
+# Verify
 kubectl get all -n evolution-go
 kubectl get pods -n evolution-go
 
 # Logs
 kubectl logs -f deployment/evolution-go -n evolution-go
 
-# Escalar
+# Scale
 kubectl scale deployment evolution-go --replicas=5 -n evolution-go
 
-# Atualizar
+# Update
 kubectl set image deployment/evolution-go \
   evolution-go=evoapicloud/evolution-go:v1.2.0 \
   -n evolution-go
 
-# Rollback
+# Roll back
 kubectl rollout undo deployment/evolution-go -n evolution-go
 ```
 
 ---
 
-## Otimização e Gestão
+## Optimization and Management
 
-### Gestão de Volumes
+### Volume Management
 
 #### Backup
 
 ```bash
-# Backup volume
+# Back up a volume
 docker run --rm \
   -v evolution_data:/data \
   -v $(pwd):/backup \
   alpine tar czf /backup/backup-$(date +%Y%m%d).tar.gz -C /data .
 
-# Restaurar
+# Restore
 docker run --rm \
   -v evolution_data:/data \
   -v $(pwd):/backup \
@@ -687,85 +683,85 @@ docker run --rm \
 ```yaml
 services:
   evolution-go:
-logging:
-  driver: "json-file"
-  options:
-    max-size: "10m"
-    max-file: "3"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 ```
 
-### Boas Práticas
+### Best Practices
 
-**Segurança:**
-- Não executar containers como root
-- Usar secrets para credenciais
-- Habilitar HTTPS em produção
-- Configurar resource limits
-- Implementar health checks
+**Security:**
+- Do not run containers as root
+- Use secrets for credentials
+- Enable HTTPS in production
+- Configure resource limits
+- Implement health checks
 
 **Performance:**
-- Definir resource requests/limits
-- Usar health checks
-- Implementar HPA (Kubernetes)
-- Configurar connection pooling
+- Define resource requests and limits
+- Use health checks
+- Implement HPA (Kubernetes)
+- Configure connection pooling
 
-**Monitoramento:**
-- Coletar logs centralizados
-- Implementar métricas (Prometheus)
-- Configurar alertas
-- Dashboard de visualização (Grafana)
+**Monitoring:**
+- Collect logs centrally
+- Implement metrics (Prometheus)
+- Configure alerts
+- Use a visualization dashboard (Grafana)
 
 ---
 
 ## Troubleshooting
 
-### Container Reiniciando
+### Container Keeps Restarting
 
 ```bash
-# Ver logs
+# View logs
 docker-compose logs evolution-go
 
-# Verificar variáveis obrigatórias
+# Check required variables
 # - GLOBAL_API_KEY
 # - POSTGRES_*_DB
 ```
 
-### Conectividade PostgreSQL
+### PostgreSQL Connectivity
 
 ```bash
-# Testar conexão
+# Test the connection
 docker-compose exec evolution-go ping postgres
 
-# Verificar porta
+# Check the port
 docker-compose exec evolution-go nc -zv postgres 5432
 
-# Inspecionar rede
+# Inspect the network
 docker network inspect evolution_network
 ```
 
-### Sem Espaço em Disco
+### Not Enough Disk Space
 
 ```bash
-# Ver uso
+# View usage
 docker system df
 
-# Limpar
+# Clean up
 docker container prune
 docker image prune
-docker volume prune  # CUIDADO: apaga volumes não utilizados
+docker volume prune  # CAUTION: removes unused volumes
 docker system prune -a
 ```
 
 ### OOM (Out of Memory)
 
 ```bash
-# Ver eventos OOM
+# View OOM events
 docker events --filter 'event=oom'
 
-# Ver uso de memória
+# View memory usage
 docker stats evolution-go
 
-# Aumentar limite
+# Increase the limit
 deploy:
   resources:
     limits:
@@ -774,41 +770,41 @@ deploy:
 
 ---
 
-## Comandos Úteis
+## Useful Commands
 
 ### Docker Compose
 
 ```bash
-docker-compose up -d          # Iniciar
+docker-compose up -d          # Start
 docker-compose ps             # Status
 docker-compose logs -f        # Logs
-docker-compose stop           # Parar
-docker-compose restart        # Reiniciar
-docker-compose down           # Remover
-docker-compose pull           # Atualizar imagens
+docker-compose stop           # Stop
+docker-compose restart        # Restart
+docker-compose down           # Remove
+docker-compose pull           # Update images
 ```
 
 ### Docker Swarm
 
 ```bash
 docker stack deploy -c file.yml name    # Deploy
-docker stack ls                          # Listar stacks
-docker service ls                        # Listar serviços
+docker stack ls                          # List stacks
+docker service ls                        # List services
 docker service logs name -f              # Logs
-docker service scale name=N              # Escalar
-docker stack rm name                     # Remover
+docker service scale name=N              # Scale
+docker stack rm name                     # Remove
 ```
 
 ### Kubernetes
 
 ```bash
-kubectl apply -f file.yaml              # Aplicar
-kubectl get all -n namespace            # Listar recursos
-kubectl logs -f deployment/name         # Logs
-kubectl scale deployment name --replicas=N  # Escalar
-kubectl delete -f file.yaml             # Deletar
+kubectl apply -f file.yaml                  # Apply
+kubectl get all -n namespace                # List resources
+kubectl logs -f deployment/name             # Logs
+kubectl scale deployment name --replicas=N  # Scale
+kubectl delete -f file.yaml                 # Delete
 ```
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Evolution GO Documentation v1.0**

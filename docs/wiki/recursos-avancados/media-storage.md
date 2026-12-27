@@ -1,48 +1,48 @@
-# Armazenamento de Mídia
+# Media Storage
 
-Sistema de armazenamento de arquivos de mídia do Evolution GO. Suporta MinIO, Amazon S3 e outros serviços compatíveis com S3.
+Evolution GO's media file storage system. Supports MinIO, Amazon S3, and other S3-compatible services.
 
-## 📋 Índice
+## 📋 Contents
 
-- [Visão Geral](#visão-geral)
-- [Configuração](#configuração)
-- [Estrutura de Arquivos](#estrutura-de-arquivos)
-- [URLs Presignadas](#urls-presignadas)
-- [Provedores Compatíveis](#provedores-compatíveis)
-- [Exemplos Práticos](#exemplos-práticos)
-- [Boas Práticas](#boas-práticas)
+- [Overview](#overview)
+- [Configuration](#configuration)
+- [File Structure](#file-structure)
+- [Presigned URLs](#presigned-urls)
+- [Compatible Providers](#compatible-providers)
+- [Practical Examples](#practical-examples)
+- [Best Practices](#best-practices)
 
 ---
 
-## Visão Geral
+## Overview
 
-O Evolution GO armazena arquivos de mídia (imagens, vídeos, áudios, documentos) em **object storage** compatível com S3. Isso inclui serviços como MinIO, Amazon S3, Backblaze B2, DigitalOcean Spaces e outros.
+Evolution GO stores media files (images, videos, audio, documents) in **S3-compatible object storage**. This includes services such as MinIO, Amazon S3, Backblaze B2, DigitalOcean Spaces, and others.
 
-### Por que Object Storage?
+### Why Object Storage?
 
-**Vantagens**:
-- ✅ Escalável: suporta terabytes ou petabytes de dados
-- ✅ Distribuído: alta disponibilidade e redundância
-- ✅ Custo-efetivo: preços competitivos comparados a armazenamento tradicional
-- ✅ Integração com CDN: acesso rápido globalmente
-- ✅ Políticas de ciclo de vida: limpeza automática de arquivos antigos
+**Advantages**:
+- ✅ Scalable: supports terabytes or petabytes of data
+- ✅ Distributed: high availability and redundancy
+- ✅ Cost-effective: competitive pricing compared with traditional storage
+- ✅ CDN integration: fast access worldwide
+- ✅ Lifecycle policies: automatic cleanup of old files
 
-**Comparado com armazenamento local (disco)**:
-- ❌ Armazenamento local não escala horizontalmente
-- ❌ Risco de perda de dados se o servidor falhar
-- ❌ Complica deploys em clusters
-- ❌ Sem redundância geográfica
+**Compared with local disk storage**:
+- ❌ Local storage does not scale horizontally
+- ❌ Risk of data loss if the server fails
+- ❌ Makes cluster deployments more complicated
+- ❌ No geographic redundancy
 
-### Arquitetura
+### Architecture
 
 ```
 ┌─────────────┐
-│  WhatsApp   │ Envia mídia
+│  WhatsApp   │ Sends media
 └──────┬──────┘
        │
        ▼
 ┌──────────────┐
-│ Evolution GO │ Recebe arquivo
+│ Evolution GO │ Receives file
 └──────┬───────┘
        │
        ▼
@@ -59,7 +59,7 @@ O Evolution GO armazena arquivos de mídia (imagens, vídeos, áudios, documento
                 ▼
     ┌───────────────────────┐
     │   MinIO Server        │
-    │   (ou S3, B2, etc)    │
+    │   (or S3, B2, etc.)   │
     └───────────────────────┘
                 │
                 ▼
@@ -72,35 +72,35 @@ O Evolution GO armazena arquivos de mídia (imagens, vídeos, áudios, documento
 
 ---
 
-## Configuração
+## Configuration
 
-### Variáveis de Ambiente
+### Environment Variables
 
 ```env
-# MinIO/S3 Endpoint
+# MinIO/S3 endpoint
 MINIO_ENDPOINT=s3.amazonaws.com
 
-# Credenciais
-MINIO_ACCESS_KEY=sua-access-key
-MINIO_SECRET_KEY=sua-secret-key
+# Credentials
+MINIO_ACCESS_KEY=your-access-key
+MINIO_SECRET_KEY=your-secret-key
 
 # Bucket
 MINIO_BUCKET=evolution-go-media
 
-# Região (para AWS S3)
+# Region (for AWS S3)
 MINIO_REGION=us-east-1
 
-# Usar SSL (true/false)
+# Use SSL (true/false)
 MINIO_USE_SSL=true
 ```
 
-### Exemplo: MinIO Local (Docker)
+### Example: Local MinIO (Docker)
 
 ```bash
-# Rodar MinIO server
+# Run the MinIO server
 docker run -d   --name minio   -p 9000:9000   -p 9001:9001   -e MINIO_ROOT_USER=admin   -e MINIO_ROOT_PASSWORD=password   -v minio_data:/data   minio/minio server /data --console-address ":9001"
 
-# Criar bucket via mc (MinIO Client)
+# Create a bucket with mc (MinIO Client)
 docker run --rm   --network host   minio/mc alias set local http://localhost:9000 admin password
 
 docker run --rm   --network host   minio/mc mb local/evolution-go-media
@@ -114,48 +114,48 @@ MINIO_REGION=us-east-1
 MINIO_USE_SSL=false
 ```
 
-**Acesso Web Console**: http://localhost:9001
+**Web console**: http://localhost:9001
 
-### Exemplo: AWS S3
+### Example: AWS S3
 
 ```env
 MINIO_ENDPOINT=s3.amazonaws.com
 MINIO_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE
 MINIO_SECRET_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
-MINIO_BUCKET=meu-bucket-evolution
+MINIO_BUCKET=my-evolution-bucket
 MINIO_REGION=us-east-1
 MINIO_USE_SSL=true
 ```
 
-### Exemplo: Backblaze B2
+### Example: Backblaze B2
 
 ```env
 MINIO_ENDPOINT=s3.us-west-004.backblazeb2.com
-MINIO_ACCESS_KEY=sua-key-id
-MINIO_SECRET_KEY=sua-application-key
-MINIO_BUCKET=meu-bucket
+MINIO_ACCESS_KEY=your-key-id
+MINIO_SECRET_KEY=your-application-key
+MINIO_BUCKET=my-bucket
 MINIO_REGION=us-west-004
 MINIO_USE_SSL=true
 ```
 
-### Exemplo: DigitalOcean Spaces
+### Example: DigitalOcean Spaces
 
 ```env
 MINIO_ENDPOINT=nyc3.digitaloceanspaces.com
-MINIO_ACCESS_KEY=sua-spaces-key
-MINIO_SECRET_KEY=sua-spaces-secret
-MINIO_BUCKET=meu-space
+MINIO_ACCESS_KEY=your-spaces-key
+MINIO_SECRET_KEY=your-spaces-secret
+MINIO_BUCKET=my-space
 MINIO_REGION=nyc3
 MINIO_USE_SSL=true
 ```
 
 ---
 
-## Estrutura de Arquivos
+## File Structure
 
-### Organização
+### Organization
 
-Arquivos são armazenados com estrutura organizada:
+Files are stored in an organized structure:
 
 ```
 bucket-name/
@@ -166,34 +166,34 @@ bucket-name/
     └── document-jkl012.pdf
 ```
 
-### Caminho dos Arquivos
+### File Paths
 
-Todos os arquivos são armazenados automaticamente no diretório `evolution-go-medias/`:
+All files are automatically stored in the `evolution-go-medias/` directory:
 
-**Exemplos**:
-- Arquivo: `photo-123.jpg` → Caminho: `evolution-go-medias/photo-123.jpg`
-- Arquivo: `video-456.mp4` → Caminho: `evolution-go-medias/video-456.mp4`
-- Arquivo: `document-789.pdf` → Caminho: `evolution-go-medias/document-789.pdf`
+**Examples**:
+- File: `photo-123.jpg` → Path: `evolution-go-medias/photo-123.jpg`
+- File: `video-456.mp4` → Path: `evolution-go-medias/video-456.mp4`
+- File: `document-789.pdf` → Path: `evolution-go-medias/document-789.pdf`
 
 ---
 
-## URLs Presignadas
+## Presigned URLs
 
-### O que são?
+### What Are They?
 
-**URLs presignadas** são URLs temporárias que permitem acesso a arquivos privados sem expor suas credenciais de acesso.
+**Presigned URLs** are temporary URLs that provide access to private files without exposing your access credentials.
 
-**Características**:
-- ✅ Válidas por tempo limitado (padrão: 7 dias)
-- ✅ Não requerem autenticação adicional
-- ✅ Assinadas criptograficamente para segurança
-- ✅ Podem ser compartilhadas publicamente durante o período de validade
+**Features**:
+- ✅ Valid for a limited time (default: 7 days)
+- ✅ Do not require additional authentication
+- ✅ Cryptographically signed for security
+- ✅ Can be shared publicly while valid
 
-### Como Funcionam
+### How They Work
 
-Quando você armazena ou solicita acesso a um arquivo, o Evolution GO gera automaticamente uma URL presignada com validade de 7 dias.
+When you store or request access to a file, Evolution GO automatically generates a presigned URL that is valid for 7 days.
 
-**Exemplo de URL presignada**:
+**Example presigned URL**:
 ```
 https://s3.amazonaws.com/evolution-go-media/evolution-go-medias/photo-123.jpg?
 X-Amz-Algorithm=AWS4-HMAC-SHA256&
@@ -204,156 +204,156 @@ X-Amz-SignedHeaders=host&
 X-Amz-Signature=abc123def456...
 ```
 
-### Validade
+### Expiration
 
-**Tempo de expiração**: 7 dias (168 horas)
+**Expiration time**: 7 days (168 hours)
 
-**Após expiração**:
-- A URL retorna erro `403 Forbidden`
-- É necessário gerar uma nova URL através da API
+**After expiration**:
+- The URL returns `403 Forbidden`
+- Generate a new URL through the API
 
 ---
 
-## Provedores Compatíveis
+## Compatible Providers
 
 ### Amazon S3
 
-**Configuração**:
+**Configuration**:
 ```env
 MINIO_ENDPOINT=s3.amazonaws.com
 MINIO_REGION=us-east-1
 MINIO_USE_SSL=true
 ```
 
-**Vantagens**:
-- ✅ Mais confiável e testado
-- ✅ Integração com CloudFront (CDN)
-- ✅ Lifecycle policies avançadas
-- ✅ Versionamento de objetos
+**Advantages**:
+- ✅ Most reliable and well-tested
+- ✅ CloudFront (CDN) integration
+- ✅ Advanced lifecycle policies
+- ✅ Object versioning
 
-**Desvantagens**:
-- ❌ Mais caro que alternativas
+**Disadvantages**:
+- ❌ More expensive than alternatives
 - ❌ Vendor lock-in
 
 ### MinIO (Self-hosted)
 
-**Configuração**:
+**Configuration**:
 ```env
-MINIO_ENDPOINT=minio.meu-dominio.com:9000
+MINIO_ENDPOINT=minio.my-domain.com:9000
 MINIO_REGION=us-east-1
 MINIO_USE_SSL=true
 ```
 
-**Vantagens**:
-- ✅ Gratuito (self-hosted)
-- ✅ Controle total
-- ✅ Compatível com S3 API
-- ✅ Bom para desenvolvimento
+**Advantages**:
+- ✅ Free (self-hosted)
+- ✅ Full control
+- ✅ S3 API compatible
+- ✅ Good for development
 
-**Desvantagens**:
-- ❌ Você gerencia infraestrutura
-- ❌ Requer configuração de HA
+**Disadvantages**:
+- ❌ You manage the infrastructure
+- ❌ Requires HA configuration
 
 ### Backblaze B2
 
-**Configuração**:
+**Configuration**:
 ```env
 MINIO_ENDPOINT=s3.us-west-004.backblazeb2.com
 MINIO_REGION=us-west-004
 MINIO_USE_SSL=true
 ```
 
-**Vantagens**:
-- ✅ Muito mais barato que S3 (1/4 do preço)
-- ✅ Egress gratuito (até 3x storage)
+**Advantages**:
+- ✅ Much cheaper than S3 (one quarter of the price)
+- ✅ Free egress (up to 3x storage)
 - ✅ S3-compatible
 
-**Desvantagens**:
-- ❌ Não suporta bucket policies (usa presigned URLs)
-- ❌ Menos integrações que AWS
+**Disadvantages**:
+- ❌ Does not support bucket policies (uses presigned URLs)
+- ❌ Fewer integrations than AWS
 
 ### DigitalOcean Spaces
 
-**Configuração**:
+**Configuration**:
 ```env
 MINIO_ENDPOINT=nyc3.digitaloceanspaces.com
 MINIO_REGION=nyc3
 MINIO_USE_SSL=true
 ```
 
-**Vantagens**:
-- ✅ Preço fixo ($5/mês por 250GB)
-- ✅ CDN incluso
-- ✅ Fácil configuração
+**Advantages**:
+- ✅ Fixed price ($5/month for 250GB)
+- ✅ CDN included
+- ✅ Easy to configure
 
-**Desvantagens**:
-- ❌ Limite de 250GB no plano básico
-- ❌ Menos recursos que S3
+**Disadvantages**:
+- ❌ 250GB limit on the basic plan
+- ❌ Fewer features than S3
 
 ### Wasabi
 
-**Configuração**:
+**Configuration**:
 ```env
 MINIO_ENDPOINT=s3.wasabisys.com
 MINIO_REGION=us-east-1
 MINIO_USE_SSL=true
 ```
 
-**Vantagens**:
-- ✅ Sem custo de egress
-- ✅ Preço competitivo
+**Advantages**:
+- ✅ No egress charges
+- ✅ Competitive pricing
 - ✅ S3-compatible
 
 ---
 
-## Exemplos Práticos
+## Practical Examples
 
-### 1. Upload de Mídia
+### 1. Upload Media
 
-Quando o WhatsApp recebe uma imagem, vídeo ou documento:
-1. O Evolution GO baixa o arquivo
-2. Armazena automaticamente no object storage configurado
-3. Gera uma URL presignada de acesso
-4. A URL é incluída na resposta da API ou evento
+When WhatsApp receives an image, video, or document:
+1. Evolution GO downloads the file
+2. Stores it automatically in the configured object storage
+3. Generates a presigned access URL
+4. Includes the URL in the API response or event
 
-### 2. Acesso a Mídia Armazenada
+### 2. Access Stored Media
 
-Para acessar um arquivo já armazenado:
-- Use a URL presignada retornada durante o upload
-- Se a URL expirou (>7 dias), solicite uma nova através da API
+To access a file that is already stored:
+- Use the presigned URL returned during upload
+- If the URL has expired (>7 days), request a new one through the API
 
-### 3. Limpeza de Arquivos Antigos
+### 3. Clean Up Old Files
 
-Configure lifecycle policies no seu provedor para deletar automaticamente arquivos antigos:
-- **AWS S3**: Configure regras de ciclo de vida no console
-- **MinIO**: Use o comando `mc ilm` para configurar políticas
-- **Outros**: Consulte a documentação do provedor
+Configure lifecycle policies with your provider to automatically delete old files:
+- **AWS S3**: Configure lifecycle rules in the console
+- **MinIO**: Use the `mc ilm` command to configure policies
+- **Others**: See your provider's documentation
 
 ---
 
-## Boas Práticas
+## Best Practices
 
-### 1. Use Nomes de Arquivo Únicos
+### 1. Use Unique File Names
 
-Gere nomes únicos para cada arquivo para evitar sobrescrever arquivos existentes:
+Generate unique names for each file to avoid overwriting existing files:
 
-**❌ Evite**: Usar nomes genéricos como `photo.jpg`, `video.mp4`
+**❌ Avoid**: Generic names such as `photo.jpg`, `video.mp4`
 
-**✅ Recomendado**: Usar identificadores únicos como UUID ou timestamp:
+**✅ Recommended**: Use unique identifiers such as UUIDs or timestamps:
 - `photo-abc123-def456-ghi789.jpg`
 - `video-20250111-103045.mp4`
 - `document-550e8400-e29b-41d4.pdf`
 
-### 2. Configure Content-Type Correto
+### 2. Set the Correct Content-Type
 
-O Evolution GO configura automaticamente o Content-Type baseado na extensão do arquivo:
+Evolution GO automatically sets Content-Type based on the file extension:
 - `.jpg`, `.jpeg` → `image/jpeg`
 - `.png` → `image/png`
 - `.mp4` → `video/mp4`
 - `.pdf` → `application/pdf`
 - `.ogg` → `audio/ogg`
 
-### 3. Implemente Lifecycle Policies
+### 3. Configure Lifecycle Policies
 
 **AWS S3**:
 ```json
@@ -376,99 +376,99 @@ O Evolution GO configura automaticamente o Content-Type baseado na extensão do 
 mc ilm add local/evolution-go-media   --prefix "evolution-go-medias/"   --expiry-days 30
 ```
 
-### 4. Use CDN para Distribuição
+### 4. Use a CDN for Distribution
 
 **CloudFront (AWS)**:
-1. Crie distribuição CloudFront
-2. Aponte origin para bucket S3
-3. URLs ficam: `https://d123456.cloudfront.net/evolution-go-medias/photo.jpg`
+1. Create a CloudFront distribution
+2. Set the S3 bucket as the origin
+3. URLs look like: `https://d123456.cloudfront.net/evolution-go-medias/photo.jpg`
 
-**DigitalOcean Spaces CDN** (automático):
+**DigitalOcean Spaces CDN** (automatic):
 ```
 https://bucket-name.nyc3.cdn.digitaloceanspaces.com/file.jpg
 ```
 
-### 5. Monitore Uso e Custos
+### 5. Monitor Usage and Costs
 
 ```bash
-# AWS S3 - Tamanho total do bucket
+# AWS S3 - Total bucket size
 aws s3 ls s3://bucket-name --recursive --summarize | grep "Total Size"
 
 # MinIO
 mc du local/evolution-go-media
 ```
 
-### 6. Comprima Imagens Quando Possível
+### 6. Compress Images When Possible
 
-Para reduzir custos de armazenamento e transferência:
-- Comprima imagens antes de armazenar
-- Use formatos modernos como WebP quando possível
-- Ajuste a qualidade JPEG para 80-90% (reduz tamanho sem perda significativa de qualidade)
+To reduce storage and transfer costs:
+- Compress images before storing them
+- Use modern formats such as WebP when possible
+- Set JPEG quality to 80-90% (reduces size without significant quality loss)
 
-### 7. Monitore Uso e Custos
+### 7. Track Usage and Costs Regularly
 
-Acompanhe regularmente:
-- Tamanho total do bucket
-- Número de arquivos armazenados
-- Custos mensais de armazenamento e transferência
-- URLs presignadas que expiraram
+Keep track of:
+- Total bucket size
+- Number of stored files
+- Monthly storage and transfer costs
+- Expired presigned URLs
 
 ---
 
 ## Troubleshooting
 
-### Erro: "failed to create MinIO client"
+### Error: “failed to create MinIO client”
 
-**Causa**: Credenciais ou endpoint incorretos.
+**Cause**: Incorrect credentials or endpoint.
 
-**Solução**:
+**Solution**:
 ```bash
-# Testar conexão com mc
+# Test the connection with mc
 mc alias set test https://endpoint access-key secret-key
 mc ls test
 ```
 
-### Erro: "bucket does not exist"
+### Error: “bucket does not exist”
 
-**Causa**: Bucket não foi criado.
+**Cause**: The bucket has not been created.
 
-**Solução**:
+**Solution**:
 ```bash
-# Criar bucket
+# Create a bucket
 mc mb test/evolution-go-media
 
-# Ou via AWS CLI
+# Or with AWS CLI
 aws s3 mb s3://evolution-go-media
 ```
 
-### URLs retornam 403 Forbidden
+### URLs Return 403 Forbidden
 
-**Causa 1**: URL presignada expirou (>7 dias).
+**Cause 1**: The presigned URL expired (>7 days).
 
-**Solução**: Gere nova URL com `GetURL()`.
+**Solution**: Generate a new URL with `GetURL()`.
 
-**Causa 2**: Bucket policy incorreta.
+**Cause 2**: Incorrect bucket policy.
 
-**Solução**: Use presigned URLs (funcionam independente de bucket policy).
+**Solution**: Use presigned URLs (they work regardless of bucket policy).
 
-### Upload muito lento
+### Upload Is Too Slow
 
-**Causa**: Latência de rede para região distante.
+**Cause**: Network latency to a distant region.
 
-**Solução**:
-1. Use região mais próxima do servidor
-2. Use multipart upload para arquivos grandes (>5MB)
-3. Configure timeout adequado
-
----
-
-## Próximos Passos
-
-- [Sistema de Eventos](./events-system.md) - Receber notificações de uploads
-- [Conexão QR Code](./qrcode-connection.md) - Autenticação WhatsApp
-- [Multi-Dispositivo](./multi-device.md) - Suporte Multi-Device
-- [API de Mensagens](../guias-api/api-messages.md) - Enviar mídias via API
+**Solution**:
+1. Use a region closer to the server
+2. Use multipart upload for large files (>5MB)
+3. Set an appropriate timeout
 
 ---
 
-**Documentação gerada para Evolution GO v1.0**
+## Next Steps
+
+- [Event System](./events-system.md) - Receive upload notifications
+- [QR Code Connection](./qrcode-connection.md) - WhatsApp authentication
+- [Multi-Device](./multi-device.md) - Multi-Device support
+- [Messages API](../guias-api/api-messages.md) - Send media through the API
+
+---
+
+**Documentation generated for Evolution GO v1.0**

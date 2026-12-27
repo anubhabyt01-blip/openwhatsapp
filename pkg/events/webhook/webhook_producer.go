@@ -81,7 +81,7 @@ func (p *webhookProducer) sendWebhook(url string, body []byte, userID string) (e
 
 	responseBody, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return fmt.Errorf("erro ao ler resposta: %v", err), nil, 0
+		return fmt.Errorf("error reading response: %v", err), nil, 0
 	}
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
@@ -91,7 +91,7 @@ func (p *webhookProducer) sendWebhook(url string, body []byte, userID string) (e
 	return nil, responseBody, resp.StatusCode
 }
 
-// CreateGlobalQueues não faz nada para webhook producer
+// CreateGlobalQueues does nothing for the webhook producer
 func (p *webhookProducer) CreateGlobalQueues() error {
 	return nil
 }

@@ -1,141 +1,141 @@
-# Autenticação
+# Authentication
 
-Sistema de autenticação do Evolution GO usando chaves de acesso (API Keys).
+Evolution GO authentication using access keys (API keys).
 
-## 📋 Índice
+## Contents
 
-- [Visão Geral](#visão-geral)
-- [Dois Tipos de Chave](#dois-tipos-de-chave)
-- [API Key Global](#api-key-global)
-- [Token de Instância](#token-de-instância)
-- [Como Usar](#como-usar)
-- [Fluxos de Autenticação](#fluxos-de-autenticação)
-- [Segurança](#segurança)
-
----
-
-## Visão Geral
-
-O Evolution GO usa **chaves de acesso** (API Keys) para proteger sua API. Pense nisso como senhas especiais que você precisa enviar em cada requisição.
-
-### Como Funciona
-
-Imagine um prédio com dois tipos de chave:
-- **Chave Master (Admin)**: Abre todas as portas, permite criar/deletar salas
-- **Chave Individual (Instância)**: Abre apenas uma sala específica
-
-É assim que funciona a autenticação no Evolution GO!
-
-**Importante**: Não usamos login/senha tradicional, JWT ou cookies. Apenas chaves simples!
+- [Overview](#overview)
+- [Two Types of Keys](#two-types-of-keys)
+- [Global API Key](#global-api-key)
+- [Instance Token](#instance-token)
+- [How to Use Them](#how-to-use-them)
+- [Authentication Flows](#authentication-flows)
+- [Security](#security)
 
 ---
 
-## Dois Tipos de Chave
+## Overview
 
-### 1. API Key Global (Admin)
+Evolution GO uses **access keys** (API keys) to protect its API. Think of them as special passwords that you send with every request.
 
-**O que é**: A chave mestre do sistema. Quem tem essa chave controla tudo.
+### How It Works
 
-**Para que serve**:
-- Criar novas instâncias do WhatsApp
-- Deletar instâncias existentes
-- Ver todas as instâncias do sistema
-- Gerenciar configurações globais
+Imagine a building with two types of key:
+- **Master key (Admin)**: Opens every door and lets you create or delete rooms
+- **Individual key (Instance)**: Opens only one specific room
 
-**Como usar**:
+That is how authentication works in Evolution GO.
+
+**Important**: We do not use traditional usernames/passwords, JWTs, or cookies. We use simple keys only.
+
+---
+
+## Two Types of Keys
+
+### 1. Global API Key (Admin)
+
+**What it is**: The system's master key. Anyone with this key has full control.
+
+**What it is used for**:
+- Create new WhatsApp instances
+- Delete existing instances
+- View all instances in the system
+- Manage global settings
+
+**How to use it**:
 ```
-Envie no header da requisição:
-apikey: sua-chave-global-aqui
+Send it in the request header:
+apikey: your-global-key-here
 ```
 
-**Exemplo prático**:
+**Example**:
 ```bash
-# Criar uma instância nova
+# Create a new instance
 POST /instance/create
 Header: apikey: minha-chave-master-123
 ```
 
-### 2. Token de Instância
+### 2. Instance Token
 
-**O que é**: A chave individual de cada WhatsApp conectado.
+**What it is**: The individual key for each connected WhatsApp account.
 
-**Para que serve**:
-- Enviar mensagens
-- Criar grupos
-- Gerenciar contatos
-- Todas as operações do WhatsApp dessa instância
+**What it is used for**:
+- Send messages
+- Create groups
+- Manage contacts
+- Perform all WhatsApp operations for that instance
 
-**Como usar**:
+**How to use it**:
 ```
-Envie no header da requisição:
-apikey: token-da-sua-instancia
+Send it in the request header:
+apikey: your-instance-token
 ```
 
-**Exemplo prático**:
+**Example**:
 ```bash
-# Enviar uma mensagem
+# Send a message
 POST /send/text
 Header: apikey: token-vendas-123
 ```
 
 ---
 
-## API Key Global
+## Global API Key
 
-### Configurando
+### Configuration
 
-A API Key Global é definida como uma variável de ambiente:
+Set the Global API Key as an environment variable:
 
 ```env
 GLOBAL_API_KEY=minha-chave-super-secreta
 ```
 
-### Gerando uma Chave Segura
+### Generate a Secure Key
 
-**Recomendado** (Linux/Mac):
+**Recommended** (Linux/Mac):
 ```bash
-# Gera uma chave aleatória forte
+# Generate a strong random key
 openssl rand -base64 32
 ```
 
-Resultado exemplo:
+Example result:
 ```
 dGhpc2lzYXNlY3VyZWtleXRoYXRpc3Zlcnlsb25nYW5kc2VjdXJl
 ```
 
-**Não use chaves óbvias**:
+**Do not use obvious keys**:
 - ❌ `123456`
 - ❌ `admin`
 - ❌ `minha-senha`
 
-### Onde é Usado
+### Where It Is Used
 
-**Endpoints que precisam da API Key Global**:
-- Criar instância: `POST /instance/create`
-- Deletar instância: `DELETE /instance/delete/:id`
-- Listar todas: `GET /instance/all`
-- Ver informações: `GET /instance/info/:id`
-- Configurar proxy: `POST /instance/proxy/:id`
-- Ver logs: `GET /instance/logs/:id`
+**Endpoints that require the Global API Key**:
+- Create an instance: `POST /instance/create`
+- Delete an instance: `DELETE /instance/delete/:id`
+- List all instances: `GET /instance/all`
+- View information: `GET /instance/info/:id`
+- Configure a proxy: `POST /instance/proxy/:id`
+- View logs: `GET /instance/logs/:id`
 
 ---
 
-## Token de Instância
+## Instance Token
 
-### O que é
+### What It Is
 
-Cada instância do WhatsApp tem seu próprio token único. É como o CPF da instância - identifica ela no sistema.
+Each WhatsApp instance has its own unique token. It identifies the instance in the system, much like a national ID number identifies a person.
 
-### Como Obter
+### How to Get One
 
-**Opção 1: Sistema gera automaticamente**
+**Option 1: The system generates it automatically**
 ```json
 POST /instance/create
 {
   "name": "vendas"
 }
 
-Resposta:
+Response:
 {
   "id": "abc-123",
     "name": "vendas",
@@ -143,7 +143,7 @@ Resposta:
 }
 ```
 
-**Opção 2: Você define o token**
+**Option 2: You choose the token**
 ```json
 POST /instance/create
 {
@@ -152,52 +152,52 @@ POST /instance/create
 }
 ```
 
-⚠️ **Atenção**: O token deve ser único no sistema!
+⚠️ **Warning**: The token must be unique in the system.
 
-### Onde é Usado
+### Where It Is Used
 
-**Endpoints que precisam do Token de Instância**:
+**Endpoints that require the Instance Token**:
 
-**Mensagens**:
-- Enviar texto: `POST /send/text`
-- Enviar mídia: `POST /send/media`
-- Enviar áudio: `POST /send/audio`
-- Reagir: `POST /message/react`
-- Marcar como lida: `POST /message/markread`
+**Messages**:
+- Send text: `POST /send/text`
+- Send media: `POST /send/media`
+- Send audio: `POST /send/audio`
+- React: `POST /message/react`
+- Mark as read: `POST /message/markread`
 
-**Grupos**:
-- Listar grupos: `GET /group/list`
-- Criar grupo: `POST /group/create`
-- Adicionar participante: `POST /group/participant`
-- Sair do grupo: `POST /group/leave`
+**Groups**:
+- List groups: `GET /group/list`
+- Create a group: `POST /group/create`
+- Add a participant: `POST /group/participant`
+- Leave a group: `POST /group/leave`
 
-**Usuários**:
-- Ver informações: `POST /user/info`
-- Bloquear: `POST /user/block`
-- Desbloquear: `POST /user/unblock`
-- Ver contatos: `GET /user/contacts`
+**Users**:
+- View information: `POST /user/info`
+- Block: `POST /user/block`
+- Unblock: `POST /user/unblock`
+- View contacts: `GET /user/contacts`
 
 ---
 
-## Como Usar
+## How to Use Them
 
-### Formato do Header HTTP
+### HTTP Header Format
 
-Todas as requisições devem incluir o header `apikey`:
+Every request must include the `apikey` header:
 
 ```
-apikey: sua-chave-aqui
+apikey: your-key-here
 ```
 
-**NÃO use**:
+**Do not use**:
 ```
-❌ Authorization: Bearer sua-chave
-❌ apikey: Bearer sua-chave
+❌ Authorization: Bearer your-key
+❌ apikey: Bearer your-key
 ```
 
-### Exemplos Práticos
+### Practical Examples
 
-**1. Criando uma instância (usa API Key Global)**:
+**1. Creating an instance (uses the Global API Key)**:
 ```bash
 curl -X POST http://localhost:4000/instance/create \
   -H "Content-Type: application/json" \
@@ -205,18 +205,18 @@ curl -X POST http://localhost:4000/instance/create \
   -d '{"name": "vendas", "token": "token-vendas"}'
 ```
 
-**2. Enviando mensagem (usa Token da Instância)**:
+**2. Sending a message (uses the Instance Token)**:
 ```bash
 curl -X POST http://localhost:4000/send/text \
   -H "Content-Type: application/json" \
   -H "apikey: token-vendas" \
   -d '{
     "number": "5511999999999",
-    "text": "Olá!"
+    "text": "Hello!"
   }'
 ```
 
-**3. Com JavaScript**:
+**3. With JavaScript**:
 ```javascript
 fetch('http://localhost:4000/send/text', {
   method: 'POST',
@@ -233,220 +233,220 @@ fetch('http://localhost:4000/send/text', {
 
 ---
 
-## Fluxos de Autenticação
+## Authentication Flows
 
-### Fluxo 1: Criar Instância
+### Flow 1: Create an Instance
 
 ```
-1. Você ─────> API
+1. You ─────> API
    POST /instance/create
-   apikey: CHAVE-GLOBAL
+   apikey: GLOBAL-KEY
 
-2. API verifica ─────> ✓ Chave Global OK
+2. API checks ─────> ✓ Global Key OK
 
-3. API cria instância ─────> Banco de Dados
+3. API creates instance ─────> Database
 
-4. API retorna ─────> Você
+4. API responds ─────> You
    {
      "name": "vendas",
      "token": "token-vendas-123"
    }
 ```
 
-### Fluxo 2: Enviar Mensagem
+### Flow 2: Send a Message
 
 ```
-1. Você ─────> API
+1. You ─────> API
    POST /send/text
    apikey: token-vendas-123
 
-2. API busca ─────> Banco de Dados
-   "Qual instância tem esse token?"
+2. API looks it up ─────> Database
+   "Which instance has this token?"
 
-3. Banco responde ─────> API
-   "É a instância 'vendas'"
+3. Database responds ─────> API
+   "It is the 'vendas' instance"
 
-4. API envia mensagem ─────> WhatsApp
+4. API sends the message ─────> WhatsApp
 
-5. API retorna ─────> Você
+5. API responds ─────> You
    {"status": "success"}
 ```
 
-### Fluxo 3: Chave Inválida
+### Flow 3: Invalid Key
 
 ```
-1. Você ─────> API
+1. You ─────> API
    POST /send/text
    apikey: token-errado
 
-2. API busca ─────> Banco de Dados
-   "Qual instância tem esse token?"
+2. API looks it up ─────> Database
+   "Which instance has this token?"
 
-3. Banco responde ─────> API
-   "Token não encontrado!"
+3. Database responds ─────> API
+   "Token not found!"
 
-4. API retorna ERRO ─────> Você
+4. API returns an ERROR ─────> You
    401 Unauthorized
    {"error": "not authorized"}
 ```
 
 ---
 
-## Segurança
+## Security
 
-### 1. Protegendo a API Key Global
+### 1. Protect the Global API Key
 
-**❌ NUNCA faça isso**:
-- Compartilhar no Slack, email ou WhatsApp
-- Salvar em arquivos públicos no GitHub
-- Usar valores óbvios como "admin" ou "123456"
-- Colocar no código-fonte
+**❌ NEVER do this**:
+- Share it on Slack, email, or WhatsApp
+- Save it in public files on GitHub
+- Use obvious values such as "admin" or "123456"
+- Put it in source code
 
-**✅ SEMPRE faça isso**:
-- Salvar em arquivo `.env` (e adicionar ao `.gitignore`)
-- Usar gerenciadores de secrets (Vault, AWS Secrets)
-- Gerar chaves fortes (32+ caracteres aleatórios)
-- Rotacionar periodicamente (trocar a chave)
+**✅ ALWAYS do this**:
+- Store it in a `.env` file (and add that file to `.gitignore`)
+- Use secrets managers (Vault, AWS Secrets)
+- Generate strong keys (32+ random characters)
+- Rotate it periodically (replace the key)
 
-### 2. Protegendo Tokens de Instância
+### 2. Protect Instance Tokens
 
-**❌ NUNCA faça isso**:
-- Colocar tokens na URL (`?token=...`)
-- Salvar tokens em logs
-- Expor tokens em páginas públicas
+**❌ NEVER do this**:
+- Put tokens in the URL (`?token=...`)
+- Save tokens in logs
+- Expose tokens on public pages
 
-**✅ SEMPRE faça isso**:
-- Enviar apenas via header HTTP
-- Usar HTTPS em produção
-- Guardar em local seguro (variáveis de ambiente)
+**✅ ALWAYS do this**:
+- Send them only through the HTTP header
+- Use HTTPS in production
+- Store them in a secure location (environment variables)
 
-### 3. Use HTTPS em Produção
+### 3. Use HTTPS in Production
 
-⚠️ **CRÍTICO**: Em produção, sempre use HTTPS!
+⚠️ **CRITICAL**: Always use HTTPS in production.
 
 ```
-✅ https://api.suaempresa.com/send/text
-❌ http://api.suaempresa.com/send/text
+✅ https://api.yourcompany.com/send/text
+❌ http://api.yourcompany.com/send/text
 ```
 
-Sem HTTPS, suas chaves trafegam em **texto puro** pela internet e podem ser interceptadas.
+Without HTTPS, your keys travel across the internet in **plain text** and can be intercepted.
 
-### 4. Rotação de Chaves
+### 4. Rotate Keys
 
-Se uma chave foi comprometida:
+If a key has been compromised:
 
-**Para API Key Global**:
-1. Gere uma nova chave forte
-2. Atualize a variável `GLOBAL_API_KEY` no servidor
-3. Reinicie a aplicação
-4. Atualize todos os clientes que usam a API
+**For the Global API Key**:
+1. Generate a new strong key
+2. Update the `GLOBAL_API_KEY` variable on the server
+3. Restart the application
+4. Update every client that uses the API
 
-**Para Token de Instância**:
-1. Crie uma nova instância com novo token
-2. Migre seus dados
-3. Delete a instância antiga
+**For an Instance Token**:
+1. Create a new instance with a new token
+2. Migrate your data
+3. Delete the old instance
 
-💡 Não há como "trocar" um token existente - você precisa criar uma nova instância.
+💡 There is no way to "change" an existing token - you need to create a new instance.
 
-### 5. Monitorando Acessos
+### 5. Monitor Access
 
-**Sinais de problema**:
-- Muitas tentativas com chaves inválidas
-- Acessos de IPs desconhecidos
-- Horários estranhos de acesso
+**Signs of a problem**:
+- Many attempts with invalid keys
+- Access from unknown IP addresses
+- Unusual access times
 
-**Recomendação**: Configure logs e alertas para tentativas de acesso não autorizado.
+**Recommendation**: Configure logs and alerts for unauthorized access attempts.
 
 ---
 
-## Exemplos do Dia a Dia
+## Everyday Examples
 
-### Cenário 1: Primeiro Uso
+### Scenario 1: First Use
 
 ```bash
-# 1. Configure a chave global no servidor
+# 1. Configure the global key on the server
 echo "GLOBAL_API_KEY=$(openssl rand -base64 32)" >> .env
 
-# 2. Inicie o servidor
+# 2. Start the server
 docker-compose up -d
 
-# 3. Crie sua primeira instância
+# 3. Create your first instance
 curl -X POST http://localhost:4000/instance/create \
   -H "apikey: $(grep GLOBAL_API_KEY .env | cut -d '=' -f2)" \
   -H "Content-Type: application/json" \
   -d '{"name": "vendas"}'
 
-# Guarde o token que foi retornado!
+# Save the returned token!
 ```
 
-### Cenário 2: Múltiplas Instâncias
+### Scenario 2: Multiple Instances
 
 ```bash
-# Vendas
+# Sales
 curl -X POST http://localhost:4000/send/text \
   -H "apikey: token-vendas" \
-  -d '{"number": "5511111111", "text": "Equipe vendas"}'
+  -d '{"number": "5511111111", "text": "Sales team"}'
 
-# Suporte
+# Support
 curl -X POST http://localhost:4000/send/text \
   -H "apikey: token-suporte" \
-  -d '{"number": "5522222222", "text": "Equipe suporte"}'
+  -d '{"number": "5522222222", "text": "Support team"}'
 ```
 
-Cada instância é independente e usa seu próprio token!
+Each instance is independent and uses its own token.
 
 ---
 
 ## Troubleshooting
 
-### Erro: "not authorized"
+### Error: "not authorized"
 
-**Possíveis causas**:
-1. Header `apikey` está faltando
-2. Valor da chave está errado
-3. Usando chave global onde precisa token de instância (ou vice-versa)
+**Possible causes**:
+1. The `apikey` header is missing
+2. The key value is incorrect
+3. You are using the global key where an instance token is required (or vice versa)
 
-**Como resolver**:
+**How to resolve it**:
 ```bash
-# Verifique se o header está sendo enviado
+# Check whether the header is being sent
 curl -v http://localhost:4000/send/text
 
-# Confirme o valor no .env
+# Confirm the value in .env
 cat .env | grep GLOBAL_API_KEY
 
-# Liste suas instâncias para ver os tokens
-curl -H "apikey: sua-chave-global" http://localhost:4000/instance/all
+# List your instances to see their tokens
+curl -H "apikey: your-global-key" http://localhost:4000/instance/all
 ```
 
-### Token não funciona após reiniciar
+### Token Does Not Work After Restarting
 
-**Causa**: Tokens ficam salvos no banco e não mudam.
+**Cause**: Tokens are stored in the database and do not change.
 
-**Solução**: Use o mesmo token que foi fornecido na criação da instância.
+**Solution**: Use the same token that was provided when the instance was created.
 
-### Esqueci minha API Key Global
+### I Forgot My Global API Key
 
-**Solução**: 
-1. Acesse o servidor
-2. Veja o arquivo `.env`
-3. Procure por `GLOBAL_API_KEY`
+**Solution**:
+1. Access the server
+2. Open the `.env` file
+3. Find `GLOBAL_API_KEY`
 
 ---
 
-## Resumo Rápido
+## Quick Summary
 
-| Tipo | Quando Usar | Exemplo |
+| Type | When to Use | Example |
 |------|-------------|---------|
-| **API Key Global** | Criar/deletar instâncias | `apikey: minha-chave-master` |
-| **Token Instância** | Enviar mensagens, criar grupos | `apikey: token-vendas-123` |
+| **Global API Key** | Create/delete instances | `apikey: minha-chave-master` |
+| **Instance Token** | Send messages, create groups | `apikey: token-vendas-123` |
 
-**Lembre-se**:
-- 🔑 API Key Global = Chave mestre (admin)
-- 🎫 Token Instância = Chave de uma sala específica
-- 🔒 Sempre use HTTPS em produção
-- 📝 Guarde suas chaves em local seguro
-- 🚫 Nunca compartilhe chaves publicamente
+**Remember**:
+- 🔑 Global API Key = Master key (admin)
+- 🎫 Instance Token = Key for one specific room
+- 🔒 Always use HTTPS in production
+- 📝 Store your keys securely
+- 🚫 Never share keys publicly
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Evolution GO Documentation v1.0**

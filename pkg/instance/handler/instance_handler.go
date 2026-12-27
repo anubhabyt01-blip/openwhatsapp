@@ -561,10 +561,10 @@ func (h *instanceHandler) GetLogs(c *gin.Context) {
 		return
 	}
 
-	// Converte as datas
+	// Convert the dates
 	startDate, err := time.Parse("2006-01-02", query.StartDate)
 	if err != nil {
-		startDate = time.Now().AddDate(0, 0, -7) // Default: 7 dias atrás
+		startDate = time.Now().AddDate(0, 0, -7) // Default: 7 days ago
 	}
 
 	endDate, err := time.Parse("2006-01-02", query.EndDate)
@@ -572,7 +572,7 @@ func (h *instanceHandler) GetLogs(c *gin.Context) {
 		endDate = time.Now()
 	}
 
-	// Ajusta o endDate para o final do dia
+	// Adjust endDate to the end of the day
 	endDate = time.Date(endDate.Year(), endDate.Month(), endDate.Day(), 23, 59, 59, 999999999, time.UTC)
 
 	if query.Limit == 0 {

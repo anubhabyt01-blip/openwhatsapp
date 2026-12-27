@@ -1,66 +1,66 @@
-# API de Newsletters
+# Newsletters API
 
-Documentação dos endpoints para gerenciar Newsletters (Canais) do WhatsApp.
+Documentation for the endpoints used to manage WhatsApp Newsletters (Channels).
 
-## 📋 Índice
+## 📋 Contents
 
-- [Criar Newsletter](#criar-newsletter)
-- [Listar Newsletters Inscritas](#listar-newsletters-inscritas)
-- [Informações da Newsletter](#informações-da-newsletter)
-- [Obter Newsletter por Link](#obter-newsletter-por-link)
-- [Inscrever em Newsletter](#inscrever-em-newsletter)
-- [Listar Mensagens](#listar-mensagens)
-
----
-
-## O que são Newsletters?
-
-**Newsletters** (também chamadas de **Canais**) são um recurso do WhatsApp para transmissão unidirecional de mensagens. Similar a um canal de broadcast.
-
-**Características**:
-- **Transmissão unidirecional**: Apenas admins postam, seguidores apenas leem
-- **Sem limite de seguidores**: Diferente de grupos (1024) ou listas de transmissão (256)
-- **Privacidade**: Seguidores não veem quem mais segue o canal
-- **Reações**: Seguidores podem reagir às mensagens
-- **Conteúdo público ou privado**: Configurável
+- [Create a Newsletter](#create-a-newsletter)
+- [List Subscribed Newsletters](#list-subscribed-newsletters)
+- [Newsletter Information](#newsletter-information)
+- [Get a Newsletter by Link](#get-a-newsletter-by-link)
+- [Subscribe to a Newsletter](#subscribe-to-a-newsletter)
+- [List Messages](#list-messages)
 
 ---
 
-## Criar Newsletter
+## What Are Newsletters?
 
-Cria um novo canal (newsletter) no WhatsApp.
+**Newsletters**, also called **Channels**, are a WhatsApp feature for one-way message broadcasts, similar to a broadcast channel.
+
+**Features**:
+- **One-way broadcasting**: Only admins post; followers can only read
+- **No follower limit**: Unlike groups (1024) or broadcast lists (256)
+- **Privacy**: Followers cannot see who else follows the channel
+- **Reactions**: Followers can react to messages
+- **Public or private content**: Configurable
+
+---
+
+## Create a Newsletter
+
+Creates a new WhatsApp channel (newsletter).
 
 **Endpoint**: `POST /newsletter/create`
 
 **Headers**:
 ```
 Content-Type: application/json
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
 **Body**:
 ```json
 {
-  "name": "Notícias da Empresa",
-  "description": "Canal oficial de comunicados e novidades"
+  "name": "Company News",
+  "description": "Official channel for announcements and updates"
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `name` | string | ✅ Sim | Nome do canal |
-| `description` | string | ❌ Não | Descrição do canal |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | string | ✅ Yes | Channel name |
+| `description` | string | ❌ No | Channel description |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
   "data": {
     "ID": "120363XXXXXXXXXX@newsletter",
-    "Name": "Notícias da Empresa",
-    "Description": "Canal oficial de comunicados e novidades",
+    "Name": "Company News",
+    "Description": "Official channel for announcements and updates",
     "SubscriberCount": 0,
     "CreationTime": 1699000000,
     "Settings": {
@@ -73,46 +73,46 @@ apikey: SUA-CHAVE-API
 }
 ```
 
-**Campos da Resposta**:
-- `ID`: JID único do canal (formato @newsletter)
-- `Name`: Nome do canal
-- `Description`: Descrição
-- `SubscriberCount`: Número de seguidores
-- `Settings.ReactionCodes`: Reações permitidas
+**Response fields**:
+- `ID`: Unique channel JID (format @newsletter)
+- `Name`: Channel name
+- `Description`: Description
+- `SubscriberCount`: Number of followers
+- `Settings.ReactionCodes`: Allowed reactions
 
-**Exemplo cURL**:
+**cURL example**:
 ```bash
 curl -X POST http://localhost:4000/newsletter/create \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
-    "name": "Canal de Ofertas",
-    "description": "Promoções e ofertas exclusivas"
+    "name": "Deals Channel",
+    "description": "Exclusive promotions and deals"
   }'
 ```
 
 ---
 
-## Listar Newsletters Inscritas
+## List Subscribed Newsletters
 
-Lista todos os canais que você está seguindo.
+Lists all channels you follow.
 
 **Endpoint**: `GET /newsletter/list`
 
 **Headers**:
 ```
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
   "data": [
     {
       "ID": "120363XXXXXXXXXX@newsletter",
-      "Name": "Canal de Ofertas",
-      "Description": "Promoções exclusivas",
+      "Name": "Deals Channel",
+      "Description": "Exclusive promotions",
       "SubscriberCount": 1523,
       "Role": "SUBSCRIBER",
       "Settings": {
@@ -121,8 +121,8 @@ apikey: SUA-CHAVE-API
     },
     {
       "ID": "120363YYYYYYYYYY@newsletter",
-      "Name": "Notícias Tech",
-      "Description": "Últimas novidades em tecnologia",
+      "Name": "Tech News",
+      "Description": "The latest technology updates",
       "SubscriberCount": 5420,
       "Role": "OWNER",
       "Settings": {
@@ -133,22 +133,22 @@ apikey: SUA-CHAVE-API
 }
 ```
 
-**Roles Possíveis**:
-- `OWNER`: Você é o criador/dono do canal
-- `ADMIN`: Você é administrador
-- `SUBSCRIBER`: Você é apenas seguidor
+**Possible roles**:
+- `OWNER`: You created and own the channel
+- `ADMIN`: You are an administrator
+- `SUBSCRIBER`: You are a follower
 
-**Exemplo cURL**:
+**cURL example**:
 ```bash
 curl -X GET http://localhost:4000/newsletter/list \
-  -H "apikey: SUA-CHAVE-API"
+  -H "apikey: YOUR-API-KEY"
 ```
 
 ---
 
-## Informações da Newsletter
+## Newsletter Information
 
-Obtém informações detalhadas de um canal específico.
+Gets detailed information about a specific channel.
 
 **Endpoint**: `POST /newsletter/info`
 
@@ -159,21 +159,21 @@ Obtém informações detalhadas de um canal específico.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `jid` | string (JID) | ✅ Sim | JID do canal |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `jid` | string (JID) | ✅ Yes | Channel JID |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
   "data": {
     "ID": "120363XXXXXXXXXX@newsletter",
     "State": "ACTIVE",
-    "Name": "Canal de Ofertas",
-    "Description": "Promoções exclusivas",
+    "Name": "Deals Channel",
+    "Description": "Exclusive promotions",
     "SubscriberCount": 1523,
     "VerificationState": "VERIFIED",
     "Role": "SUBSCRIBER",
@@ -191,16 +191,16 @@ Obtém informações detalhadas de um canal específico.
 }
 ```
 
-**Campos Adicionais**:
+**Additional fields**:
 - `State`: ACTIVE, SUSPENDED, GEOSUSPENDED
-- `VerificationState`: VERIFIED (canal verificado) ou não
-- `ViewerMetadata.MuteState`: MUTED ou UNMUTED
+- `VerificationState`: VERIFIED (verified channel) or not verified
+- `ViewerMetadata.MuteState`: MUTED or UNMUTED
 
-**Exemplo cURL**:
+**cURL example**:
 ```bash
 curl -X POST http://localhost:4000/newsletter/info \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "jid": "120363XXXXXXXXXX@newsletter"
   }'
@@ -208,9 +208,9 @@ curl -X POST http://localhost:4000/newsletter/info \
 
 ---
 
-## Obter Newsletter por Link
+## Get a Newsletter by Link
 
-Obtém informações de um canal através do link de convite.
+Gets channel information from its invite link.
 
 **Endpoint**: `POST /newsletter/link`
 
@@ -221,29 +221,29 @@ Obtém informações de um canal através do link de convite.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `key` | string | ✅ Sim | Código do link de convite |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `key` | string | ✅ Yes | Invite link code |
 
-**Nota**: O `key` é a parte após `https://whatsapp.com/channel/` no link do canal.
+**Note**: The `key` is the part after `https://whatsapp.com/channel/` in the channel link.
 
-**Exemplo de Link**:
+**Example link**:
 ```
 https://whatsapp.com/channel/ABC123XYZ
                               ↑
-                          Este é o key
+                          This is the key
 ```
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
   "data": {
     "ID": "120363XXXXXXXXXX@newsletter",
-    "Name": "Canal Público",
-    "Description": "Nosso canal oficial",
+    "Name": "Public Channel",
+    "Description": "Our official channel",
     "SubscriberCount": 2547,
     "VerificationState": "VERIFIED",
     "Settings": {
@@ -253,11 +253,11 @@ https://whatsapp.com/channel/ABC123XYZ
 }
 ```
 
-**Exemplo cURL**:
+**cURL example**:
 ```bash
 curl -X POST http://localhost:4000/newsletter/link \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "key": "ABC123XYZ"
   }'
@@ -265,9 +265,9 @@ curl -X POST http://localhost:4000/newsletter/link \
 
 ---
 
-## Inscrever em Newsletter
+## Subscribe to a Newsletter
 
-Inscreve-se (segue) um canal do WhatsApp.
+Follows a WhatsApp channel.
 
 **Endpoint**: `POST /newsletter/subscribe`
 
@@ -278,26 +278,26 @@ Inscreve-se (segue) um canal do WhatsApp.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `jid` | string (JID) | ✅ Sim | JID do canal |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `jid` | string (JID) | ✅ Yes | Channel JID |
 
-**Nota**: Para obter o JID, primeiro use `/newsletter/link` com o código do convite.
+**Note**: To get the JID, first use `/newsletter/link` with the invite code.
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success"
 }
 ```
 
-**Exemplo cURL**:
+**cURL example**:
 ```bash
 curl -X POST http://localhost:4000/newsletter/subscribe \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "jid": "120363XXXXXXXXXX@newsletter"
   }'
@@ -305,9 +305,9 @@ curl -X POST http://localhost:4000/newsletter/subscribe \
 
 ---
 
-## Listar Mensagens
+## List Messages
 
-Obtém mensagens de um canal.
+Gets messages from a channel.
 
 **Endpoint**: `POST /newsletter/messages`
 
@@ -320,17 +320,17 @@ Obtém mensagens de um canal.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `jid` | string (JID) | ✅ Sim | JID do canal |
-| `count` | int | ❌ Não | Número de mensagens (padrão: 20, máx: 100) |
-| `before_id` | int | ❌ Não | ID da mensagem para paginação (0 = mais recentes) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `jid` | string (JID) | ✅ Yes | Channel JID |
+| `count` | int | ❌ No | Number of messages (default: 20, max: 100) |
+| `before_id` | int | ❌ No | Message ID for pagination (0 = most recent) |
 
-**Paginação**: Use o `ServerID` da última mensagem como `before_id` para buscar mensagens mais antigas.
+**Pagination**: Use the `ServerID` of the last message as `before_id` to fetch older messages.
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -339,7 +339,7 @@ Obtém mensagens de um canal.
       "MessageServerID": 12345,
       "ViewsCount": 1234,
       "Message": {
-        "conversation": "Bem-vindos ao nosso canal!"
+        "conversation": "Welcome to our channel!"
       },
       "ReactionCounts": {
         "👍": 45,
@@ -352,7 +352,7 @@ Obtém mensagens de um canal.
       "Message": {
         "imageMessage": {
           "url": "https://...",
-          "caption": "Promoção imperdível!"
+          "caption": "Unmissable promotion!"
         }
       },
       "ReactionCounts": {
@@ -364,27 +364,27 @@ Obtém mensagens de um canal.
 }
 ```
 
-**Campos da Resposta**:
-- `MessageServerID`: ID único da mensagem
-- `ViewsCount`: Número de visualizações
-- `Message`: Conteúdo da mensagem (texto, imagem, etc)
-- `ReactionCounts`: Contagem de cada reação
+**Response fields**:
+- `MessageServerID`: Unique message ID
+- `ViewsCount`: Number of views
+- `Message`: Message content (text, image, etc.)
+- `ReactionCounts`: Count for each reaction
 
-**Exemplo cURL**:
+**cURL examples**:
 ```bash
-# Buscar últimas 20 mensagens
+# Fetch the latest 20 messages
 curl -X POST http://localhost:4000/newsletter/messages \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "jid": "120363XXXXXXXXXX@newsletter",
     "count": 20
   }'
 
-# Buscar 20 mensagens anteriores (paginação)
+# Fetch the previous 20 messages (pagination)
 curl -X POST http://localhost:4000/newsletter/messages \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "jid": "120363XXXXXXXXXX@newsletter",
     "count": 20,
@@ -394,200 +394,198 @@ curl -X POST http://localhost:4000/newsletter/messages \
 
 ---
 
-## Fluxos Completos
+## Complete Workflows
 
-### 1. Criar e Configurar Canal
+### 1. Create and Configure a Channel
 
 ```bash
-# 1. Criar canal
+# 1. Create a channel
 NEWSLETTER_JID=$(curl -s -X POST http://localhost:4000/newsletter/create \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
-    "name": "Ofertas Especiais",
-    "description": "Promoções exclusivas para você"
+    "name": "Special Offers",
+    "description": "Exclusive promotions for you"
   }' | jq -r '.data.ID')
 
-echo "Canal criado: $NEWSLETTER_JID"
+echo "Channel created: $NEWSLETTER_JID"
 
-# 2. Obter informações
+# 2. Get information
 curl -X POST http://localhost:4000/newsletter/info \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d "{"jid": "$NEWSLETTER_JID"}"
 ```
 
-### 2. Inscrever-se via Link
+### 2. Subscribe Using a Link
 
-Para se inscrever em um canal usando um link de convite:
+To subscribe to a channel using an invite link:
 
-1. **Obter informações do canal**:
-   - Use `POST /newsletter/link` com a `key` do convite
-   - A resposta inclui nome, descrição, contador de seguidores e o JID do canal
+1. **Get channel information**:
+   - Use `POST /newsletter/link` with the invite `key`
+   - The response includes the name, description, follower count, and channel JID
+2. **Subscribe**:
+   - Use `POST /newsletter/subscribe` with the JID you received
+   - A status 200 response means the subscription succeeded
 
-2. **Inscrever-se**:
-   - Use `POST /newsletter/subscribe` com o JID obtido
-   - Se retornar status 200, a inscrição foi bem-sucedida
+### 3. Read Recent Messages
 
-### 3. Ler Mensagens Recentes
+To fetch messages published in a channel:
 
-Para buscar mensagens publicadas em um canal:
-
-1. Use `POST /newsletter/messages` com:
-   - `jid`: JID do canal
-   - `count`: Quantas mensagens buscar (ex: 20)
-   - `before_id`: ID da mensagem anterior (use 0 para as mais recentes)
-
-2. A resposta inclui para cada mensagem:
-   - `MessageServerID`: ID da mensagem
-   - `ViewsCount`: Número de visualizações
-   - `Message`: Conteúdo da mensagem
-   - `ReactionCounts`: Contadores de reações por emoji
+1. Use `POST /newsletter/messages` with:
+   - `jid`: Channel JID
+   - `count`: Number of messages to fetch (for example, 20)
+   - `before_id`: Previous message ID (use 0 for the latest messages)
+2. The response includes these fields for each message:
+   - `MessageServerID`: Message ID
+   - `ViewsCount`: Number of views
+   - `Message`: Message content
+   - `ReactionCounts`: Reaction counts by emoji
 
 ---
 
-## Casos de Uso
+## Use Cases
 
-### 1. Empresa / Marca
+### 1. Company / Brand
 
-- **Lançamentos**: Anunciar novos produtos
-- **Promoções**: Divulgar ofertas exclusivas
-- **Novidades**: Comunicados corporativos
-- **Blog**: Compartilhar artigos
+- **Launches**: Announce new products
+- **Promotions**: Share exclusive offers
+- **Updates**: Corporate announcements
+- **Blog**: Share articles
 
-### 2. Influencer / Criador de Conteúdo
+### 2. Influencer / Content Creator
 
-- **Conteúdo exclusivo**: Posts para seguidores
-- **Bastidores**: Fotos e vídeos dos bastidores
-- **Anúncios**: Novos vídeos, lives, eventos
+- **Exclusive content**: Posts for followers
+- **Behind the scenes**: Photos and videos from behind the scenes
+- **Announcements**: New videos, live streams, and events
 
-### 3. Mídia / Jornalismo
+### 3. Media / Journalism
 
-- **Notícias**: Breaking news
-- **Análises**: Artigos de opinião
-- **Entretenimento**: Conteúdo exclusivo
+- **News**: Breaking news
+- **Analysis**: Opinion pieces
+- **Entertainment**: Exclusive content
 
-### 4. Educação
+### 4. Education
 
-- **Dicas**: Conteúdo educativo
-- **Aulas**: Links para aulas ao vivo
-- **Materiais**: Compartilhar PDFs, links
+- **Tips**: Educational content
+- **Classes**: Links to live classes
+- **Materials**: Share PDFs and links
 
 ---
 
-## Enviar Mensagens no Canal
+## Send Messages to a Channel
 
-Para enviar mensagens no seu canal, use a **API de Mensagens** normal, passando o JID do canal:
+To send messages to your channel, use the regular **Messages API**, passing the channel JID:
 
 ```bash
 curl -X POST http://localhost:4000/send/text \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "120363XXXXXXXXXX@newsletter",
-    "text": "🔥 Promoção Relâmpago! 50% OFF em todos os produtos!"
+    "text": "🔥 Flash sale! 50% OFF all products!"
   }'
 ```
 
-Funciona com todos os tipos de mensagem:
-- Texto
-- Imagem
-- Vídeo
-- Documento
-- Localização
-- Poll (enquete)
+Works with all message types:
+- Text
+- Image
+- Video
+- Document
+- Location
+- Poll
 
 ---
 
-## Limitações e Observações
+## Limitations and Notes
 
-### Permissões
+### Permissions
 
-- **Criar canal**: Qualquer usuário
-- **Postar**: Apenas OWNER e ADMIN
-- **Ver mensagens**: Todos os seguidores
-- **Reagir**: Todos os seguidores (se permitido)
+- **Create a channel**: Any user
+- **Post**: OWNER and ADMIN only
+- **View messages**: All followers
+- **React**: All followers (if allowed)
 
-### Limitações do WhatsApp
+### WhatsApp Limitations
 
-| Aspecto | Limitação |
-|---------|-----------|
-| Número de seguidores | Ilimitado |
-| Mensagens por dia | Não documentado |
-| Tamanho da descrição | ~255 caracteres |
-| Reações | Até 7 emojis configuráveis |
+| Aspect | Limit |
+|--------|-------|
+| Number of followers | Unlimited |
+| Messages per day | Not documented |
+| Description length | ~255 characters |
+| Reactions | Up to 7 configurable emojis |
 
-### Diferenças: Newsletter vs Grupo vs Lista
+### Newsletter vs. Group vs. Broadcast List
 
-| Aspecto | Newsletter | Grupo | Lista de Transmissão |
-|---------|-----------|-------|---------------------|
-| Seguidores | Ilimitado | 1024 | 256 |
-| Comunicação | Unidirecional | Bidirecional | Unidirecional |
-| Privacidade | Anônimo | Todos veem todos | Anônimo |
-| Reações | Sim | Sim | Não |
-| Respostas | Não | Sim | Sim (privado) |
-
----
-
-## Códigos de Erro Comuns
-
-| Código | Erro | Solução |
-|--------|------|---------|
-| 400 | `name is required` | Forneça o nome do canal |
-| 400 | `jid is required` | Forneça o JID do canal |
-| 400 | `key is required` | Forneça o código do link |
-| 500 | `instance not found` | Instância não conectada |
-| 500 | `error create newsletter` | Falha ao criar (tente nome diferente) |
-| 500 | `error list newsletter` | Falha ao buscar canais |
+| Aspect | Newsletter | Group | Broadcast List |
+|--------|------------|-------|----------------|
+| Followers | Unlimited | 1024 | 256 |
+| Communication | One-way | Two-way | One-way |
+| Privacy | Anonymous | Everyone sees everyone | Anonymous |
+| Reactions | Yes | Yes | No |
+| Replies | No | Yes | Yes (private) |
 
 ---
 
-## Boas Práticas
+## Common Error Codes
 
-### 1. Nome e Descrição Claros
+| Code | Error | Solution |
+|------|-------|----------|
+| 400 | `name is required` | Provide the channel name |
+| 400 | `jid is required` | Provide the channel JID |
+| 400 | `key is required` | Provide the invite link code |
+| 500 | `instance not found` | The instance is not connected |
+| 500 | `error create newsletter` | Creation failed (try a different name) |
+| 500 | `error list newsletter` | Failed to fetch channels |
+
+---
+
+## Best Practices
+
+### 1. Use a Clear Name and Description
 
 ```json
 {
   "name": "Tech News Daily",
-  "description": "Últimas notícias de tecnologia todos os dias às 9h"
+  "description": "The latest technology news every day at 9 AM"
 }
 ```
 
-### 2. Consistência de Postagens
+### 2. Post Consistently
 
-- Defina frequência (diária, semanal)
-- Mantenha horários regulares
-- Avise se houver pausas
+- Set a frequency (daily, weekly)
+- Keep a regular schedule
+- Let followers know if you are taking a break
 
-### 3. Conteúdo de Qualidade
+### 3. Publish Quality Content
 
-- Textos concisos
-- Imagens de alta qualidade
-- Informações relevantes
-- Evite spam
+- Keep text concise
+- Use high-quality images
+- Share relevant information
+- Avoid spam
 
-### 4. Engajamento
+### 4. Encourage Engagement
 
-- Use enquetes
-- Permita reações relevantes
-- Responda dúvidas (em outros canais)
+- Use polls
+- Allow relevant reactions
+- Answer questions (in other channels)
 
-### 5. Divulgação
+### 5. Promote the Channel
 
-Compartilhe o link do canal:
+Share the channel link:
 ```
 https://whatsapp.com/channel/ABC123XYZ
 ```
 
 ---
 
-## Próximos Passos
+## Next Steps
 
-- [API de Mensagens](./api-messages.md) - Enviar conteúdo no canal
-- [API de Grupos](./api-groups.md) - Comparar com grupos
-- [API de Comunidades](./api-community.md) - Organizar múltiplos canais
-- [Visão Geral da API](./api-overview.md)
+- [Messages API](./api-messages.md) - Send content to the channel
+- [Groups API](./api-groups.md) - Compare with groups
+- [Communities API](./api-community.md) - Organize multiple channels
+- [API Overview](./api-overview.md)
 
 ---
 
-**Documentação gerada para Evolution GO v1.0**
+**Documentation generated for Evolution GO v1.0**

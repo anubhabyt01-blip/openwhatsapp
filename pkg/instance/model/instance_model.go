@@ -35,7 +35,7 @@ type Instance struct {
 	IgnoreStatus  bool   `json:"ignoreStatus" gorm:"default:false"`
 }
 
-// AdvancedSettings representa as configurações avançadas de uma instância
+// AdvancedSettings represents an instance’s advanced settings
 type AdvancedSettings struct {
 	AlwaysOnline  bool   `json:"alwaysOnline"`
 	RejectCall    bool   `json:"rejectCall"`

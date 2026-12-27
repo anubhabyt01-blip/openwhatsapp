@@ -1,104 +1,106 @@
-# Segurança e Hardening
+# Security and Hardening
 
-Guia de práticas de segurança para ambientes de produção do Evolution GO.
+Security practices for Evolution GO production environments.
 
-## Índice
+## Contents
 
-- [Princípios de Segurança](#princípios-de-segurança)
-- [Autenticação e API Keys](#autenticação-e-api-keys)
-- [Gestão de Secrets](#gestão-de-secrets)
-- [Segurança de Rede](#segurança-de-rede)
-- [Hardening de Containers](#hardening-de-containers)
+- [Security Principles](#security-principles)
+- [Authentication and API Keys](#authentication-and-api-keys)
+- [Secret Management](#secret-management)
+- [Network Security](#network-security)
+- [Container Hardening](#container-hardening)
 - [SSL/TLS](#ssltls)
-- [Segurança do Banco de Dados](#segurança-do-banco-de-dados)
-- [Backup Seguro](#backup-seguro)
-- [Proteção contra Ataques](#proteção-contra-ataques)
-- [Auditoria e Compliance](#auditoria-e-compliance)
-- [Resposta a Incidentes](#resposta-a-incidentes)
+- [Database Security](#database-security)
+- [Secure Backups](#secure-backups)
+- [Attack Protection](#attack-protection)
+- [Auditing and Compliance](#auditing-and-compliance)
+- [Incident Response](#incident-response)
+- [Security Checklist](#security-checklist)
+- [Additional Resources](#additional-resources)
 
 ---
 
-## Princípios de Segurança
+## Security Principles
 
 ### Defense in Depth
 
-Implementar múltiplas camadas de proteção:
-- Autenticação forte
-- Firewall e isolamento de rede
-- Criptografia em trânsito e repouso
-- Monitoramento e auditoria
-- Backup e disaster recovery
+Implement multiple layers of protection:
+- Strong authentication
+- Firewall and network isolation
+- Encryption in transit and at rest
+- Monitoring and auditing
+- Backup and disaster recovery
 
 ### Least Privilege
 
-Conceder apenas permissões mínimas necessárias:
-- Containers não executam como root
-- Credenciais com escopo limitado
-- Acesso à rede restrito
-- Segregação de ambientes
+Grant only the minimum permissions required:
+- Do not run containers as root
+- Use credentials with limited scope
+- Restrict network access
+- Separate environments
 
-### Security by Default
+### Secure by Default
 
-- Configurações seguras desde a instalação
-- HTTPS obrigatório em produção
-- Logs de auditoria habilitados
-- Credenciais fortes exigidas
+- Use secure settings from installation onward
+- Require HTTPS in production
+- Enable audit logs
+- Require strong credentials
 
-### Requisitos por Ambiente
+### Requirements by Environment
 
-| Ambiente | Segurança Mínima |
-|----------|------------------|
-| **Desenvolvimento** | API Key forte, senhas não-padrão |
-| **Staging** | + Firewall, backup, logs |
-| **Produção** | + HTTPS, monitoramento, auditoria, secrets management |
+| Environment | Minimum Security |
+|-------------|------------------|
+| **Development** | Strong API key, non-default passwords |
+| **Staging** | + Firewall, backups, logs |
+| **Production** | + HTTPS, monitoring, auditing, secret management |
 
 ---
 
-## Autenticação e API Keys
+## Authentication and API Keys
 
-### Geração de API Keys
+### Generate API Keys
 
-Utilize chaves criptograficamente seguras:
+Use cryptographically secure keys:
 
 ```bash
-# UUID v4 (recomendado)
+# UUID v4 (recommended)
 uuidgen
 
-# 64 caracteres hexadecimais
+# 64 hexadecimal characters
 openssl rand -hex 32
 
 # URL-safe base64
 python3 -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-**Exemplo de chave forte:**
+**Example of a strong key:**
 ```
 df16caad-d0d2-41b2-bec5-75b90048a0db
 ```
 
-**Evitar:**
-- Valores padrão ou previsíveis
-- Senhas comuns ou sequências
-- Reutilização de chaves entre ambientes
+**Avoid:**
+- Default or predictable values
+- Common passwords or sequences
+- Reusing keys across environments
 
-### Rotação de Chaves
+### Key Rotation
 
-**Política recomendada:**
-- Rotação periódica (90 dias)
-- Rotação imediata em caso de comprometimento
-- Manter período de transição para atualização de clientes
+**Recommended policy:**
+- Rotate periodically (every 90 days)
+- Rotate immediately if a key is compromised
+- Allow a transition period for clients to update
 
-**Processo de rotação:**
+**Rotation process:**
 
-1. Gerar nova chave
-2. Atualizar configuração do servidor
-3. Notificar clientes integradores
-4. Estabelecer deadline para migração
-5. Desabilitar chave antiga
+1. Generate a new key
+2. Update the server configuration
+3. Notify integrating clients
+4. Set a migration deadline
+5. Disable the old key
 
 ### Rate Limiting
 
-Implementar limitação de requisições por API Key via NGINX:
+Limit requests per API key through NGINX:
 
 ```nginx
 http {
@@ -121,13 +123,13 @@ http {
 
 ---
 
-## Gestão de Secrets
+## Secret Management
 
 ### Docker Secrets (Swarm)
 
 ```bash
-# Criar secrets
-echo "senha_postgres" | docker secret create postgres_password -
+# Create secrets
+echo "postgres_password" | docker secret create postgres_password -
 echo "$(uuidgen)" | docker secret create evolution_api_key -
 
 # docker-compose.swarm.yml
@@ -150,13 +152,13 @@ secrets:
 ### Kubernetes Secrets
 
 ```bash
-# Criar secrets
+# Create secrets
 kubectl create secret generic evolution-secrets \
   --from-literal=GLOBAL_API_KEY=$(uuidgen) \
   --from-literal=POSTGRES_PASSWORD=$(openssl rand -base64 32) \
   --namespace=evolution-go
 
-# Habilitar encryption at rest
+# Enable encryption at rest
 # https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/
 ```
 
@@ -200,7 +202,7 @@ template {
 
 ---
 
-## Segurança de Rede
+## Network Security
 
 ### Firewall (iptables)
 
@@ -208,7 +210,7 @@ template {
 #!/bin/bash
 # firewall-setup.sh
 
-# Políticas padrão
+# Default policies
 iptables -P INPUT DROP
 iptables -P FORWARD DROP
 iptables -P OUTPUT ACCEPT
@@ -216,50 +218,50 @@ iptables -P OUTPUT ACCEPT
 # Loopback
 iptables -A INPUT -i lo -j ACCEPT
 
-# Conexões estabelecidas
+# Established connections
 iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 
-# SSH com rate limiting
+# SSH with rate limiting
 iptables -A INPUT -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --set
 iptables -A INPUT -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 60 --hitcount 4 -j DROP
 iptables -A INPUT -p tcp --dport 22 -j ACCEPT
 
-# HTTP/HTTPS restrito à rede interna
+# HTTP/HTTPS restricted to the internal network
 iptables -A INPUT -p tcp --dport 80 -s 10.0.1.0/24 -j ACCEPT
 iptables -A INPUT -p tcp --dport 443 -s 10.0.1.0/24 -j ACCEPT
 
 # Docker network
 iptables -A INPUT -s 172.16.0.0/12 -j ACCEPT
 
-# Drop inválidos
+# Drop invalid packets
 iptables -A INPUT -m conntrack --ctstate INVALID -j DROP
 
-# Salvar regras
+# Save rules
 iptables-save > /etc/iptables/rules.v4
 ```
 
-### UFW (Alternativa Simplificada)
+### UFW (Simpler Alternative)
 
 ```bash
 sudo apt-get install ufw
 
-# Configurar padrões
+# Set defaults
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
 
-# Permitir serviços
+# Allow services
 sudo ufw allow 22/tcp   # SSH
 sudo ufw allow 80/tcp   # HTTP
 sudo ufw allow 443/tcp  # HTTPS
 
-# Ativar
+# Enable
 sudo ufw enable
 
 # Status
 sudo ufw status
 ```
 
-### Isolamento de Redes Docker
+### Docker Network Isolation
 
 ```yaml
 networks:
@@ -267,12 +269,12 @@ networks:
     driver: overlay
     driver_opts:
       encrypted: "true"
-  
+
   backend:
     driver: overlay
     driver_opts:
       encrypted: "true"
-    internal: true  # Sem acesso externo
+    internal: true  # No external access
 
 services:
   evolution-go:
@@ -282,14 +284,14 @@ services:
 
   postgres:
     networks:
-      - backend  # Apenas rede interna
+      - backend  # Internal network only
 ```
 
 ---
 
-## Hardening de Containers
+## Container Hardening
 
-### Não Executar como Root
+### Do Not Run as Root
 
 ```dockerfile
 FROM alpine:3.19.1
@@ -305,7 +307,7 @@ USER evolution
 ENTRYPOINT ["/app/server"]
 ```
 
-### Filesystem Read-Only
+### Read-Only Filesystem
 
 ```yaml
 services:
@@ -330,10 +332,10 @@ services:
     cap_drop:
       - ALL
     cap_add:
-      - NET_BIND_SERVICE  # Apenas se necessário
+      - NET_BIND_SERVICE  # Only if required
 ```
 
-### Limites de Recursos
+### Resource Limits
 
 ```yaml
 services:
@@ -354,13 +356,13 @@ services:
       nproc: 64
 ```
 
-### Scan de Vulnerabilidades
+### Vulnerability Scanning
 
 ```bash
 # Trivy
 trivy image evoapicloud/evolution-go:latest
 
-# Apenas críticas
+# Critical vulnerabilities only
 trivy image --severity CRITICAL evoapicloud/evolution-go:latest
 
 # Docker Scout
@@ -371,23 +373,23 @@ docker scout cves evoapicloud/evolution-go:latest
 
 ## SSL/TLS
 
-### Obtenção de Certificados (Let's Encrypt)
+### Obtain Certificates (Let's Encrypt)
 
 ```bash
-# Instalar Certbot
+# Install Certbot
 sudo apt-get install certbot
 
-# Gerar certificado
+# Generate a certificate
 sudo certbot certonly --standalone -d evolution.seudominio.com
 
-# Certificados em:
+# Certificates are stored in:
 # /etc/letsencrypt/live/evolution.seudominio.com/
 ```
 
-### Configuração NGINX
+### NGINX Configuration
 
 ```nginx
-# Redirecionar HTTP → HTTPS
+# Redirect HTTP to HTTPS
 server {
     listen 80;
     server_name evolution.seudominio.com;
@@ -399,11 +401,11 @@ server {
     listen 443 ssl http2;
     server_name evolution.seudominio.com;
 
-    # Certificados
+    # Certificates
     ssl_certificate /etc/letsencrypt/live/evolution.seudominio.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/evolution.seudominio.com/privkey.pem;
 
-    # Protocolos e ciphers
+    # Protocols and ciphers
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384';
     ssl_prefer_server_ciphers off;
@@ -411,18 +413,18 @@ server {
     # HSTS
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
 
-    # OCSP Stapling
+    # OCSP stapling
     ssl_stapling on;
     ssl_stapling_verify on;
     ssl_trusted_certificate /etc/letsencrypt/live/evolution.seudominio.com/chain.pem;
 
-    # Security Headers
+    # Security headers
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-XSS-Protection "1; mode=block" always;
     add_header Referrer-Policy "no-referrer-when-downgrade" always;
 
-    # Ocultar server tokens
+    # Hide server tokens
     server_tokens off;
 
     location / {
@@ -436,55 +438,55 @@ server {
 }
 ```
 
-### Renovação Automática
+### Automatic Renewal
 
 ```bash
-# Testar renovação
+# Test renewal
 sudo certbot renew --dry-run
 
-# Agendar via cron
+# Schedule with cron
 sudo crontab -e
 
-# Adicionar (renovação diária às 3h)
+# Add this line (daily renewal at 3 AM)
 0 3 * * * certbot renew --quiet && systemctl reload nginx
 ```
 
 ---
 
-## Segurança do Banco de Dados
+## Database Security
 
 ### PostgreSQL Hardening
 
 ```ini
 # postgresql.conf
 
-# SSL obrigatório
+# Require SSL
 ssl = on
 ssl_cert_file = '/etc/ssl/certs/server.crt'
 ssl_key_file = '/etc/ssl/private/server.key'
 
-# Auditoria
+# Auditing
 log_connections = on
 log_disconnections = on
 log_duration = on
 log_statement = 'mod'  # INSERT, UPDATE, DELETE
 
-# Senha forte obrigatória
+# Require strong passwords
 password_encryption = scram-sha-256
 ```
 
 ```ini
 # pg_hba.conf
 
-# Apenas SSL
+# SSL only
 hostssl evogo_auth evolution 10.0.0.0/8 scram-sha-256
 hostssl evogo_users evolution 10.0.0.0/8 scram-sha-256
 
-# Rejeitar sem SSL
+# Reject connections without SSL
 hostnossl all all 0.0.0.0/0 reject
 ```
 
-### Backup Criptografado
+### Encrypted Backup
 
 ```bash
 #!/bin/bash
@@ -493,12 +495,12 @@ hostnossl all all 0.0.0.0/0 reject
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 BACKUP_FILE="postgres_${TIMESTAMP}.sql.gz.gpg"
 
-# Dump e criptografar
+# Dump and encrypt
 docker exec postgres pg_dumpall -U postgres | \
   gzip | \
   gpg --symmetric --cipher-algo AES256 --output "/backups/${BACKUP_FILE}"
 
-# Upload S3 com SSE
+# Upload to S3 with SSE
 aws s3 cp "/backups/${BACKUP_FILE}" \
   "s3://bucket-backup/postgres/${BACKUP_FILE}" \
   --server-side-encryption AES256
@@ -506,13 +508,13 @@ aws s3 cp "/backups/${BACKUP_FILE}" \
 
 ---
 
-## Backup Seguro
+## Secure Backups
 
-### Estratégia 3-2-1
+### 3-2-1 Strategy
 
-- 3 cópias dos dados
-- 2 mídias diferentes
-- 1 cópia offsite
+- 3 copies of the data
+- 2 different media types
+- 1 off-site copy
 
 ```bash
 #!/bin/bash
@@ -535,23 +537,23 @@ docker run --rm \
   alpine tar czf - -C /data . | \
   gpg --encrypt --recipient $GPG_KEY --output "${BACKUP_DIR}/evolution_data_${TIMESTAMP}.tar.gz.gpg"
 
-# Upload S3 com KMS
+# Upload to S3 with KMS
 aws s3 cp "${BACKUP_DIR}/postgres_${TIMESTAMP}.sql.gz.gpg" \
   "${S3_BUCKET}/postgres/" \
   --server-side-encryption aws:kms \
   --ssekms-key-id alias/backup-key
 
-# Limpeza (30 dias)
+# Cleanup (30 days)
 find ${BACKUP_DIR} -name "*.gpg" -mtime +30 -delete
 ```
 
 ---
 
-## Proteção contra Ataques
+## Attack Protection
 
 ### DDoS Protection
 
-**NGINX Rate Limiting:**
+**NGINX rate limiting:**
 
 ```nginx
 http {
@@ -569,11 +571,11 @@ http {
 }
 ```
 
-**Cloudflare:** Habilitar proteção DDoS no painel.
+**Cloudflare:** Enable DDoS protection in the dashboard.
 
 ### SQL Injection
 
-Evolution GO usa GORM (ORM) que previne SQL injection por padrão através de prepared statements.
+Evolution GO uses GORM (an ORM), which prevents SQL injection by default through prepared statements.
 
 ### Brute-Force Protection (Fail2ban)
 
@@ -600,11 +602,11 @@ failregex = limiting requests, excess:.* by zone.*client: <HOST>
 
 ---
 
-## Auditoria e Compliance
+## Auditing and Compliance
 
 ### LGPD/GDPR
 
-**Direito ao esquecimento:**
+**Right to erasure:**
 
 ```sql
 CREATE PROCEDURE delete_user_data(user_phone VARCHAR)
@@ -614,23 +616,23 @@ BEGIN
     DELETE FROM messages WHERE phone = user_phone;
     DELETE FROM contacts WHERE phone = user_phone;
     DELETE FROM instances WHERE owner_phone = user_phone;
-    
+
     INSERT INTO audit_log (action, details, timestamp)
     VALUES ('user_data_deleted', user_phone, NOW());
-    
+
     COMMIT;
 END;
 $$;
 ```
 
-**Retenção de dados:**
+**Data retention:**
 
 ```sql
--- Deletar mensagens antigas (30 dias)
+-- Delete old messages (30 days)
 DELETE FROM messages WHERE timestamp < NOW() - INTERVAL '30 days';
 ```
 
-### Logging de Auditoria
+### Audit Logging
 
 ```yaml
 services:
@@ -645,82 +647,82 @@ services:
 
 ---
 
-## Resposta a Incidentes
+## Incident Response
 
-### Plano de Resposta
+### Response Plan
 
-**1. Detecção**
-- Alertas automatizados
-- Monitoramento de logs
-- Relatórios de usuários
+**1. Detection**
+- Automated alerts
+- Log monitoring
+- User reports
 
-**2. Contenção**
-- Isolar sistemas afetados
-- Revogar credenciais comprometidas
-- Bloquear IPs maliciosos
-- Capturar evidências
+**2. Containment**
+- Isolate affected systems
+- Revoke compromised credentials
+- Block malicious IPs
+- Capture evidence
 
-**3. Erradicação**
-- Aplicar patches
-- Atualizar imagens
-- Revisar logs de auditoria
-- Remover backdoors
+**3. Eradication**
+- Apply patches
+- Update images
+- Review audit logs
+- Remove backdoors
 
-**4. Recuperação**
-- Restaurar de backup
-- Validar integridade
-- Monitorar por 48h
+**4. Recovery**
+- Restore from backup
+- Validate integrity
+- Monitor for 48 hours
 
-**5. Pós-Incidente**
-- Documentar lições aprendidas
-- Atualizar runbooks
-- Treinar equipe
+**5. Post-Incident**
+- Document lessons learned
+- Update runbooks
+- Train the team
 
 ### Forensics
 
 ```bash
-# Capturar estado do container
+# Capture container state
 docker commit container_suspeito forensics-image
 docker save forensics-image > forensics-image.tar
 
-# Coletar logs
+# Collect logs
 docker logs container_suspeito > logs_suspeito.txt
 
-# Inspecionar
+# Inspect
 docker inspect container_suspeito > inspect_suspeito.json
 
-# Exportar filesystem
+# Export filesystem
 docker export container_suspeito > filesystem_suspeito.tar
 ```
 
 ---
 
-## Checklist de Segurança
+## Security Checklist
 
-### Crítico
-- [ ] API Keys fortes (UUID)
-- [ ] HTTPS habilitado
-- [ ] Secrets em vault/secrets manager
-- [ ] Firewall configurado
-- [ ] Backups automáticos funcionando
+### Critical
+- [ ] Strong API keys (UUID)
+- [ ] HTTPS enabled
+- [ ] Secrets stored in a vault/secrets manager
+- [ ] Firewall configured
+- [ ] Automatic backups working
 
-### Importante
-- [ ] Containers não executam como root
-- [ ] Isolamento de redes Docker
-- [ ] Limites de recursos definidos
-- [ ] Logs de auditoria ativos
-- [ ] Monitoramento configurado
+### Important
+- [ ] Containers do not run as root
+- [ ] Docker networks isolated
+- [ ] Resource limits defined
+- [ ] Audit logs enabled
+- [ ] Monitoring configured
 
-### Recomendado
-- [ ] Scan de vulnerabilidades regular
-- [ ] Plano de resposta a incidentes
-- [ ] Testes de restauração de backup
-- [ ] Documentação de segurança
-- [ ] Treinamento da equipe
+### Recommended
+- [ ] Regular vulnerability scans
+- [ ] Incident response plan
+- [ ] Backup restore tests
+- [ ] Security documentation
+- [ ] Team training
 
 ---
 
-## Recursos Adicionais
+## Additional Resources
 
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [CIS Docker Benchmark](https://www.cisecurity.org/benchmark/docker)
@@ -729,4 +731,4 @@ docker export container_suspeito > filesystem_suspeito.tar
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Evolution GO Documentation v1.0**

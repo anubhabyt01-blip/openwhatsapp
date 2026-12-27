@@ -1,6 +1,6 @@
-# Visão Geral da API
+# API Overview
 
-Guia completo para usar a API REST do Evolution GO.
+Complete guide to using the Evolution GO REST API.
 
 ## Base URL
 
@@ -8,19 +8,19 @@ Guia completo para usar a API REST do Evolution GO.
 http://localhost:4000
 ```
 
-## Autenticação
+## Authentication
 
-Todas as requisições precisam do header `apikey`:
+All requests require the `apikey` header:
 
 ```bash
-curl -H "apikey: SUA-CHAVE-API" http://localhost:4000/endpoint
+curl -H "apikey: YOUR-API-KEY" http://localhost:4000/endpoint
 ```
 
-**Tipos de API Key**:
-- **GLOBAL_API_KEY**: Configurada na variável de ambiente, usada para operações administrativas (criar/deletar instâncias)
-- **Token da Instância**: Definido ao criar a instância, usado para operações da instância (enviar mensagens, conectar, etc)
+**API key types**:
+- **GLOBAL_API_KEY**: Set in an environment variable and used for administrative operations (creating/deleting instances).
+- **Instance token**: Set when creating an instance and used for instance operations (sending messages, connecting, etc.).
 
-## Formato das Requisições
+## Request Format
 
 ### Content-Type
 
@@ -28,182 +28,182 @@ curl -H "apikey: SUA-CHAVE-API" http://localhost:4000/endpoint
 Content-Type: application/json
 ```
 
-### Exemplo de Requisição
+### Request Example
 
 ```bash
 curl -X POST http://localhost:4000/instance/create \
   -H "Content-Type: application/json" \
   -H "apikey: GLOBAL_API_KEY" \
   -d '{
-    "name": "teste",
-    "token": "token-teste-123"
+    "name": "test",
+    "token": "test-token-123"
   }'
 ```
 
-## Formato das Respostas
+## Response Format
 
-### Sucesso (HTTP 200/201)
+### Success (HTTP 200/201)
 
 ```json
 {
   "message": "success",
   "data": {
     "id": "uuid-abc-123",
-    "name": "teste",
-    "token": "token-teste-123",
+    "name": "test",
+    "token": "test-token-123",
     "connected": false
   }
 }
 ```
 
-### Erro (HTTP 4xx/5xx)
+### Error (HTTP 4xx/5xx)
 
 ```json
 {
   "error": "Instance not found",
-  "message": "A instância especificada não existe"
+  "message": "The specified instance does not exist"
 }
 ```
 
-## Códigos de Status HTTP
+## HTTP Status Codes
 
-| Código | Significado |
-|--------|-------------|
-| 200 | OK - Requisição bem-sucedida |
-| 201 | Created - Recurso criado com sucesso |
-| 400 | Bad Request - Dados inválidos |
-| 401 | Unauthorized - API key inválida |
-| 404 | Not Found - Recurso não encontrado |
-| 500 | Internal Server Error - Erro no servidor |
+| Code | Meaning |
+|------|---------|
+| 200 | OK - Request successful |
+| 201 | Created - Resource created successfully |
+| 400 | Bad Request - Invalid data |
+| 401 | Unauthorized - Invalid API key |
+| 404 | Not Found - Resource not found |
+| 500 | Internal Server Error - Server error |
 
-## Estrutura da API
+## API Structure
 
-A API está organizada em módulos:
+The API is organized into modules:
 
-### Instâncias
-Gerenciar conexões WhatsApp
-- `POST /instance/create` - Criar instância
-- `POST /instance/connect` - Conectar via QR Code
-- `GET /instance/status` - Ver status
-- `DELETE /instance/delete/:id` - Deletar
+### Instances
+Manage WhatsApp connections.
+- `POST /instance/create` - Create an instance
+- `POST /instance/connect` - Connect using a QR code
+- `GET /instance/status` - View status
+- `DELETE /instance/delete/:id` - Delete an instance
 
-### Mensagens
-Enviar e gerenciar mensagens
-- `POST /send/text` - Texto simples
-- `POST /send/link` - Link com preview
-- `POST /send/media` - Mídia (imagem, vídeo, áudio, documento)
-- `POST /send/sticker` - Sticker/figurinha
-- `POST /send/location` - Localização
-- `POST /send/contact` - Contato
-- `POST /send/poll` - Enquete
-- `POST /send/button` - Botões interativos
-- `POST /send/list` - Lista de opções
+### Messages
+Send and manage messages.
+- `POST /send/text` - Plain text
+- `POST /send/link` - Link with preview
+- `POST /send/media` - Media (image, video, audio, document)
+- `POST /send/sticker` - Sticker
+- `POST /send/location` - Location
+- `POST /send/contact` - Contact
+- `POST /send/poll` - Poll
+- `POST /send/button` - Interactive buttons
+- `POST /send/list` - Options list
 
-### Gerenciar Mensagens
-Interagir com mensagens enviadas/recebidas
-- `POST /message/react` - Reagir a mensagem
-- `POST /message/markread` - Marcar como lida
-- `POST /message/delete` - Deletar para todos
-- `POST /message/edit` - Editar mensagem
-- `POST /message/presence` - Definir presença (digitando, gravando)
-- `POST /message/downloadmedia` - Baixar mídia
-- `POST /message/status` - Ver status de entrega
+### Manage Messages
+Interact with sent and received messages.
+- `POST /message/react` - React to a message
+- `POST /message/markread` - Mark as read
+- `POST /message/delete` - Delete for everyone
+- `POST /message/edit` - Edit a message
+- `POST /message/presence` - Set presence (typing, recording)
+- `POST /message/downloadmedia` - Download media
+- `POST /message/status` - View delivery status
 
-### Usuários
-Gerenciar perfil e contatos
-- `POST /user/info` - Informações do usuário
-- `POST /user/check` - Verificar se número existe
-- `POST /user/avatar` - Obter avatar
-- `GET /user/contacts` - Listar contatos
-- `GET /user/privacy` - Ver configurações de privacidade
-- `POST /user/privacy` - Configurar privacidade
-- `POST /user/block` - Bloquear contato
-- `POST /user/unblock` - Desbloquear contato
-- `GET /user/blocklist` - Ver lista de bloqueados
-- `POST /user/profilePicture` - Alterar foto de perfil
-- `POST /user/profileName` - Alterar nome
-- `POST /user/profileStatus` - Alterar status/recado
+### Users
+Manage profiles and contacts.
+- `POST /user/info` - User information
+- `POST /user/check` - Check whether a number exists
+- `POST /user/avatar` - Get avatar
+- `GET /user/contacts` - List contacts
+- `GET /user/privacy` - View privacy settings
+- `POST /user/privacy` - Set privacy settings
+- `POST /user/block` - Block a contact
+- `POST /user/unblock` - Unblock a contact
+- `GET /user/blocklist` - View blocked contacts
+- `POST /user/profilePicture` - Change profile picture
+- `POST /user/profileName` - Change name
+- `POST /user/profileStatus` - Change status/about
 
-### Grupos
-Gerenciar grupos WhatsApp
-- `GET /group/list` - Listar todos os grupos
-- `POST /group/create` - Criar grupo
-- `POST /group/info` - Informações do grupo
-- `POST /group/invitelink` - Obter link de convite
-- `POST /group/photo` - Alterar foto do grupo
-- `POST /group/name` - Alterar nome
-- `POST /group/description` - Alterar descrição
-- `POST /group/participant` - Gerenciar participantes (adicionar/remover/promover)
-- `POST /group/join` - Entrar via link
-- `POST /group/leave` - Sair do grupo
+### Groups
+Manage WhatsApp groups.
+- `GET /group/list` - List all groups
+- `POST /group/create` - Create a group
+- `POST /group/info` - Get group information
+- `POST /group/invitelink` - Get an invite link
+- `POST /group/photo` - Change group picture
+- `POST /group/name` - Change group name
+- `POST /group/description` - Change description
+- `POST /group/participant` - Manage participants (add/remove/promote)
+- `POST /group/join` - Join using a link
+- `POST /group/leave` - Leave a group
 
 ### Chats
-Gerenciar conversas
-- `POST /chat/pin` - Fixar conversa
-- `POST /chat/unpin` - Desfixar conversa
-- `POST /chat/archive` - Arquivar conversa
-- `POST /chat/unarchive` - Desarquivar
-- `POST /chat/mute` - Silenciar notificações
-- `POST /chat/unmute` - Reativar notificações
-- `POST /chat/history-sync` - Solicitar sincronização de histórico
+Manage conversations.
+- `POST /chat/pin` - Pin a conversation
+- `POST /chat/unpin` - Unpin a conversation
+- `POST /chat/archive` - Archive a conversation
+- `POST /chat/unarchive` - Unarchive a conversation
+- `POST /chat/mute` - Mute notifications
+- `POST /chat/unmute` - Turn notifications back on
+- `POST /chat/history-sync` - Request history synchronization
 
-### Labels (Etiquetas)
-Organizar conversas com etiquetas
-- `POST /label/chat` - Adicionar etiqueta a chat
-- `POST /label/message` - Adicionar etiqueta a mensagem
-- `POST /label/edit` - Criar/editar etiqueta
-- `GET /label/list` - Listar todas as etiquetas
-- `POST /unlabel/chat` - Remover etiqueta de chat
-- `POST /unlabel/message` - Remover etiqueta de mensagem
+### Labels
+Organize conversations with labels.
+- `POST /label/chat` - Add a label to a chat
+- `POST /label/message` - Add a label to a message
+- `POST /label/edit` - Create or edit a label
+- `GET /label/list` - List all labels
+- `POST /unlabel/chat` - Remove a label from a chat
+- `POST /unlabel/message` - Remove a label from a message
 
-### Chamadas
-Gerenciar chamadas
-- `POST /call/reject` - Rejeitar chamada
+### Calls
+Manage calls.
+- `POST /call/reject` - Reject a call
 
-### Newsletter (Canais)
-Gerenciar newsletters/canais
-- `POST /newsletter/create` - Criar newsletter
-- `GET /newsletter/list` - Listar newsletters
-- `POST /newsletter/info` - Informações da newsletter
-- `POST /newsletter/link` - Obter link de convite
-- `POST /newsletter/subscribe` - Inscrever-se
-- `POST /newsletter/messages` - Ver mensagens
+### Newsletters (Channels)
+Manage newsletters/channels.
+- `POST /newsletter/create` - Create a newsletter
+- `GET /newsletter/list` - List newsletters
+- `POST /newsletter/info` - Get newsletter information
+- `POST /newsletter/link` - Get an invite link
+- `POST /newsletter/subscribe` - Subscribe
+- `POST /newsletter/messages` - View messages
 
-### Community (Comunidades)
-Gerenciar comunidades
-- `POST /community/create` - Criar comunidade
-- `POST /community/add` - Adicionar grupo à comunidade
-- `POST /community/remove` - Remover grupo da comunidade
+### Communities
+Manage communities.
+- `POST /community/create` - Create a community
+- `POST /community/add` - Add a group to a community
+- `POST /community/remove` - Remove a group from a community
 
-## Parâmetros Comuns
+## Common Parameters
 
 ### number
-Número do WhatsApp (DDI + DDD + Número)
-- Formato: Apenas dígitos
-- Exemplo: `"5511999999999"` (Brasil)
-- Exemplo: `"1234567890"` (EUA)
+WhatsApp number (country code + area code + number).
+- Format: digits only
+- Example: `"5511999999999"` (Brazil)
+- Example: `"1234567890"` (USA)
 
-## Formato de Números
+## Number Formats
 
-### Número Individual
+### Individual Number
 ```json
 {
   "number": "5511999999999"
 }
 ```
 
-### Grupo
+### Group
 ```json
 {
   "number": "120363XXXXXXXXXX@g.us"
 }
 ```
 
-O Evolution GO formata automaticamente números quando necessário.
+Evolution GO formats numbers automatically when needed.
 
-## Paginação
+## Pagination
 
-Endpoints que retornam listas suportam paginação:
+Endpoints that return lists support pagination:
 
 ```bash
 GET /endpoint?page=1&limit=50
@@ -211,132 +211,132 @@ GET /endpoint?page=1&limit=50
 
 ## WebSocket
 
-Para receber eventos em tempo real via WebSocket:
+To receive events in real time over WebSocket:
 
 ```
-ws://localhost:4000/ws?token=SUA-CHAVE-API&instanceId=minha-instancia
+ws://localhost:4000/ws?token=YOUR-API-KEY&instanceId=my-instance
 ```
 
 ## Webhooks
 
-Configure webhooks via variável de ambiente:
+Configure webhooks with an environment variable:
 
 ```env
-WEBHOOK_URL=https://seu-servidor.com/webhook
+WEBHOOK_URL=https://your-server.com/webhook
 ```
 
-Eventos serão enviados via POST para a URL configurada.
+Events are sent to the configured URL using POST.
 
 ## Rate Limiting
 
-Atualmente não há rate limiting configurado, mas é recomendado:
-- Máximo 50 requisições por segundo por instância
-- Aguarde resposta antes de enviar próxima mensagem
+Rate limiting is not currently configured, but these limits are recommended:
+- No more than 50 requests per second per instance.
+- Wait for a response before sending the next message.
 
 ## Swagger/OpenAPI
 
-Documentação interativa disponível em:
+Interactive documentation is available at:
 
 ```
 http://localhost:4000/swagger/index.html
 ```
 
-Recursos do Swagger:
-- Testar endpoints diretamente
-- Ver todos os parâmetros
-- Exemplos de request/response
-- Autenticação integrada
+Swagger features:
+- Test endpoints directly
+- View all parameters
+- See request/response examples
+- Integrated authentication
 
-## Exemplos Práticos
+## Practical Examples
 
-### Criar e Conectar Instância
+### Create and Connect an Instance
 
 ```bash
-# 1. Criar instância (usa GLOBAL_API_KEY)
+# 1. Create an instance (uses GLOBAL_API_KEY)
 curl -X POST http://localhost:4000/instance/create \
   -H "Content-Type: application/json" \
   -H "apikey: GLOBAL_API_KEY" \
   -d '{
-    "name": "vendas",
-    "token": "token-vendas-123"
+    "name": "sales",
+    "token": "sales-token-123"
   }'
 
-# 2. Conectar (usa token da instância)
+# 2. Connect (uses the instance token)
 curl -X POST http://localhost:4000/instance/connect \
   -H "Content-Type: application/json" \
-  -H "apikey: token-vendas-123" \
+  -H "apikey: sales-token-123" \
   -d '{
-    "webhookUrl": "https://meu-servidor.com/webhook"
+    "webhookUrl": "https://my-server.com/webhook"
   }'
 
-# 3. Ver QR Code (usa token da instância)
+# 3. Get the QR code (uses the instance token)
 curl -X GET http://localhost:4000/instance/qr \
-  -H "apikey: token-vendas-123"
+  -H "apikey: sales-token-123"
 ```
 
-### Enviar Mensagem com Mídia
+### Send a Message with Media
 
 ```bash
 curl -X POST http://localhost:4000/send/media \
   -H "Content-Type: application/json" \
-  -H "apikey: token-vendas-123" \
+  -H "apikey: sales-token-123" \
   -d '{
     "number": "5511999999999",
-    "url": "https://exemplo.com/produto.jpg",
+    "url": "https://example.com/product.jpg",
     "type": "image",
-    "caption": "Confira nosso produto!"
+    "caption": "Check out our product!"
   }'
 ```
 
-### Criar Grupo
+### Create a Group
 
 ```bash
 curl -X POST http://localhost:4000/group/create \
   -H "Content-Type: application/json" \
-  -H "apikey: token-vendas-123" \
+  -H "apikey: sales-token-123" \
   -d '{
-    "name": "Equipe de Vendas",
+    "name": "Sales Team",
     "participants": ["5511999999999", "5511888888888"]
   }'
 ```
 
-## Boas Práticas
+## Best Practices
 
-### 1. Validar Números
-Use `/user/check` para verificar se número existe no WhatsApp
+### 1. Validate Numbers
+Use `/user/check` to verify that a number exists on WhatsApp.
 
-### 2. Gerenciar Erros
-Sempre trate erros HTTP 4xx e 5xx
+### 2. Handle Errors
+Always handle HTTP 4xx and 5xx errors.
 
-### 3. Usar Webhooks
-Para receber mensagens, configure webhooks em vez de polling
+### 3. Use Webhooks
+To receive messages, configure webhooks instead of polling.
 
-### 4. Múltiplas Instâncias
-Use uma instância por número WhatsApp
+### 4. Use Multiple Instances
+Use one instance per WhatsApp number.
 
 ### 5. Logs
-Configure logs adequadamente para debug
+Configure logs appropriately for debugging.
 
 ## Troubleshooting
 
-### Erro 401 Unauthorized
-Verifique se a `apikey` está correta
+### 401 Unauthorized
+Check that the `apikey` is correct.
 
-### Erro 404 Instance not found
-Certifique-se de que criou a instância primeiro
+### 404 Instance not found
+Make sure you created the instance first.
 
-### Mensagem não enviada
-1. Verifique status da conexão
-2. Confirme formato do número
-3. Verifique se número existe no WhatsApp
+### Message Not Sent
+1. Check the connection status.
+2. Confirm the number format.
+3. Check whether the number exists on WhatsApp.
 
-## Próximos Passos
+## Next Steps
 
-- [API de Instâncias](./api-instances.md) - Gerenciar instâncias
-- [API de Mensagens](./api-messages.md) - Enviar mensagens
-- [API de Grupos](./api-groups.md) - Gerenciar grupos
-- [Sistema de Eventos](../recursos-avancados/events-system.md) - Webhooks e eventos
+- [Instances API](./api-instances.md) - Manage instances
+- [Messages API](./api-messages.md) - Send messages
+- [Groups API](./api-groups.md) - Manage groups
+- [Events System](../recursos-avancados/events-system.md) - Webhooks and events
 
 ---
 
-**Dica**: Use o Swagger para explorar todos os endpoints disponíveis!
+**Tip**: Use Swagger to explore all available endpoints!

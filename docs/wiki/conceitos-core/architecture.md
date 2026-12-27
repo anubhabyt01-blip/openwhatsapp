@@ -1,434 +1,434 @@
-# Arquitetura
+# Architecture
 
-Como o Evolution GO está organizado por dentro - explicado de forma simples.
+How Evolution GO is organized internally, explained simply.
 
-## 📋 Índice
+## Contents
 
-- [Visão Geral](#visão-geral)
-- [Arquitetura em 3 Camadas](#arquitetura-em-3-camadas)
-- [Componentes Principais](#componentes-principais)
-- [Como Funciona uma Requisição](#como-funciona-uma-requisição)
-- [Organização de Pastas](#organização-de-pastas)
-- [Tecnologias Usadas](#tecnologias-usadas)
-
----
-
-## Visão Geral
-
-O Evolution GO é organizado em **3 camadas** separadas. Pense nisso como uma lanchonete:
-
-1. **Atendente** (Handler) - Recebe seu pedido
-2. **Cozinha** (Service) - Prepara o pedido
-3. **Estoque** (Repository) - Busca os ingredientes
-
-Cada parte tem uma função específica e não faz o trabalho das outras.
-
-### Por que Separar?
-
-**Vantagens**:
-- **Organização**: Cada coisa no seu lugar
-- **Manutenção**: Fácil de encontrar e corrigir problemas
-- **Testes**: Pode testar cada parte separadamente
-- **Escalabilidade**: Fácil de crescer e adicionar funcionalidades
+- [Overview](#overview)
+- [Three-Layer Architecture](#three-layer-architecture)
+- [Main Components](#main-components)
+- [How a Request Works](#how-a-request-works)
+- [Folder Structure](#folder-structure)
+- [Technologies Used](#technologies-used)
 
 ---
 
-## Arquitetura em 3 Camadas
+## Overview
 
-### Camada 1: Handler (Atendente)
+Evolution GO is organized into **three separate layers**. Think of it like a restaurant:
 
-**O que faz**: Recebe requisições HTTP e responde ao cliente.
+1. **Front desk** (Handler) - Receives your request
+2. **Kitchen** (Service) - Prepares the order
+3. **Stockroom** (Repository) - Retrieves the ingredients
 
-**Responsabilidades**:
-- Receber dados do cliente (JSON, formulários)
-- Validar se os dados estão corretos
-- Chamar o Service para fazer o trabalho
-- Devolver a resposta (sucesso ou erro)
+Each part has a specific role and does not take over the work of the others.
 
-**Analogia**: Como o atendente de um restaurante
-- Recebe seu pedido
-- Anota tudo certinho
-- Passa para a cozinha
-- Traz sua comida quando fica pronta
+### Why Separate the Layers?
 
-**Exemplo do mundo real**:
+**Benefits**:
+- **Organization**: Everything has its place
+- **Maintenance**: Problems are easier to find and fix
+- **Testing**: Each part can be tested separately
+- **Scalability**: Easier to grow and add features
+
+---
+
+## Three-Layer Architecture
+
+### Layer 1: Handler (Front Desk)
+
+**What it does**: Receives HTTP requests and responds to the client.
+
+**Responsibilities**:
+- Receive client data (JSON, forms)
+- Validate that the data is correct
+- Call the Service to do the work
+- Return the response (success or error)
+
+**Analogy**: Like a restaurant server
+- Takes your order
+- Writes everything down correctly
+- Passes it to the kitchen
+- Brings your food when it is ready
+
+**Real-world example**:
 ```
-Cliente: "Quero enviar uma mensagem para o número 11999999999"
-Handler: "Ok, deixa eu passar isso para o Service..."
-Service: "Mensagem enviada!"
-Handler: "Pronto, sua mensagem foi enviada!"
-```
-
-### Camada 2: Service (Cozinha)
-
-**O que faz**: Implementa a lógica de negócio - onde acontece a "mágica".
-
-**Responsabilidades**:
-- Aplicar regras de negócio
-- Coordenar entre diferentes partes do sistema
-- Validar dados complexos
-- Gerenciar transações
-- Decidir o que fazer
-
-**Analogia**: Como a cozinha do restaurante
-- Recebe o pedido do atendente
-- Prepara a comida seguindo a receita
-- Coordena entre fogão, forno, geladeira
-- Entrega o prato pronto
-
-**Exemplo do mundo real**:
-```
-Service recebe: "Enviar mensagem para 11999999999"
-
-Service faz:
-1. Busca a instância do WhatsApp
-2. Verifica se está conectada
-3. Formata o número corretamente
-4. Monta a mensagem
-5. Envia via WhatsApp
-6. Salva no banco de dados
-7. Avisa o webhook (se tiver)
-8. Retorna "Sucesso!"
+Customer: "I want to send a message to number 11999999999"
+Handler: "Okay, I'll pass that to the Service..."
+Service: "Message sent!"
+Handler: "Done, your message was sent!"
 ```
 
-### Camada 3: Repository (Estoque)
+### Layer 2: Service (Kitchen)
 
-**O que faz**: Gerencia os dados do banco de dados.
+**What it does**: Implements business logic - where the work happens.
 
-**Responsabilidades**:
-- Salvar dados no banco
-- Buscar dados do banco
-- Atualizar dados existentes
-- Deletar dados
+**Responsibilities**:
+- Apply business rules
+- Coordinate between different parts of the system
+- Validate complex data
+- Manage transactions
+- Decide what to do
 
-**Analogia**: Como o estoque do restaurante
-- Guarda os ingredientes
-- Entrega quando a cozinha pede
-- Recebe novos ingredientes
-- Organiza tudo
+**Analogy**: Like a restaurant kitchen
+- Receives the order from the server
+- Prepares the food according to the recipe
+- Coordinates the stove, oven, and refrigerator
+- Delivers the finished dish
 
-**Exemplo do mundo real**:
+**Real-world example**:
 ```
-Service: "Preciso das informações da instância 'vendas'"
-Repository: "Deixa eu buscar no banco... Aqui está!"
+Service receives: "Send a message to 11999999999"
 
-Service: "Salva essa mensagem no banco"
-Repository: "Ok, salvei!"
+Service does:
+1. Finds the WhatsApp instance
+2. Checks whether it is connected
+3. Formats the number correctly
+4. Builds the message
+5. Sends it through WhatsApp
+6. Saves it to the database
+7. Notifies the webhook (if configured)
+8. Returns "Success!"
+```
+
+### Layer 3: Repository (Stockroom)
+
+**What it does**: Manages database data.
+
+**Responsibilities**:
+- Save data to the database
+- Read data from the database
+- Update existing data
+- Delete data
+
+**Analogy**: Like a restaurant stockroom
+- Stores ingredients
+- Supplies them when the kitchen asks
+- Receives new ingredients
+- Keeps everything organized
+
+**Real-world example**:
+```
+Service: "I need the information for the 'vendas' instance"
+Repository: "Let me look it up in the database... Here it is!"
+
+Service: "Save this message to the database"
+Repository: "Okay, saved!"
 ```
 
 ---
 
-## Componentes Principais
+## Main Components
 
 ### 1. Whatsmeow Service
 
-**O que é**: O componente que faz a conexão com o WhatsApp.
+**What it is**: The component that connects to WhatsApp.
 
-**Analogia**: É o "telefone" do sistema. Cada instância tem seu próprio "telefone" para falar com o WhatsApp.
+**Analogy**: It is the system's "phone." Each instance has its own "phone" for communicating with WhatsApp.
 
-**Funções**:
-- Conectar ao WhatsApp
-- Manter a conexão ativa
-- Enviar mensagens
-- Receber mensagens
-- Gerenciar sessões
+**Functions**:
+- Connect to WhatsApp
+- Keep the connection active
+- Send messages
+- Receive messages
+- Manage sessions
 
 ### 2. Event Producer
 
-**O que é**: Componente que avisa outros sistemas quando algo acontece.
+**What it is**: A component that notifies other systems when something happens.
 
-**Analogia**: Como um carteiro que entrega notificações.
+**Analogy**: Like a mail carrier delivering notifications.
 
-**Tipos de notificação**:
-- **Webhook**: Envia para uma URL sua
-- **RabbitMQ**: Envia para fila de mensagens
-- **WebSocket**: Envia em tempo real
-- **NATS**: Envia para sistema de eventos
+**Notification types**:
+- **Webhook**: Sends to one of your URLs
+- **RabbitMQ**: Sends to a message queue
+- **WebSocket**: Sends in real time
+- **NATS**: Sends to an event system
 
-**Exemplos de eventos**:
-- "Nova mensagem recebida!"
-- "QR Code gerado!"
-- "Cliente desconectou!"
+**Event examples**:
+- "New message received!"
+- "QR code generated!"
+- "Client disconnected!"
 
 ### 3. Storage Service
 
-**O que é**: Componente que guarda arquivos (fotos, vídeos, áudios).
+**What it is**: A component that stores files (photos, videos, audio).
 
-**Opções**:
-- **MinIO/S3**: Para produção (servidor na nuvem)
-- **Local**: Para desenvolvimento (pasta no computador)
+**Options**:
+- **MinIO/S3**: For production (cloud server)
+- **Local**: For development (a folder on the computer)
 
-**Analogia**: Como um HD externo onde ficam salvos os arquivos.
+**Analogy**: Like an external drive where files are stored.
 
 ### 4. Config Service
 
-**O que é**: Componente que carrega as configurações do sistema.
+**What it is**: A component that loads system settings.
 
-**O que configura**:
-- Porta do servidor
-- Conexão com banco de dados
-- API Keys
-- URLs de webhooks
-- Configurações do WhatsApp
+**Settings include**:
+- Server port
+- Database connection
+- API keys
+- Webhook URLs
+- WhatsApp settings
 
-**Analogia**: Como as "regras da casa" - tudo que precisa ser configurado fica aqui.
+**Analogy**: Like the "house rules" - all configurable settings are kept here.
 
 ---
 
-## Como Funciona uma Requisição
+## How a Request Works
 
-### Exemplo: Enviar uma Mensagem de Texto
+### Example: Send a Text Message
 
 ```
-1. VOCÊ
+1. YOU
    │
    │ POST /send/text
-   │ {"number": "11999999999", "text": "Olá!"}
+   │ {"number": "11999999999", "text": "Hello!"}
    │
    ▼
-2. HANDLER (Atendente)
+2. HANDLER (Front Desk)
    │
-   │ "Recebeu um pedido, vou validar..."
-   │ ✓ JSON está correto
-   │ ✓ Campos obrigatórios presentes
+   │ "A request came in; I'll validate it..."
+   │ ✓ JSON is valid
+   │ ✓ Required fields are present
    │
    ▼
-3. SERVICE (Cozinha)
+3. SERVICE (Kitchen)
    │
-   │ "Vou preparar o envio da mensagem..."
-   │ 1. Buscar cliente WhatsApp
-   │ 2. Verificar se está conectado
-   │ 3. Formatar número (11999999999 → 5511999999999@s.whatsapp.net)
-   │ 4. Montar mensagem
+   │ "I'll prepare the message..."
+   │ 1. Find the WhatsApp client
+   │ 2. Check whether it is connected
+   │ 3. Format the number (11999999999 → 5511999999999@s.whatsapp.net)
+   │ 4. Build the message
    │
    ▼
 4. WHATSAPP
    │
-   │ "Enviando mensagem..."
-   │ ✓ Mensagem enviada
-   │ Retorna ID: msg_123456
+   │ "Sending message..."
+   │ ✓ Message sent
+   │ Returns ID: msg_123456
    │
    ▼
-5. SERVICE (continuação)
+5. SERVICE (continued)
    │
-   │ "Mensagem enviada! Agora vou registrar..."
-   │ → Salvar no banco via REPOSITORY
-   │ → Avisar webhook via EVENT PRODUCER
-   │
-   ▼
-6. HANDLER (continuação)
-   │
-   │ "Tudo certo! Vou responder o cliente..."
+   │ "Message sent! Now I'll record it..."
+   │ → Save to the database through the REPOSITORY
+   │ → Notify the webhook through the EVENT PRODUCER
    │
    ▼
-7. VOCÊ
+6. HANDLER (continued)
    │
-   │ Recebe resposta:
+   │ "All done! I'll respond to the client..."
+   │
+   ▼
+7. YOU
+   │
+   │ Receive response:
    │ {"status": "success", "messageId": "msg_123456"}
 ```
 
-### Tempo Total
+### Total Time
 
-Tudo isso acontece em menos de 1 segundo! ⚡
+All of this happens in less than one second! ⚡
 
 ---
 
-## Organização de Pastas
+## Folder Structure
 
-### Estrutura Simplificada
+### Simplified Structure
 
 ```
 evolution-go/
 │
 ├── cmd/
 │   └── evolution-go/
-│       └── main.go          ← Arquivo principal (inicia tudo)
+│       └── main.go          ← Main file (starts everything)
 │
-├── pkg/                     ← Código principal
+├── pkg/                     ← Main code
 │   │
-│   ├── instance/            ← Gerenciar instâncias
-│   │   ├── handler/         ← Recebe requisições HTTP
-│   │   ├── service/         ← Lógica de negócio
-│   │   ├── repository/      ← Acesso ao banco
-│   │   └── model/           ← Estrutura de dados
+│   ├── instance/            ← Instance management
+│   │   ├── handler/         ← Receives HTTP requests
+│   │   ├── service/         ← Business logic
+│   │   ├── repository/      ← Database access
+│   │   └── model/           ← Data structures
 │   │
-│   ├── message/             ← Gerenciar mensagens
+│   ├── message/             ← Message management
 │   │   ├── handler/
 │   │   ├── service/
 │   │   ├── repository/
 │   │   └── model/
 │   │
-│   ├── group/               ← Gerenciar grupos
-│   ├── user/                ← Gerenciar usuários
-│   ├── chat/                ← Gerenciar chats
+│   ├── group/               ← Group management
+│   ├── user/                ← User management
+│   ├── chat/                ← Chat management
 │   │
-│   ├── whatsmeow/           ← Conexão WhatsApp
-│   ├── events/              ← Sistema de eventos
-│   ├── storage/             ← Armazenar arquivos
-│   └── config/              ← Configurações
+│   ├── whatsmeow/           ← WhatsApp connection
+│   ├── events/              ← Event system
+│   ├── storage/             ← File storage
+│   └── config/              ← Configuration
 │
-├── docs/                    ← Documentação
-├── logs/                    ← Arquivos de log
-└── .env                     ← Configurações (senhas, chaves)
+├── docs/                    ← Documentation
+├── logs/                    ← Log files
+└── .env                     ← Settings (passwords, keys)
 ```
 
-### Padrão de Organização
+### Organization Pattern
 
-Cada funcionalidade tem a mesma estrutura:
+Each feature uses the same structure:
 
 ```
-funcionalidade/
-├── handler/      ← Recebe requisições
-├── service/      ← Processa lógica
-├── repository/   ← Acessa banco
-└── model/        ← Define estruturas
+feature/
+├── handler/      ← Receives requests
+├── service/      ← Processes logic
+├── repository/   ← Accesses the database
+└── model/        ← Defines structures
 ```
 
-**Exemplo**: Para enviar mensagens, você tem:
-- `message/handler/` - Recebe a requisição
-- `message/service/` - Prepara e envia
-- `message/repository/` - Salva no banco
-- `message/model/` - Define como é uma mensagem
+**Example**: To send messages, you have:
+- `message/handler/` - Receives the request
+- `message/service/` - Prepares and sends it
+- `message/repository/` - Saves it to the database
+- `message/model/` - Defines what a message looks like
 
 ---
 
-## Tecnologias Usadas
+## Technologies Used
 
-### Framework Web
+### Web Framework
 
-**Gin** - Framework HTTP para Go
-- Rápido e leve
-- Fácil de usar
-- Gerencia rotas e middlewares
+**Gin** - HTTP framework for Go
+- Fast and lightweight
+- Easy to use
+- Manages routes and middleware
 
-**O que faz**: Recebe requisições HTTP e encaminha para os handlers.
+**What it does**: Receives HTTP requests and routes them to handlers.
 
-### Cliente WhatsApp
+### WhatsApp Client
 
-**Whatsmeow** - Biblioteca oficial
-- Implementa protocolo do WhatsApp Web
-- Multi-dispositivo
-- Criptografia ponta-a-ponta
+**Whatsmeow** - Library
+- Implements the WhatsApp Web protocol
+- Multi-device support
+- End-to-end encryption
 
-**O que faz**: Conversa com os servidores do WhatsApp.
+**What it does**: Communicates with WhatsApp servers.
 
-### Banco de Dados
+### Database
 
-**GORM** - ORM (Mapeador Objeto-Relacional)
-- Facilita trabalhar com banco de dados
-- Suporta PostgreSQL e SQLite
-- Migrations automáticas
+**GORM** - ORM (Object-Relational Mapper)
+- Makes database work easier
+- Supports PostgreSQL and SQLite
+- Automatic migrations
 
-**O que faz**: Converte dados entre o código e o banco de dados.
+**What it does**: Converts data between the code and the database.
 
-### Filas de Mensagem
+### Message Queues
 
-**RabbitMQ** - Sistema de filas
-**NATS** - Sistema de eventos
-- Entregam notificações de forma confiável
-- Processamento assíncrono
+**RabbitMQ** - Queue system
+**NATS** - Event system
+- Reliably deliver notifications
+- Support asynchronous processing
 
-**O que fazem**: Avisam outros sistemas quando algo acontece.
+**What they do**: Notify other systems when something happens.
 
-### Armazenamento de Arquivos
+### File Storage
 
-**MinIO** - Storage compatível com S3
-- Armazena fotos, vídeos, áudios
-- Escalável
+**MinIO** - S3-compatible storage
+- Stores photos, videos, and audio
+- Scalable
 
-**O que faz**: Guarda arquivos de mídia enviados/recebidos.
+**What it does**: Stores sent and received media files.
 
-### Utilitários
+### Utilities
 
-**QRCode** - Gera QR Codes
-**UUID** - Gera IDs únicos
-**WebSocket** - Comunicação em tempo real
-**Zap Logger** - Logs estruturados
+**QRCode** - Generates QR codes
+**UUID** - Generates unique IDs
+**WebSocket** - Real-time communication
+**Zap Logger** - Structured logs
 
 ---
 
-## Ciclo de Vida de uma Instância
+## Instance Lifecycle
 
-### Estados
+### States
 
 ```
-1. CRIADA
+1. CREATED
    ↓
-   (usuário cria via API)
+   (user creates it through the API)
    ↓
-2. DESCONECTADA
+2. DISCONNECTED
    ↓
-   (usuário conecta)
+   (user connects)
    ↓
-3. CONECTANDO
+3. CONNECTING
    ↓
-   (gera QR Code)
+   (generates a QR code)
    ↓
-4. AGUARDANDO SCAN
+4. WAITING FOR SCAN
    ↓
-   (usuário escaneia QR no celular)
+   (user scans the QR code on their phone)
    ↓
-5. ABERTA/CONECTADA
+5. OPEN/CONNECTED
    ↓
-   (pode enviar/receber mensagens)
+   (can send and receive messages)
    ↓
-   (se desconectar)
+   (if disconnected)
    ↓
-6. DESCONECTADA
+6. DISCONNECTED
    ↓
-   (pode reconectar sem QR)
+   (can reconnect without a QR code)
    ↓
-5. ABERTA/CONECTADA
+5. OPEN/CONNECTED
 ```
 
-### Ações Possíveis
+### Available Actions
 
-| Estado | O que Pode Fazer |
+| State | Available Actions |
 |--------|------------------|
-| **Criada** | Conectar, Deletar |
-| **Desconectada** | Conectar, Reconectar, Deletar |
-| **Conectando** | Aguardar, Cancelar |
-| **Aguardando QR** | Escanear QR, Timeout |
-| **Aberta** | Enviar mensagens, Desconectar, Logout |
+| **Created** | Connect, Delete |
+| **Disconnected** | Connect, Reconnect, Delete |
+| **Connecting** | Wait, Cancel |
+| **Waiting for QR** | Scan QR, Timeout |
+| **Open** | Send messages, Disconnect, Log out |
 
 ---
 
-## Segurança
+## Security
 
-### 1. Autenticação
+### 1. Authentication
 
-Todas as requisições precisam de API Key:
-- Administrador: API Key Global
-- Instância: Token específico
+All requests require an API key:
+- Administrator: Global API key
+- Instance: Instance-specific token
 
-### 2. Isolamento
+### 2. Isolation
 
-Cada instância é completamente isolada:
-- Não pode acessar dados de outras instâncias
-- Tem seu próprio cliente WhatsApp
-- Sessão separada no banco
+Each instance is fully isolated:
+- Cannot access other instances' data
+- Has its own WhatsApp client
+- Has a separate database session
 
-### 3. Validação
+### 3. Validation
 
-Todos os dados são validados antes de processar:
-- Formato de número de telefone
-- Tamanho de mensagens
-- Tipos de arquivo permitidos
+All data is validated before processing:
+- Phone number format
+- Message length
+- Allowed file types
 
-### 4. Criptografia
+### 4. Encryption
 
-WhatsApp usa criptografia ponta-a-ponta:
-- Mensagens criptografadas automaticamente
-- Chaves guardadas de forma segura
-- Ninguém pode interceptar
+WhatsApp uses end-to-end encryption:
+- Messages are encrypted automatically
+- Keys are stored securely
+- No one can intercept them
 
 ---
 
-## Escalabilidade
+## Scalability
 
-### Horizontal (Mais Servidores)
+### Horizontal (More Servers)
 
-Pode ter múltiplas cópias do Evolution GO:
+You can run multiple Evolution GO instances:
 
 ```
            ┌─────────────────┐
@@ -448,41 +448,41 @@ Pode ter múltiplas cópias do Evolution GO:
             └─────────────┘
 ```
 
-**Vantagens**:
-- Suporta mais usuários
-- Se um servidor cair, outros continuam
-- Distribuição de carga
+**Benefits**:
+- Supports more users
+- If one server goes down, the others continue
+- Distributes the load
 
-### Vertical (Servidor Mais Potente)
+### Vertical (A More Powerful Server)
 
-Melhorar o servidor existente:
-- Mais CPU
-- Mais RAM
-- Mais espaço em disco
+Upgrade the existing server:
+- More CPU
+- More RAM
+- More disk space
 
-**Quando usar**:
-- Até ~100 instâncias: Vertical
-- Mais de 100: Horizontal
+**When to use it**:
+- Up to about 100 instances: vertical scaling
+- More than 100: horizontal scaling
 
 ---
 
-## Resumo Visual
+## Visual Summary
 
-### Fluxo Completo
+### Complete Flow
 
 ```
-    REQUISIÇÃO
+    REQUEST
         ↓
     ┌────────┐
-    │Handler │ ← Valida dados
+    │Handler │ ← Validates data
     └───┬────┘
         ↓
     ┌────────┐
-    │Service │ ← Aplica lógica
+    │Service │ ← Applies logic
     └───┬────┘
         ↓
     ┌────────────┐
-    │Repository  │ ← Salva/busca dados
+    │Repository  │ ← Saves/reads data
     └───┬────────┘
         ↓
     ┌────────┐
@@ -490,7 +490,7 @@ Melhorar o servidor existente:
     └────────┘
 ```
 
-### Componentes Interconectados
+### Connected Components
 
 ```
 ┌──────────────────────────────────┐
@@ -517,24 +517,24 @@ Melhorar o servidor existente:
 
 ---
 
-## Resumo Rápido
+## Quick Summary
 
-| Conceito | Explicação Simples |
+| Concept | Simple Explanation |
 |----------|-------------------|
-| **Handler** | Atendente - recebe pedidos |
-| **Service** | Cozinha - prepara tudo |
-| **Repository** | Estoque - guarda dados |
-| **Whatsmeow** | Telefone - fala com WhatsApp |
-| **Events** | Carteiro - avisa outros sistemas |
-| **Storage** | HD - guarda arquivos |
+| **Handler** | Front desk - receives requests |
+| **Service** | Kitchen - prepares everything |
+| **Repository** | Stockroom - stores data |
+| **Whatsmeow** | Phone - communicates with WhatsApp |
+| **Events** | Mail carrier - notifies other systems |
+| **Storage** | Drive - stores files |
 
-**Lembre-se**:
-- 📱 Cada camada tem uma função específica
-- 🔄 Requisição passa por todas as camadas
-- 🏗️ Organização facilita manutenção
-- 🚀 Pode escalar horizontal ou verticalmente
-- 🔒 Segurança em todas as camadas
+**Remember**:
+- 📱 Each layer has a specific role
+- 🔄 Requests pass through all the layers
+- 🏗️ Organization makes maintenance easier
+- 🚀 Scale horizontally or vertically
+- 🔒 Security at every layer
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Evolution GO Documentation v1.0**

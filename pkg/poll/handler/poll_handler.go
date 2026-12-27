@@ -19,7 +19,7 @@ type PollHandler struct {
 	loggerWrapper *logger_wrapper.LoggerManager
 }
 
-// NewPollHandler cria handler usando PollService existente (evita dupla inicialização)
+// NewPollHandler creates a handler using the existing PollService (avoids duplicate initialization)
 func NewPollHandler(pollService poll_service.PollService, loggerWrapper *logger_wrapper.LoggerManager) *PollHandler {
 	return &PollHandler{
 		pollService:   pollService,
@@ -27,13 +27,13 @@ func NewPollHandler(pollService poll_service.PollService, loggerWrapper *logger_
 	}
 }
 
-// GetPollResults retorna os resultados de uma enquete
+// GetPollResults returns the results of a poll
 // @Summary Get poll results
-// @Description Retorna todos os votos de uma enquete específica
+// @Description Returns all votes for a specific poll
 // @Tags Polls
 // @Accept json
 // @Produce json
-// @Param pollMessageId path string true "ID da mensagem da enquete"
+// @Param pollMessageId path string true "Poll message ID"
 // @Success 200 {object} poll_model.PollResults
 // @Failure 400 {object} gin.H
 // @Failure 404 {object} gin.H
@@ -42,7 +42,7 @@ func NewPollHandler(pollService poll_service.PollService, loggerWrapper *logger_
 func (h *PollHandler) GetPollResults(c *gin.Context) {
 	pollMessageID := c.Param("pollMessageId")
 
-	// Pegar instance do contexto de autenticação
+	// Get the instance from the authentication context
 	instanceInterface, exists := c.Get("instance")
 	if !exists {
 		h.loggerWrapper.GetLogger("poll-handler").LogWarn("[POLL] Instance not found in context")
@@ -52,7 +52,7 @@ func (h *PollHandler) GetPollResults(c *gin.Context) {
 		return
 	}
 
-	// Converter para struct Instance
+	// Convert to the Instance struct
 	type Instance struct {
 		Id string `json:"id"`
 	}
@@ -68,7 +68,7 @@ func (h *PollHandler) GetPollResults(c *gin.Context) {
 
 	instanceID := instance.Id
 
-	// Validações de segurança
+	// Security validations
 	if pollMessageID == "" {
 		h.loggerWrapper.GetLogger("poll-handler").LogWarn("[POLL] Missing pollMessageId")
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -79,7 +79,7 @@ func (h *PollHandler) GetPollResults(c *gin.Context) {
 
 	h.loggerWrapper.GetLogger("poll-handler").LogInfo("[POLL] Fetching results for poll %s (instance: %s)", pollMessageID, instanceID)
 
-	// Buscar resultados do banco
+	// Fetch results from the database
 	results, err := h.pollService.GetPollResults(c.Request.Context(), pollMessageID, instanceID)
 	if err != nil {
 		h.loggerWrapper.GetLogger("poll-handler").LogError("[POLL] Error fetching results: %v", err)

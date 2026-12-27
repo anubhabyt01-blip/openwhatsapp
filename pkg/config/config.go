@@ -162,17 +162,17 @@ func (c *Config) CreateUsersDB() (*gorm.DB, error) {
 		return nil, err
 	}
 
-	// Configurar pool de conexões no GORM
+	// Configure the connection pool in GORM
 	sqlDB, err := db.DB()
 	if err != nil {
-		return nil, fmt.Errorf("erro ao obter sql.DB do GORM: %v", err)
+		return nil, fmt.Errorf("error getting sql.DB from GORM: %v", err)
 	}
 
-	// Configurar pool de conexões para evitar conexões ociosas não fechadas
-	sqlDB.SetMaxOpenConns(25)                 // Máximo de 25 conexões abertas simultaneamente
-	sqlDB.SetMaxIdleConns(5)                  // Máximo de 5 conexões ociosas no pool
-	sqlDB.SetConnMaxLifetime(5 * time.Minute) // Reconectar após 5 minutos para evitar timeouts
-	sqlDB.SetConnMaxIdleTime(1 * time.Minute) // Fechar conexões ociosas após 1 minuto
+	// Configure the connection pool to avoid idle, unclosed connections
+	sqlDB.SetMaxOpenConns(25)                 // Maximum of 25 open connections at the same time
+	sqlDB.SetMaxIdleConns(5)                  // Maximum of 5 idle connections in the pool
+	sqlDB.SetConnMaxLifetime(5 * time.Minute) // Reconnect after 5 minutes to avoid timeouts
+	sqlDB.SetConnMaxIdleTime(1 * time.Minute) // Close idle connections after 1 minute
 
 	return db, nil
 }
@@ -193,16 +193,16 @@ func (c *Config) CreateAuthDB() (*sql.DB, error) {
 		return nil, err
 	}
 
-	// Configurar pool de conexões para evitar conexões ociosas não fechadas
-	db.SetMaxOpenConns(25)                 // Máximo de 25 conexões abertas simultaneamente
-	db.SetMaxIdleConns(5)                  // Máximo de 5 conexões ociosas no pool
-	db.SetConnMaxLifetime(5 * time.Minute) // Reconectar após 5 minutos para evitar timeouts
-	db.SetConnMaxIdleTime(1 * time.Minute) // Fechar conexões ociosas após 1 minuto
+	// Configure the connection pool to avoid idle, unclosed connections
+	db.SetMaxOpenConns(25)                 // Maximum of 25 open connections at the same time
+	db.SetMaxIdleConns(5)                  // Maximum of 5 idle connections in the pool
+	db.SetConnMaxLifetime(5 * time.Minute) // Reconnect after 5 minutes to avoid timeouts
+	db.SetConnMaxIdleTime(1 * time.Minute) // Close idle connections after 1 minute
 
-	// Testar a conexão
+	// Test the connection
 	err = db.Ping()
 	if err != nil {
-		return nil, fmt.Errorf("erro ao testar conexão PostgreSQL AUTH: %v", err)
+		return nil, fmt.Errorf("error testing the AUTH PostgreSQL connection: %v", err)
 	}
 
 	return db, nil
@@ -280,7 +280,7 @@ func Load() *Config {
 		checkUserExists = "true"
 	}
 
-	// Convertendo para int com valores padrão caso estejam vazios
+	// Convert to int, using default values when empty
 	major := 0
 	if whatsappVersionMajor != "" {
 		major, _ = strconv.Atoi(whatsappVersionMajor)
@@ -294,7 +294,7 @@ func Load() *Config {
 		patch, _ = strconv.Atoi(whatsappVersionPatch)
 	}
 
-	qrMaxCount := 5 // Valor padrão
+	qrMaxCount := 5 // Default value
 	if qrcodeMaxCount != "" {
 		qrMaxCount, _ = strconv.Atoi(qrcodeMaxCount)
 	}

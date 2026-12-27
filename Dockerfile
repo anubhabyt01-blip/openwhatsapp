@@ -4,14 +4,14 @@ RUN apk update && apk add --no-cache git build-base libjpeg-turbo-dev libwebp-de
 
 WORKDIR /build
 
-# Copiar apenas arquivos de dependências primeiro para cachear o download
+# Copy dependency files first to cache the download
 COPY go.mod go.sum ./
 
-# whatsmeow agora vem do proxy oficial (go.mau.fi/whatsmeow, sem replace local) —
-# não há mais submódulo whatsmeow-lib para copiar.
+# whatsmeow now comes from the official proxy (go.mau.fi/whatsmeow, no local replace) —
+# there is no longer a whatsmeow-lib submodule to copy.
 RUN go mod download
 
-# Copiar o restante do código
+# Copy the rest of the code
 COPY . .
 
 ARG VERSION=dev

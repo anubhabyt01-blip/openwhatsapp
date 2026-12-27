@@ -68,7 +68,7 @@ func (i *instanceRepository) GetInstanceByName(name string) (*instance_model.Ins
 }
 
 func (i *instanceRepository) GetInstanceByID(instanceId string) (*instance_model.Instance, error) {
-	// Valida o formato do UUID
+	// Validate the UUID format
 	if _, err := uuid.Parse(instanceId); err != nil {
 		return nil, fmt.Errorf("invalid UUID format: %v", err)
 	}
@@ -148,19 +148,19 @@ func (i *instanceRepository) GetAll(clientName string) ([]*instance_model.Instan
 
 func (i *instanceRepository) Delete(instanceId string) error {
 	return i.db.Transaction(func(tx *gorm.DB) error {
-		// Deleta todas as labels associadas à instância
+		// Delete all labels associated with the instance
 		if err := tx.Where("instance_id = ?", instanceId).Delete(&label_model.Label{}).Error; err != nil {
-			return fmt.Errorf("erro ao deletar labels: %v", err)
+			return fmt.Errorf("error deleting labels: %v", err)
 		}
 
-		// Deleta todas as mensagens associadas à instância
+		// Delete all messages associated with the instance
 		if err := tx.Where("source = ?", instanceId).Delete(&message_model.Message{}).Error; err != nil {
-			return fmt.Errorf("erro ao deletar mensagens: %v", err)
+			return fmt.Errorf("error deleting messages: %v", err)
 		}
 
-		// Deleta a instância
+		// Delete the instance
 		if err := tx.Where("id = ?", instanceId).Delete(&instance_model.Instance{}).Error; err != nil {
-			return fmt.Errorf("erro ao deletar instância: %v", err)
+			return fmt.Errorf("error deleting instance: %v", err)
 		}
 
 		return nil
@@ -168,7 +168,7 @@ func (i *instanceRepository) Delete(instanceId string) error {
 }
 
 func (i *instanceRepository) GetAdvancedSettings(instanceId string) (*instance_model.AdvancedSettings, error) {
-	// Valida o formato do UUID
+	// Validate the UUID format
 	if _, err := uuid.Parse(instanceId); err != nil {
 		return nil, fmt.Errorf("invalid UUID format: %v", err)
 	}
@@ -193,7 +193,7 @@ func (i *instanceRepository) GetAdvancedSettings(instanceId string) (*instance_m
 }
 
 func (i *instanceRepository) UpdateAdvancedSettings(instanceId string, settings *instance_model.AdvancedSettings) error {
-	// Valida o formato do UUID
+	// Validate the UUID format
 	if _, err := uuid.Parse(instanceId); err != nil {
 		return fmt.Errorf("invalid UUID format: %v", err)
 	}

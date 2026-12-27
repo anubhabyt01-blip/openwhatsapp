@@ -2794,7 +2794,7 @@ const docTemplate = `{
         },
         "/polls/{pollMessageId}/results": {
             "get": {
-                "description": "Retorna todos os votos de uma enquete específica",
+                "description": "Returns all votes for a specific poll",
                 "consumes": [
                     "application/json"
                 ],
@@ -2808,7 +2808,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "ID da mensagem da enquete",
+                        "description": "Poll message ID",
                         "name": "pollMessageId",
                         "in": "path",
                         "required": true
@@ -3028,7 +3028,7 @@ const docTemplate = `{
         },
         "/send/list": {
             "post": {
-                "description": "Send an interactive list message (single-select) rendered as a tappable menu.\n\nRequired body fields: ` + "`" + `number` + "`" + `, ` + "`" + `title` + "`" + `, ` + "`" + `description` + "`" + `, ` + "`" + `footerText` + "`" + `, ` + "`" + `buttonText` + "`" + `, ` + "`" + `sections` + "`" + `.\nEach section must contain one or more ` + "`" + `rows` + "`" + `. When ` + "`" + `rowId` + "`" + ` is omitted, the server generates a fallback ID.\nWhen ` + "`" + `buttonText` + "`" + ` is empty, the server falls back to \"Ver Menu\".\n\nUses legacy ` + "`" + `ListMessage` + "`" + ` format (no ViewOnceMessage wrapper) so it renders on iOS, Android and WhatsApp Web.",
+                "description": "Send an interactive list message (single-select) rendered as a tappable menu.\n\nRequired body fields: ` + "`" + `number` + "`" + `, ` + "`" + `title` + "`" + `, ` + "`" + `description` + "`" + `, ` + "`" + `footerText` + "`" + `, ` + "`" + `buttonText` + "`" + `, ` + "`" + `sections` + "`" + `.\nEach section must contain one or more ` + "`" + `rows` + "`" + `. When ` + "`" + `rowId` + "`" + ` is omitted, the server generates a fallback ID.\nWhen ` + "`" + `buttonText` + "`" + ` is empty, the server falls back to \"View Menu\".\n\nUses legacy ` + "`" + `ListMessage` + "`" + ` format (no ViewOnceMessage wrapper) so it renders on iOS, Android and WhatsApp Web.",
                 "consumes": [
                     "application/json"
                 ],
@@ -4793,12 +4793,12 @@ const docTemplate = `{
                 "subtitle": {
                     "description": "Optional subtitle rendered below the title.",
                     "type": "string",
-                    "example": "Somente hoje"
+                    "example": "Today only"
                 },
                 "title": {
                     "description": "Optional visible title above the media.",
                     "type": "string",
-                    "example": "Oferta do dia"
+                    "example": "Deal of the day"
                 },
                 "videoUrl": {
                     "description": "Public URL to a video. Used only when ` + "`" + `imageUrl` + "`" + ` is empty.",
@@ -4963,9 +4963,9 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "buttonText": {
-                    "description": "Label of the button that opens the list. Defaults to \"Ver Menu\" when empty.",
+                    "description": "Label of the button that opens the list. Defaults to \"View Menu\" when empty.",
                     "type": "string",
-                    "example": "Abrir cardapio"
+                    "example": "Open menu"
                 },
                 "delay": {
                     "description": "Typing delay (milliseconds) applied before sending the message.",
@@ -4975,7 +4975,7 @@ const docTemplate = `{
                 "description": {
                     "description": "Body description text (required).",
                     "type": "string",
-                    "example": "Escolha o plano ideal para voce"
+                    "example": "Choose the ideal plan for you"
                 },
                 "footerText": {
                     "description": "Footer text (required).",

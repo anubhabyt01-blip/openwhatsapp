@@ -1,38 +1,38 @@
-# Variáveis de Ambiente
+# Environment Variables
 
-Referência rápida de variáveis de ambiente do Evolution GO.
+Quick reference for Evolution GO environment variables.
 
-Para documentação detalhada, consulte: [Configuração](../fundamentos/configuration.md)
-
----
-
-## Obrigatórias
-
-| Variável | Descrição | Exemplo |
-|----------|-----------|---------|
-| `GLOBAL_API_KEY` | Chave de autenticação da API | `df16caad-d0d2-41b2-bec5-75b90048a0db` |
-| `DATABASE_SAVE_MESSAGES` | Salvar mensagens no banco | `false` |
+For detailed documentation, see [Configuration](../fundamentos/configuration.md).
 
 ---
 
-## Servidor
+## Required
 
-| Variável | Padrão | Descrição |
-|----------|--------|-----------|
-| `SERVER_PORT` | `4000` | Porta HTTP |
-| `CLIENT_NAME` | `evolution` | Nome identificador |
-| `OS_NAME` | `Linux` | Sistema operacional |
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `GLOBAL_API_KEY` | API authentication key | `df16caad-d0d2-41b2-bec5-75b90048a0db` |
+| `DATABASE_SAVE_MESSAGES` | Save messages in the database | `false` |
 
 ---
 
-## Banco de Dados
+## Server
 
-| Variável | Descrição |
-|----------|-----------|
-| `POSTGRES_AUTH_DB` | Connection string banco de autenticação |
-| `POSTGRES_USERS_DB` | Connection string banco de usuários |
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `SERVER_PORT` | `4000` | HTTP port |
+| `CLIENT_NAME` | `evolution` | Identifier name |
+| `OS_NAME` | `Linux` | Operating system |
 
-**Formato:**
+---
+
+## Database
+
+| Variable | Description |
+|----------|-------------|
+| `POSTGRES_AUTH_DB` | Authentication database connection string |
+| `POSTGRES_USERS_DB` | User database connection string |
+
+**Format:**
 ```env
 POSTGRES_AUTH_DB=postgresql://user:pass@host:5432/evogo_auth?sslmode=disable
 POSTGRES_USERS_DB=postgresql://user:pass@host:5432/evogo_users?sslmode=disable
@@ -42,49 +42,49 @@ POSTGRES_USERS_DB=postgresql://user:pass@host:5432/evogo_users?sslmode=disable
 
 ## Logs
 
-| Variável | Padrão | Valores | Descrição |
-|----------|--------|---------|-----------|
-| `WADEBUG` | `INFO` | `DEBUG`, `INFO`, `WARN`, `ERROR` | Nível de log |
-| `LOGTYPE` | `console` | `console`, `file` | Destino de saída |
-| `LOG_DIRECTORY` | `/app/logs` | - | Diretório de arquivos de log |
-| `LOG_MAX_SIZE` | `100` | - | Tamanho máximo por arquivo (MB) |
-| `LOG_MAX_BACKUPS` | `5` | - | Arquivos de backup a manter |
-| `LOG_MAX_AGE` | `30` | - | Retenção em dias |
-| `LOG_COMPRESS` | `true` | `true`/`false` | Compressão de logs antigos |
+| Variable | Default | Values | Description |
+|----------|---------|--------|-------------|
+| `WADEBUG` | `INFO` | `DEBUG`, `INFO`, `WARN`, `ERROR` | Log level |
+| `LOGTYPE` | `console` | `console`, `file` | Output destination |
+| `LOG_DIRECTORY` | `/app/logs` | - | Log file directory |
+| `LOG_MAX_SIZE` | `100` | - | Maximum size per file (MB) |
+| `LOG_MAX_BACKUPS` | `5` | - | Number of backup files to keep |
+| `LOG_MAX_AGE` | `30` | - | Retention in days |
+| `LOG_COMPRESS` | `true` | `true`/`false` | Compress old logs |
 
 ---
 
-## Conexão e Comportamento
+## Connection and Behavior
 
-| Variável | Padrão | Descrição |
-|----------|--------|-----------|
-| `CONNECT_ON_STARTUP` | `false` | Conectar instâncias ao iniciar servidor |
-| `WEBHOOK_FILES` | `true` | Enviar URLs de mídia em webhooks |
-| `QRCODE_MAX_COUNT` | `5` | Tentativas máximas de QR Code |
-| `CHECK_USER_EXISTS` | `true` | Validar destinatário antes de enviar |
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `CONNECT_ON_STARTUP` | `false` | Connect instances when the server starts |
+| `WEBHOOK_FILES` | `true` | Send media URLs in webhooks |
+| `QRCODE_MAX_COUNT` | `5` | Maximum QR code attempts |
+| `CHECK_USER_EXISTS` | `true` | Validate the recipient before sending |
 
 ---
 
-## Eventos
+## Events
 
-| Variável | Padrão | Descrição |
-|----------|--------|-----------|
-| `EVENT_IGNORE_GROUP` | `false` | Ignorar eventos de grupos |
-| `EVENT_IGNORE_STATUS` | `true` | Ignorar eventos de status/stories |
-| `WEBHOOK_URL` | - | URL para callbacks HTTP |
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `EVENT_IGNORE_GROUP` | `false` | Ignore group events |
+| `EVENT_IGNORE_STATUS` | `true` | Ignore status/story events |
+| `WEBHOOK_URL` | - | URL for HTTP callbacks |
 
 ---
 
 ## RabbitMQ (AMQP)
 
-| Variável | Descrição |
-|----------|-----------|
-| `AMQP_URL` | URL de conexão RabbitMQ |
-| `AMQP_GLOBAL_ENABLED` | Habilitar filas globais |
-| `AMQP_GLOBAL_EVENTS` | Eventos a publicar (separados por vírgula) |
-| `AMQP_SPECIFIC_EVENTS` | Eventos específicos por instância |
+| Variable | Description |
+|----------|-------------|
+| `AMQP_URL` | RabbitMQ connection URL |
+| `AMQP_GLOBAL_ENABLED` | Enable global queues |
+| `AMQP_GLOBAL_EVENTS` | Events to publish (comma-separated) |
+| `AMQP_SPECIFIC_EVENTS` | Instance-specific events |
 
-**Exemplo:**
+**Example:**
 ```env
 AMQP_URL=amqp://user:pass@rabbitmq:5672/vhost
 AMQP_GLOBAL_ENABLED=true
@@ -95,13 +95,13 @@ AMQP_GLOBAL_EVENTS=messages.upsert,messages.update,connection.update
 
 ## NATS
 
-| Variável | Descrição |
-|----------|-----------|
-| `NATS_URL` | URL de conexão NATS |
-| `NATS_GLOBAL_ENABLED` | Habilitar publicação global |
-| `NATS_GLOBAL_EVENTS` | Eventos a publicar |
+| Variable | Description |
+|----------|-------------|
+| `NATS_URL` | NATS connection URL |
+| `NATS_GLOBAL_ENABLED` | Enable global publishing |
+| `NATS_GLOBAL_EVENTS` | Events to publish |
 
-**Exemplo:**
+**Example:**
 ```env
 NATS_URL=nats://nats:4222
 NATS_GLOBAL_ENABLED=true
@@ -112,17 +112,17 @@ NATS_GLOBAL_EVENTS=messages.upsert,connection.update
 
 ## MinIO/S3
 
-| Variável | Descrição |
-|----------|-----------|
-| `MINIO_ENABLED` | Habilitar armazenamento S3-compatible |
-| `MINIO_ENDPOINT` | Endpoint do servidor |
-| `MINIO_ACCESS_KEY` | Access Key para autenticação |
-| `MINIO_SECRET_KEY` | Secret Key para autenticação |
-| `MINIO_BUCKET` | Nome do bucket |
-| `MINIO_USE_SSL` | Utilizar HTTPS |
-| `MINIO_REGION` | Região do bucket (AWS) |
+| Variable | Description |
+|----------|-------------|
+| `MINIO_ENABLED` | Enable S3-compatible storage |
+| `MINIO_ENDPOINT` | Server endpoint |
+| `MINIO_ACCESS_KEY` | Access key for authentication |
+| `MINIO_SECRET_KEY` | Secret key for authentication |
+| `MINIO_BUCKET` | Bucket name |
+| `MINIO_USE_SSL` | Use HTTPS |
+| `MINIO_REGION` | Bucket region (AWS) |
 
-**Exemplo:**
+**Example:**
 ```env
 MINIO_ENABLED=true
 MINIO_ENDPOINT=localhost:9000
@@ -135,16 +135,16 @@ MINIO_REGION=us-east-1
 
 ---
 
-## Proxy HTTP
+## HTTP Proxy
 
-| Variável | Descrição |
-|----------|-----------|
-| `PROXY_HOST` | Hostname do proxy |
-| `PROXY_PORT` | Porta do proxy |
-| `PROXY_USERNAME` | Usuário (opcional) |
-| `PROXY_PASSWORD` | Senha (opcional) |
+| Variable | Description |
+|----------|-------------|
+| `PROXY_HOST` | Proxy hostname |
+| `PROXY_PORT` | Proxy port |
+| `PROXY_USERNAME` | Username (optional) |
+| `PROXY_PASSWORD` | Password (optional) |
 
-**Exemplo:**
+**Example:**
 ```env
 PROXY_HOST=proxy.empresa.com
 PROXY_PORT=8080
@@ -154,40 +154,40 @@ PROXY_PASSWORD=senha
 
 ---
 
-## Recursos Adicionais
+## Additional Resources
 
-| Variável | Descrição |
-|----------|-----------|
-| `API_AUDIO_CONVERTER` | URL de serviço de conversão de áudio |
-| `API_AUDIO_CONVERTER_KEY` | Chave de autenticação do conversor |
-
----
-
-## Versão WhatsApp (Avançado)
-
-| Variável | Descrição |
-|----------|-----------|
-| `WHATSAPP_VERSION_MAJOR` | Versão major do WhatsApp Web |
-| `WHATSAPP_VERSION_MINOR` | Versão minor do WhatsApp Web |
-| `WHATSAPP_VERSION_PATCH` | Versão patch do WhatsApp Web |
-
-**⚠️ Atenção**: Modificar versão do WhatsApp pode resultar em bloqueio. Deixar vazio para usar versão automática.
+| Variable | Description |
+|----------|-------------|
+| `API_AUDIO_CONVERTER` | Audio conversion service URL |
+| `API_AUDIO_CONVERTER_KEY` | Converter authentication key |
 
 ---
 
-## Exemplo Completo
+## WhatsApp Version (Advanced)
+
+| Variable | Description |
+|----------|-------------|
+| `WHATSAPP_VERSION_MAJOR` | WhatsApp Web major version |
+| `WHATSAPP_VERSION_MINOR` | WhatsApp Web minor version |
+| `WHATSAPP_VERSION_PATCH` | WhatsApp Web patch version |
+
+**Warning:** Changing the WhatsApp version may result in a ban. Leave these values empty to use the automatically selected version.
+
+---
+
+## Complete Example
 
 ```env
-# Obrigatórias
+# Required
 GLOBAL_API_KEY=df16caad-d0d2-41b2-bec5-75b90048a0db
 DATABASE_SAVE_MESSAGES=false
 
-# Servidor
+# Server
 SERVER_PORT=4000
 CLIENT_NAME=evolution
 OS_NAME=Linux
 
-# Banco de Dados
+# Database
 POSTGRES_AUTH_DB=postgresql://postgres:senha@postgres:5432/evogo_auth?sslmode=disable
 POSTGRES_USERS_DB=postgresql://postgres:senha@postgres:5432/evogo_users?sslmode=disable
 
@@ -195,7 +195,7 @@ POSTGRES_USERS_DB=postgresql://postgres:senha@postgres:5432/evogo_users?sslmode=
 WADEBUG=INFO
 LOGTYPE=console
 
-# Comportamento
+# Behavior
 CONNECT_ON_STARTUP=false
 WEBHOOK_FILES=true
 CHECK_USER_EXISTS=true
@@ -204,12 +204,12 @@ EVENT_IGNORE_STATUS=true
 # Webhook
 WEBHOOK_URL=https://seu-servidor.com/webhook
 
-# RabbitMQ (opcional)
+# RabbitMQ (optional)
 AMQP_URL=amqp://admin:admin@rabbitmq:5672/default
 AMQP_GLOBAL_ENABLED=true
 AMQP_GLOBAL_EVENTS=messages.upsert,connection.update
 
-# MinIO (opcional)
+# MinIO (optional)
 MINIO_ENABLED=true
 MINIO_ENDPOINT=minio:9000
 MINIO_ACCESS_KEY=minioadmin
@@ -220,11 +220,11 @@ MINIO_USE_SSL=false
 
 ---
 
-## Recursos
+## Resources
 
-- **[Configuração Detalhada](../fundamentos/configuration.md)** - Documentação completa de cada variável
-- **[.env.example](https://git.evoai.app/Evolution/evolution-go/blob/main/docker/examples/.env.example)** - Arquivo de exemplo com todas as variáveis
+- **[Detailed Configuration](../fundamentos/configuration.md)** - Full documentation for each variable
+- **[.env.example](https://git.evoai.app/Evolution/evolution-go/blob/main/docker/examples/.env.example)** - Example file with all variables
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Evolution GO Documentation v1.0**

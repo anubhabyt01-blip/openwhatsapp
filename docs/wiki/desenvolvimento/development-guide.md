@@ -1,87 +1,87 @@
-# Guia de Desenvolvimento
+# Development Guide
 
-Guia completo para desenvolver e contribuir com o Evolution GO.
+A complete guide to developing and contributing to Evolution GO.
 
-## Índice
+## Contents
 
-- [Visão Geral](#visão-geral)
-- [Requisitos](#requisitos)
-- [Setup Inicial](#setup-inicial)
-- [Estrutura do Projeto](#estrutura-do-projeto)
-- [Executando Localmente](#executando-localmente)
-- [Makefile e Comandos](#makefile-e-comandos)
-- [Configuração de IDE](#configuração-de-ide)
-- [Convenções de Código](#convenções-de-código)
-- [Workflow de Desenvolvimento](#workflow-de-desenvolvimento)
-- [Próximos Passos](#próximos-passos)
+- [Overview](#overview)
+- [Requirements](#requirements)
+- [Initial Setup](#initial-setup)
+- [Project Structure](#project-structure)
+- [Running Locally](#running-locally)
+- [Makefile and Commands](#makefile-and-commands)
+- [IDE Configuration](#ide-configuration)
+- [Code Conventions](#code-conventions)
+- [Development Workflow](#development-workflow)
+- [Next Steps](#next-steps)
 
 ---
 
-## Visão Geral
+## Overview
 
-O Evolution GO é um **gateway de API WhatsApp** escrito em Go, utilizando:
+Evolution GO is a **WhatsApp API gateway** written in Go. It uses:
 
-- **Linguagem**: Go 1.24+
-- **Framework Web**: Gin
+- **Language**: Go 1.24+
+- **Web framework**: Gin
 - **ORM**: GORM
-- **Banco de Dados**: PostgreSQL / SQLite
-- **WhatsApp Library**: whatsmeow
-- **Documentação API**: Swagger
+- **Database**: PostgreSQL / SQLite
+- **WhatsApp library**: whatsmeow
+- **API documentation**: Swagger
 
 ---
 
-## Requisitos
+## Requirements
 
-### Obrigatórios
+### Required
 
 - **Go 1.24+** ([Download](https://go.dev/dl/))
 - **Git** ([Download](https://git-scm.com/downloads))
 - **PostgreSQL 12+** ([Download](https://www.postgresql.org/download/))
-  - Ou usar Docker: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:15-alpine`
+  - Or use Docker: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:15-alpine`
 
-### Opcionais
+### Optional
 
-- **Make** (incluído no Linux/Mac, Windows: `choco install make`)
-- **Docker** e **Docker Compose** (para desenvolvimento com containers)
-- **RabbitMQ** (para testar sistema de eventos)
-- **MinIO** (para testar armazenamento de mídia)
+- **Make** (included on Linux/Mac; on Windows: `choco install make`)
+- **Docker** and **Docker Compose** (for container-based development)
+- **RabbitMQ** (to test the events system)
+- **MinIO** (to test media storage)
 
-### Ferramentas Recomendadas
+### Recommended Tools
 
-- **IDE**: VSCode, GoLand, ou Vim/Neovim
-- **Postman** ou **Insomnia** (para testar API)
-- **PostgreSQL Client**: pgAdmin, DBeaver, ou psql
-- **Git GUI**: GitKraken, Sourcetree (opcional)
+- **IDE**: VS Code, GoLand, or Vim/Neovim
+- **Postman** or **Insomnia** (to test the API)
+- **PostgreSQL client**: pgAdmin, DBeaver, or psql
+- **Git GUI**: GitKraken, Sourcetree (optional)
 
 ---
 
-## Setup Inicial
+## Initial Setup
 
-### 1. Clonar o Repositório
+### 1. Clone the Repository
 
 ```bash
-# Via HTTPS
+# HTTPS
 git clone https://git.evoai.app/Evolution/evolution-go.git
 cd evolution-go
 
-# Ou via SSH (se configurado)
+# Or SSH (if configured)
 git clone git@git.evochat.com:Evolution/evolution-go.git
 cd evolution-go
 ```
 
-### 2. Instalar Dependências Go
+### 2. Install Go Dependencies
 
 ```bash
-# Baixar dependências
+# Download dependencies
 go mod download
 
-# Ou usando Make
+# Or use Make
 make deps
 ```
 
-### 3. Configurar PostgreSQL
+### 3. Configure PostgreSQL
 
-**Opção A: PostgreSQL Local**
+**Option A: Local PostgreSQL**
 
 ```bash
 # Ubuntu/Debian
@@ -92,14 +92,14 @@ sudo systemctl start postgresql
 brew install postgresql@15
 brew services start postgresql@15
 
-# Criar databases
+# Create the databases
 sudo -u postgres psql << EOF
 CREATE DATABASE evogo_auth;
 CREATE DATABASE evogo_users;
 EOF
 ```
 
-**Opção B: PostgreSQL via Docker**
+**Option B: PostgreSQL with Docker**
 
 ```bash
 docker run -d \
@@ -109,31 +109,31 @@ docker run -d \
   -v postgres_data:/var/lib/postgresql/data \
   postgres:15-alpine
 
-# Criar databases
+# Create the databases
 docker exec -i postgres psql -U postgres << EOF
 CREATE DATABASE evogo_auth;
 CREATE DATABASE evogo_users;
 EOF
 ```
 
-### 4. Configurar Variáveis de Ambiente
+### 4. Configure Environment Variables
 
 ```bash
-# Copiar arquivo de exemplo
+# Copy the example file
 cp .env.example .env
 
-# Editar configurações
+# Edit the configuration
 nano .env
 ```
 
-**Configuração mínima (.env)**:
+**Minimum configuration (.env):**
 
 ```env
-# Servidor
+# Server
 SERVER_PORT=4000
 CLIENT_NAME=evolution-dev
 
-# API Key (gere uma segura)
+# API key (generate a secure one)
 GLOBAL_API_KEY=dev-key-12345
 
 # PostgreSQL
@@ -145,130 +145,121 @@ DATABASE_SAVE_MESSAGES=false
 WADEBUG=DEBUG
 LOGTYPE=console
 
-# Configurações de desenvolvimento
+# Development settings
 CONNECT_ON_STARTUP=false
 WEBHOOK_FILES=true
 OS_NAME=Linux
 ```
 
-### 5. Verificar Instalação
+### 5. Verify the Installation
 
 ```bash
-# Verificar versão do Go
+# Check the Go version
 go version
-# Deve mostrar: go version go1.24.x ...
+# Expected: go version go1.24.x ...
 
-# Verificar dependências
+# Verify dependencies
 go mod verify
 
-# Compilar (teste)
+# Compile (smoke check)
 go build ./cmd/evolution-go
 ```
 
 ---
 
-## Estrutura do Projeto
+## Project Structure
 
 ```
 evolution-go/
 ├── cmd/
 │   └── evolution-go/
-│       └── main.go              # Entry point da aplicação
+│       └── main.go              # Application entry point
 │
-├── pkg/                         # Pacotes principais
-│   ├── config/                  # Configuração e env vars
+├── pkg/                         # Main packages
+│   ├── config/                  # Configuration and environment variables
 │   │   ├── config.go
 │   │   └── env.go
-│   │
-│   ├── instance/                # Gerenciamento de instâncias
+│   ├── instance/                # Instance management
 │   │   ├── handler.go           # HTTP handlers
-│   │   ├── service.go           # Lógica de negócio
-│   │   ├── repository.go        # Acesso ao banco
+│   │   ├── service.go           # Business logic
+│   │   ├── repository.go        # Database access
 │   │   └── model/
 │   │       └── instance_model.go
-│   │
-│   ├── whatsmeow/               # Cliente WhatsApp
+│   ├── whatsmeow/               # WhatsApp client
 │   │   ├── whatsmeow.go
 │   │   └── events.go
-│   │
-│   ├── message/                 # Mensagens
+│   ├── message/                 # Messages
 │   │   ├── handler.go
 │   │   ├── service.go
 │   │   ├── repository.go
 │   │   └── model/
-│   │
-│   ├── sendMessage/             # Envio de mensagens
+│   ├── sendMessage/             # Message sending
 │   │   ├── handler.go
 │   │   └── service.go
-│   │
-│   ├── events/                  # Produtores de eventos
+│   ├── events/                  # Event producers
 │   │   ├── webhook/
 │   │   ├── rabbitmq/
 │   │   ├── nats/
 │   │   └── websocket/
-│   │
-│   ├── storage/                 # Armazenamento de mídia
+│   ├── storage/                 # Media storage
 │   │   ├── media_storage.go
 │   │   └── minio/
-│   │
-│   └── utils/                   # Utilitários
+│   └── utils/                   # Utilities
 │       ├── logger/
 │       └── validator/
 │
-├── docs/                        # Documentação Swagger
+├── docs/                        # Swagger documentation
 │   ├── docs.go
 │   ├── swagger.json
 │   └── swagger.yaml
-│
-├── docker/                      # Configurações Docker
+├── docker/                      # Docker configuration
 │   └── examples/
 │       ├── docker-compose.yml
 │       ├── docker-compose.swarm.yml
 │       └── .env.example
-│
-├── Dockerfile                   # Imagem Docker
-├── Makefile                     # Comandos de automação
-├── go.mod                       # Dependências Go
-├── go.sum                       # Checksums de dependências
-├── .env.example                 # Exemplo de variáveis de ambiente
-└── README.md                    # Documentação principal
+├── Dockerfile                   # Docker image
+├── Makefile                     # Automation commands
+├── go.mod                       # Go dependencies
+├── go.sum                       # Dependency checksums
+├── .env.example                 # Environment variable example
+└── README.md                    # Main documentation
 ```
 
-### Arquitetura em Camadas
+### Layered Architecture
 
-Cada módulo segue o padrão **Handler → Service → Repository**:
+Each module follows the **Handler → Service → Repository** pattern:
 
 ```
 ┌─────────────┐
-│   Handler   │  ← Recebe requests HTTP (Gin)
+│   Handler   │  ← Receives HTTP requests (Gin)
 └──────┬──────┘
        │
        ▼
 ┌─────────────┐
-│   Service   │  ← Lógica de negócio
+│   Service   │  ← Business logic
 └──────┬──────┘
        │
        ▼
 ┌─────────────┐
-│ Repository  │  ← Acesso ao banco (GORM)
+│ Repository  │  ← Database access (GORM)
 └─────────────┘
 ```
 
 ---
 
-## Executando Localmente
+## Running Locally
 
-### Modo Desenvolvimento (Hot Reload)
+### Development Mode (Hot Reload)
 
 ```bash
-# Executar em modo dev
+# Run in development mode
 make dev
 
-# Ou diretamente
+# Or run directly
 go run cmd/evolution-go/main.go -dev
 ```
 
-**Saída esperada**:
+**Expected output:**
 
 ```
 [GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
@@ -280,112 +271,112 @@ go run cmd/evolution-go/main.go -dev
 [GIN-debug] Listening and serving HTTP on :4000
 ```
 
-### Build e Executar
+### Build and Run
 
 ```bash
-# Build local
+# Build locally
 make build-local
 
-# Executar binário
+# Run the binary
 ./build/evolution-go
 ```
 
-### Com Docker Compose
+### With Docker Compose
 
 ```bash
-# Copiar exemplo
+# Copy the example
 cp docker/examples/docker-compose.yml ./
 
-# Editar GLOBAL_API_KEY
+# Edit GLOBAL_API_KEY
 nano docker-compose.yml
 
-# Iniciar
+# Start
 docker-compose up -d
 
-# Ver logs
+# View logs
 docker-compose logs -f evolution-go
 ```
 
-### Acessar a Aplicação
+### Access the Application
 
-- **API Base**: http://localhost:4000
-- **Health Check**: http://localhost:4000/server/ok
+- **API base**: http://localhost:4000
+- **Health check**: http://localhost:4000/server/ok
 - **Swagger UI**: http://localhost:4000/swagger/index.html
 
 ---
 
-## Makefile e Comandos
+## Makefile and Commands
 
-### Comandos de Desenvolvimento
+### Development Commands
 
 ```bash
-# Executar em modo dev (hot reload)
+# Run in development mode (hot reload)
 make dev
 
-# Build para produção (Linux)
+# Build for production (Linux)
 make build
 
-# Build local (seu SO)
+# Build locally (your OS)
 make build-local
 
-# Build e executar
+# Build and run
 make run
 ```
 
-### Comandos de Qualidade
+### Quality Commands
 
 ```bash
-# Instalar dependências
+# Install dependencies
 make deps
 
-# Atualizar dependências
+# Update dependencies
 make deps-update
 
-# Formatar código
+# Format code
 make fmt
 
 # Lint (fmt + vet)
 make lint
 
-# Verificar tudo (deps + lint)
+# Check everything (deps + lint)
 make check
 ```
 
-### Comandos de Documentação
+### Documentation Commands
 
 ```bash
-# Gerar documentação Swagger
+# Generate Swagger documentation
 make swagger
 
-# Requer: go install github.com/swaggo/swag/cmd/swag@latest
+# Requires: go install github.com/swaggo/swag/cmd/swag@latest
 ```
 
-### Comandos Docker
+### Docker Commands
 
 ```bash
-# Build imagem Docker
+# Build Docker image
 make docker-build
 
-# Executar container
+# Run container
 make docker-run
 
-# Executar em modo dev
+# Run in development mode
 make docker-run-dev
 
-# Limpar imagens
+# Remove images
 make docker-clean
 ```
 
-### Comandos Auxiliares
+### Utility Commands
 
 ```bash
-# Ver logs
+# View logs
 make logs
 
-# Limpar builds
+# Clean build artifacts
 make clean
 
-# Setup completo (deps + tools)
+# Full setup (dependencies + tools)
 make setup
 
 # Quick start
@@ -394,11 +385,11 @@ make quick-start
 
 ---
 
-## Configuração de IDE
+## IDE Configuration
 
 ### Visual Studio Code
 
-#### Extensões Recomendadas
+#### Recommended Extensions
 
 ```json
 {
@@ -412,7 +403,7 @@ make quick-start
 }
 ```
 
-Salvar em `.vscode/extensions.json`.
+Save as `.vscode/extensions.json`.
 
 #### Settings
 
@@ -433,7 +424,7 @@ Salvar em `.vscode/extensions.json`.
 }
 ```
 
-Salvar em `.vscode/settings.json`.
+Save as `.vscode/settings.json`.
 
 #### Tasks
 
@@ -445,10 +436,7 @@ Salvar em `.vscode/settings.json`.
       "label": "Run Dev",
       "type": "shell",
       "command": "make dev",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      }
+      "group": { "kind": "build", "isDefault": true }
     },
     {
       "label": "Build",
@@ -464,7 +452,7 @@ Salvar em `.vscode/settings.json`.
 }
 ```
 
-Salvar em `.vscode/tasks.json`.
+Save as `.vscode/tasks.json`.
 
 #### Launch (Debug)
 
@@ -479,16 +467,14 @@ Salvar em `.vscode/tasks.json`.
       "mode": "debug",
       "program": "${workspaceFolder}/cmd/evolution-go",
       "args": ["-dev"],
-      "env": {
-        "WADEBUG": "DEBUG"
-      },
+      "env": { "WADEBUG": "DEBUG" },
       "showLog": true
     }
   ]
 }
 ```
 
-Salvar em `.vscode/launch.json`.
+Save as `.vscode/launch.json`.
 
 ### GoLand / IntelliJ IDEA
 
@@ -496,15 +482,15 @@ Salvar em `.vscode/launch.json`.
 
 1. **Run → Edit Configurations**
 2. **Add New Configuration → Go Build**
-3. Configurar:
+3. Set:
    - **Name**: Evolution GO Dev
    - **Run kind**: Directory
    - **Directory**: `cmd/evolution-go`
    - **Program arguments**: `-dev`
    - **Environment**: `WADEBUG=DEBUG`
-   - **Working directory**: Raiz do projeto
+   - **Working directory**: Project root
 
-#### File Watchers (opcional)
+#### File Watchers (optional)
 
 1. **Settings → Tools → File Watchers**
 2. **Add → go fmt**
@@ -512,12 +498,12 @@ Salvar em `.vscode/launch.json`.
 
 ---
 
-## Convenções de Código
+## Code Conventions
 
-### Estrutura de Pacotes
+### Package Structure
 
 ```go
-// Cada módulo deve ter:
+// Each module should have:
 package instance
 
 // handler.go - HTTP handlers
@@ -527,12 +513,12 @@ type InstanceHandler struct {
 
 func (h *InstanceHandler) Create(c *gin.Context) { }
 
-// service.go - Lógica de negócio
+// service.go - Business logic
 type InstanceService interface {
     Create(data CreateInstanceDTO) (*Instance, error)
 }
 
-// repository.go - Banco de dados
+// repository.go - Database access
 type InstanceRepository interface {
     Save(instance *Instance) error
     FindByID(id string) (*Instance, error)
@@ -545,93 +531,93 @@ type Instance struct {
 }
 ```
 
-### Nomenclatura
+### Naming
 
 ```go
-// Variáveis: camelCase
+// Variables: camelCase
 var instanceName string
 
-// Constantes: PascalCase ou UPPER_CASE
+// Constants: PascalCase or UPPER_CASE
 const MaxRetries = 5
 const DEFAULT_TIMEOUT = 30
 
 // Structs: PascalCase
 type InstanceConfig struct { }
 
-// Interfaces: PascalCase + sufixo "er" ou nome descritivo
+// Interfaces: PascalCase with an "er" suffix or a descriptive name
 type InstanceRepository interface { }
 type MessageSender interface { }
 
-// Métodos: PascalCase
+// Methods: PascalCase
 func (h *Handler) CreateInstance() { }
 
-// Funções privadas: camelCase
+// Private functions: camelCase
 func parseConfig() { }
 
-// Funções públicas: PascalCase
+// Public functions: PascalCase
 func NewInstanceHandler() { }
 ```
 
-### Comentários
+### Comments
 
 ```go
-// Comentários de package (em <package>_doc.go ou no arquivo principal)
-// Package instance fornece gerenciamento de instâncias WhatsApp.
+// Package comments (in <package>_doc.go or the main file)
+// Package instance provides WhatsApp instance management.
 package instance
 
-// Comentários de funções exportadas (obrigatório para Swagger)
-// CreateInstance cria uma nova instância WhatsApp.
+// Comments for exported functions (required for Swagger)
+// CreateInstance creates a new WhatsApp instance.
 //
-// @Summary Criar instância
-// @Description Cria uma nova instância WhatsApp
+// @Summary Create instance
+// @Description Creates a new WhatsApp instance
 // @Tags instance
 // @Accept json
 // @Produce json
-// @Param data body CreateInstanceDTO true "Dados da instância"
+// @Param data body CreateInstanceDTO true "Instance data"
 // @Success 201 {object} Instance
 // @Failure 400 {object} ErrorResponse
 // @Router /instance/create [post]
 func (h *InstanceHandler) CreateInstance(c *gin.Context) {
-    // Implementação...
+    // Implementation...
 }
 
-// Comentários inline para lógica complexa
-// Gera UUID v4 para identificação única
+// Inline comments for complex logic
+// Generate a UUID v4 for unique identification
 instanceID := uuid.New().String()
 ```
 
-### Tratamento de Erros
+### Error Handling
 
 ```go
-// Sempre retornar erros, não panic
+// Always return errors; do not panic
 func CreateInstance(name string) (*Instance, error) {
     if name == "" {
         return nil, fmt.Errorf("name cannot be empty")
     }
-    
+
     instance := &Instance{Name: name}
     if err := repository.Save(instance); err != nil {
         return nil, fmt.Errorf("failed to save instance: %w", err)
     }
-    
+
     return instance, nil
 }
 
-// Em handlers HTTP
+// In HTTP handlers
 func (h *Handler) Create(c *gin.Context) {
     var dto CreateDTO
     if err := c.ShouldBindJSON(&dto); err != nil {
         c.JSON(400, gin.H{"error": err.Error()})
         return
     }
-    
+
     instance, err := h.service.Create(dto)
     if err != nil {
         logger.LogError("Failed to create instance: %v", err)
         c.JSON(500, gin.H{"error": "Internal server error"})
         return
     }
-    
+
     c.JSON(201, instance)
 }
 ```
@@ -641,7 +627,7 @@ func (h *Handler) Create(c *gin.Context) {
 ```go
 import "evolution-go/pkg/utils/logger"
 
-// Níveis de log
+// Log levels
 logger.LogInfo("Instance %s created successfully", instanceName)
 logger.LogWarn("Webhook URL not configured for instance %s", instanceName)
 logger.LogError("Failed to connect to database: %v", err)
@@ -650,116 +636,116 @@ logger.LogDebug("Processing message: %+v", message)
 
 ---
 
-## Workflow de Desenvolvimento
+## Development Workflow
 
-### 1. Criar Branch
+### 1. Create a Branch
 
 ```bash
-# Atualizar main
+# Update main
 git checkout main
 git pull origin main
 
-# Criar feature branch
+# Create a feature branch
 git checkout -b feature/nome-da-feature
 
-# Ou bugfix
+# Or a bug fix branch
 git checkout -b fix/nome-do-bug
 ```
 
-### 2. Desenvolver
+### 2. Develop
 
 ```bash
-# Executar em modo dev
+# Run in development mode
 make dev
 
-# Em outro terminal, fazer mudanças no código
-# O servidor reinicia automaticamente com hot-reload
+# In another terminal, make code changes
+# The server restarts automatically with hot reload
 ```
 
-### 3. Testar Manualmente
+### 3. Test Manually
 
 ```bash
-# Testar health check
+# Test the health check
 curl http://localhost:4000/server/ok
 
-# Criar instância
+# Create an instance
 curl -X POST http://localhost:4000/instance/create \
   -H "Content-Type: application/json" \
   -H "apikey: dev-key-12345" \
   -d '{"instanceName": "teste"}'
 
-# Verificar Swagger
+# Check Swagger
 open http://localhost:4000/swagger/index.html
 ```
 
-### 4. Formatar e Lint
+### 4. Format and Lint
 
 ```bash
-# Formatar código
+# Format code
 make fmt
 
 # Lint
 make lint
 ```
 
-### 5. Atualizar Swagger (se alterou endpoints)
+### 5. Update Swagger (if endpoints changed)
 
 ```bash
-# Gerar documentação
+# Generate documentation
 make swagger
 
-# Verificar se docs/ foi atualizado
+# Check whether docs/ was updated
 git status
 ```
 
 ### 6. Commit
 
 ```bash
-# Add mudanças
+# Stage changes
 git add .
 
-# Commit com mensagem descritiva
-git commit -m "feat: adiciona endpoint de listagem de instâncias
+# Commit with a descriptive message
+git commit -m "feat: add instance listing endpoint
 
-- Implementa GET /instance/list
-- Adiciona paginação
-- Atualiza documentação Swagger"
+- Implement GET /instance/list
+- Add pagination
+- Update Swagger documentation"
 
-# Padrões de commit:
-# feat: nova feature
-# fix: correção de bug
-# docs: documentação
-# refactor: refatoração
-# chore: tarefas de manutenção
+# Commit types:
+# feat: new feature
+# fix: bug fix
+# docs: documentation
+# refactor: refactoring
+# chore: maintenance tasks
 ```
 
-### 7. Push e Pull Request
+### 7. Push and Open a Pull Request
 
 ```bash
-# Push para origin
-git push origin feature/nome-da-feature
+# Push to origin
+git push origin feature/feature-name
 
-# Criar PR no GitLab/GitHub
-# Preencher descrição detalhada
-# Aguardar code review
+# Open a PR on GitLab/GitHub
+# Fill in a detailed description
+# Wait for code review
 ```
 
 ---
 
-## Próximos Passos
+## Next Steps
 
-Após setup completo:
+After completing setup:
 
-1. **[Como Contribuir](./contributing.md)** - Processo de contribuição e PR
-2. **[Debugging](./debugging.md)** - Troubleshooting e resolução de problemas
-3. **[Arquitetura](../conceitos-core/architecture.md)** - Entenda a arquitetura
-4. **[API Overview](../guias-api/api-overview.md)** - Comece a desenvolver na API
+1. **[Contributing](./contributing.md)** - Contribution and PR process
+2. **[Debugging](./debugging.md)** - Troubleshooting and problem solving
+3. **[Architecture](../conceitos-core/architecture.md)** - Learn about the architecture
+4. **[API Overview](../guias-api/api-overview.md)** - Start developing with the API
 
 ---
 
-## Recursos Adicionais
+## Additional Resources
 
-- **Documentação Go**: https://go.dev/doc/
+- **Go documentation**: https://go.dev/doc/
 - **GORM**: https://gorm.io/docs/
 - **Gin Framework**: https://gin-gonic.com/docs/
 - **Whatsmeow**: https://github.com/tulir/whatsmeow
@@ -767,7 +753,7 @@ Após setup completo:
 
 ---
 
-**Dica**: Use `make help` para ver todos os comandos disponíveis!
+**Tip**: Run `make help` to see all available commands!
 
-**Mantido por**: Equipe EvoAI Services  
-**Versão**: 1.0.0
+**Maintained by**: EvoAI Services Team
+**Version**: 1.0.0

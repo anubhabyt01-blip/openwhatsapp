@@ -1,36 +1,36 @@
-# API de Grupos
+# Groups API
 
-Documentação completa dos endpoints para gerenciar grupos WhatsApp.
+Complete documentation for endpoints used to manage WhatsApp groups.
 
-## 📋 Índice
+## Table of Contents
 
-- [Listar Grupos](#listar-grupos)
-- [Informações do Grupo](#informações-do-grupo)
-- [Link de Convite](#link-de-convite)
-- [Criar Grupo](#criar-grupo)
-- [Gerenciar Participantes](#gerenciar-participantes)
-- [Configurações do Grupo](#configurações-do-grupo)
-  - [Alterar Foto](#alterar-foto)
-  - [Alterar Nome](#alterar-nome)
-  - [Alterar Descrição](#alterar-descrição)
-- [Meus Grupos (Admin)](#meus-grupos-admin)
-- [Entrar via Link](#entrar-via-link)
-- [Sair do Grupo](#sair-do-grupo)
+- [List Groups](#list-groups)
+- [Group Information](#group-information)
+- [Invite Link](#invite-link)
+- [Create a Group](#create-a-group)
+- [Manage Participants](#manage-participants)
+- [Group Settings](#group-settings)
+  - [Change Picture](#change-picture)
+  - [Change Name](#change-name)
+  - [Change Description](#change-description)
+- [My Groups (Admin)](#my-groups-admin)
+- [Join Using a Link](#join-using-a-link)
+- [Leave a Group](#leave-a-group)
 
 ---
 
-## Listar Grupos
+## List Groups
 
-Lista todos os grupos que você participa.
+Lists all groups you belong to.
 
 **Endpoint**: `GET /group/list`
 
 **Headers**:
 ```
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -39,28 +39,20 @@ apikey: SUA-CHAVE-API
       "JID": "120363XXXXXXXXXX@g.us",
       "OwnerJID": "5511999999999@s.whatsapp.net",
       "GroupName": {
-        "Name": "Equipe de Vendas",
+        "Name": "Sales Team",
         "NameSetAt": "2025-01-15T10:30:00Z",
         "NameSetBy": "5511999999999@s.whatsapp.net"
       },
       "GroupTopic": {
-        "Topic": "Discussões sobre vendas e metas",
+        "Topic": "Sales and targets discussion",
         "TopicID": "abc123",
         "TopicSetAt": "2025-01-15T10:35:00Z",
         "TopicSetBy": "5511999999999@s.whatsapp.net"
       },
       "GroupCreated": "2025-01-15T10:00:00Z",
       "Participants": [
-        {
-          "JID": "5511999999999@s.whatsapp.net",
-          "IsAdmin": true,
-          "IsSuperAdmin": true
-        },
-        {
-          "JID": "5511888888888@s.whatsapp.net",
-          "IsAdmin": false,
-          "IsSuperAdmin": false
-        }
+        {"JID": "5511999999999@s.whatsapp.net", "IsAdmin": true, "IsSuperAdmin": true},
+        {"JID": "5511888888888@s.whatsapp.net", "IsAdmin": false, "IsSuperAdmin": false}
       ],
       "ParticipantVersionID": "abc123"
     }
@@ -68,741 +60,510 @@ apikey: SUA-CHAVE-API
 }
 ```
 
-**Campos da Resposta**:
-- `JID`: ID único do grupo (sempre termina com @g.us)
-- `OwnerJID`: Criador do grupo
-- `GroupName`: Nome e metadados
-- `GroupTopic`: Descrição do grupo
-- `Participants`: Lista de participantes com permissões
+**Response fields**:
+- `JID`: Unique group ID (always ends with `@g.us`)
+- `OwnerJID`: Group creator
+- `GroupName`: Name and metadata
+- `GroupTopic`: Group description
+- `Participants`: Participants and their permissions
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X GET http://localhost:4000/group/list \
-  -H "apikey: SUA-CHAVE-API"
+  -H "apikey: YOUR-API-KEY"
 ```
 
 ---
 
-## Informações do Grupo
+## Group Information
 
-Obtém informações detalhadas de um grupo específico.
+Gets detailed information about a specific group.
 
 **Endpoint**: `POST /group/info`
 
 **Body**:
 ```json
-{
-  "groupJid": "120363XXXXXXXXXX@g.us"
-}
+{"groupJid": "120363XXXXXXXXXX@g.us"}
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `groupJid` | string | ✅ Sim | JID do grupo |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `groupJid` | string | ✅ Yes | Group JID |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
   "data": {
     "JID": "120363XXXXXXXXXX@g.us",
     "OwnerJID": "5511999999999@s.whatsapp.net",
-    "GroupName": {
-      "Name": "Equipe de Vendas",
-      "NameSetAt": "2025-01-15T10:30:00Z",
-      "NameSetBy": "5511999999999@s.whatsapp.net"
-    },
-    "GroupTopic": {
-      "Topic": "Discussões sobre vendas",
-      "TopicID": "abc123",
-      "TopicSetAt": "2025-01-15T10:35:00Z",
-      "TopicSetBy": "5511999999999@s.whatsapp.net"
-    },
+    "GroupName": {"Name": "Sales Team", "NameSetAt": "2025-01-15T10:30:00Z", "NameSetBy": "5511999999999@s.whatsapp.net"},
+    "GroupTopic": {"Topic": "Sales discussion", "TopicID": "abc123", "TopicSetAt": "2025-01-15T10:35:00Z", "TopicSetBy": "5511999999999@s.whatsapp.net"},
     "GroupCreated": "2025-01-15T10:00:00Z",
-    "Participants": [
-      {
-        "JID": "5511999999999@s.whatsapp.net",
-        "IsAdmin": true,
-        "IsSuperAdmin": true
-      }
-    ]
+    "Participants": [{"JID": "5511999999999@s.whatsapp.net", "IsAdmin": true, "IsSuperAdmin": true}]
   }
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/group/info \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us"
-  }'
+  -H "apikey: YOUR-API-KEY" \
+  -d '{"groupJid": "120363XXXXXXXXXX@g.us"}'
 ```
 
 ---
 
-## Link de Convite
+## Invite Link
 
-Obtém ou regenera o link de convite do grupo.
+Gets or regenerates a group's invite link.
 
 **Endpoint**: `POST /group/invitelink`
 
 **Body**:
 ```json
-{
-  "groupJid": "120363XXXXXXXXXX@g.us",
-  "reset": false
-}
+{"groupJid": "120363XXXXXXXXXX@g.us", "reset": false}
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `groupJid` | string | ✅ Sim | JID do grupo |
-| `reset` | bool | ❌ Não | Se true, gera um novo link (invalida o anterior) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `groupJid` | string | ✅ Yes | Group JID |
+| `reset` | bool | ❌ No | If true, creates a new link and invalidates the old one |
 
-**Nota**: Apenas admins podem obter/resetar links de convite.
+**Note**: Only admins can get or reset invite links.
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
-{
-  "message": "success",
-  "data": "https://chat.whatsapp.com/ABCDEFGHIJKLMNOP"
-}
+{"message": "success", "data": "https://chat.whatsapp.com/ABCDEFGHIJKLMNOP"}
 ```
 
-**Exemplo cURL**:
+**cURL Examples**:
 ```bash
-# Obter link existente
+# Get the current link
 curl -X POST http://localhost:4000/group/invitelink \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "reset": false
-  }'
+  -H "apikey: YOUR-API-KEY" \
+  -d '{"groupJid": "120363XXXXXXXXXX@g.us", "reset": false}'
 
-# Gerar novo link
+# Generate a new link
 curl -X POST http://localhost:4000/group/invitelink \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "reset": true
-  }'
+  -H "apikey: YOUR-API-KEY" \
+  -d '{"groupJid": "120363XXXXXXXXXX@g.us", "reset": true}'
 ```
 
 ---
 
-## Criar Grupo
+## Create a Group
 
-Cria um novo grupo WhatsApp.
+Creates a new WhatsApp group.
 
 **Endpoint**: `POST /group/create`
 
 **Body**:
 ```json
 {
-  "groupName": "Equipe de Vendas",
-  "participants": [
-    "5511999999999",
-    "5511888888888",
-    "5511777777777"
-  ]
+  "groupName": "Sales Team",
+  "participants": ["5511999999999", "5511888888888", "5511777777777"]
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `groupName` | string | ✅ Sim | Nome do grupo |
-| `participants` | array | ✅ Sim | Array de números dos participantes (mínimo 1) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `groupName` | string | ✅ Yes | Group name |
+| `participants` | array | ✅ Yes | Participant numbers (at least 1) |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
   "data": {
     "jid": "120363XXXXXXXXXX@g.us",
-    "name": "Equipe de Vendas",
+    "name": "Sales Team",
     "owner": "5511999999999@s.whatsapp.net",
-    "added": [
-      "5511999999999@s.whatsapp.net",
-      "5511888888888@s.whatsapp.net"
-    ],
-    "failed": [
-      "5511777777777@s.whatsapp.net"
-    ]
+    "added": ["5511999999999@s.whatsapp.net", "5511888888888@s.whatsapp.net"],
+    "failed": ["5511777777777@s.whatsapp.net"]
   }
 }
 ```
 
-**Campos da Resposta**:
-- `jid`: ID do grupo criado
-- `name`: Nome do grupo
-- `owner`: Criador (você)
-- `added`: Participantes adicionados com sucesso
-- `failed`: Participantes que falharam (número inválido, bloqueado, etc)
+**Response fields**: `jid` is the created group ID; `name` is the group name; `owner` is the creator; `added` lists successful additions; `failed` lists participants that could not be added (invalid number, blocked, etc.). It is normal for some participants to fail.
 
-**Nota**: É normal que alguns participantes falhem (números inexistentes, bloqueados, etc).
-
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/group/create \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupName": "Meu Grupo",
-    "participants": ["5511999999999", "5511888888888"]
-  }'
+  -H "apikey: YOUR-API-KEY" \
+  -d '{"groupName": "My Group", "participants": ["5511999999999", "5511888888888"]}'
 ```
 
 ---
 
-## Gerenciar Participantes
+## Manage Participants
 
-Adiciona, remove ou promove participantes do grupo.
+Adds, removes, promotes, or demotes group participants.
 
 **Endpoint**: `POST /group/participant`
 
 **Body**:
 ```json
-{
-  "groupJid": "120363XXXXXXXXXX@g.us",
-  "action": "add",
-  "participants": ["5511999999999", "5511888888888"]
-}
+{"groupJid": "120363XXXXXXXXXX@g.us", "action": "add", "participants": ["5511999999999", "5511888888888"]}
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `groupJid` | string | ✅ Sim | JID do grupo |
-| `action` | string | ✅ Sim | Ação a executar |
-| `participants` | array | ✅ Sim | Array de números |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `groupJid` | string | ✅ Yes | Group JID |
+| `action` | string | ✅ Yes | Action to perform |
+| `participants` | array | ✅ Yes | Array of numbers |
 
-**Ações Disponíveis**:
+**Available Actions**:
 
-| Action | Descrição | Requer Admin |
-|--------|-----------|--------------|
-| `add` | Adicionar participantes | ✅ Sim |
-| `remove` | Remover participantes | ✅ Sim |
-| `promote` | Promover a admin | ✅ Sim |
-| `demote` | Remover admin | ✅ Sim |
+| Action | Description | Admin required |
+|--------|-------------|----------------|
+| `add` | Add participants | ✅ Yes |
+| `remove` | Remove participants | ✅ Yes |
+| `promote` | Promote to admin | ✅ Yes |
+| `demote` | Remove admin privileges | ✅ Yes |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
-{
-  "message": "success"
-}
+{"message": "success"}
 ```
 
-**Resposta de Erro (500)**:
+**Error Response (500)**:
 ```json
-{
-  "error": "error create group: 403 forbidden"
-}
+{"error": "error create group: 403 forbidden"}
 ```
 
-**Exemplos cURL**:
-
+**cURL Examples**:
 ```bash
-# Adicionar participantes
-curl -X POST http://localhost:4000/group/participant \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "action": "add",
-    "participants": ["5511999999999"]
-  }'
+# Add participants
+curl -X POST http://localhost:4000/group/participant -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us", "action": "add", "participants": ["5511999999999"]}'
 
-# Remover participantes
-curl -X POST http://localhost:4000/group/participant \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "action": "remove",
-    "participants": ["5511888888888"]
-  }'
+# Remove participants
+curl -X POST http://localhost:4000/group/participant -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us", "action": "remove", "participants": ["5511888888888"]}'
 
-# Promover a admin
-curl -X POST http://localhost:4000/group/participant \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "action": "promote",
-    "participants": ["5511999999999"]
-  }'
+# Promote to admin
+curl -X POST http://localhost:4000/group/participant -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us", "action": "promote", "participants": ["5511999999999"]}'
 
-# Remover admin (rebaixar)
-curl -X POST http://localhost:4000/group/participant \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "action": "demote",
-    "participants": ["5511999999999"]
-  }'
+# Demote an admin
+curl -X POST http://localhost:4000/group/participant -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us", "action": "demote", "participants": ["5511999999999"]}'
 ```
 
 ---
 
-## Configurações do Grupo
+## Group Settings
 
-### Alterar Foto
+### Change Picture
 
-Define a foto do grupo.
+Sets the group picture.
 
 **Endpoint**: `POST /group/photo`
 
-**Body**:
+**Body** (URL):
 ```json
-{
-  "groupJid": "120363XXXXXXXXXX@g.us",
-  "image": "https://exemplo.com/logo.jpg"
-}
+{"groupJid": "120363XXXXXXXXXX@g.us", "image": "https://example.com/logo.jpg"}
 ```
 
-Ou com base64:
-
+Or use base64:
 ```json
-{
-  "groupJid": "120363XXXXXXXXXX@g.us",
-  "image": "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
-}
+{"groupJid": "120363XXXXXXXXXX@g.us", "image": "data:image/jpeg;base64,/9j/4AAQSkZJRg..."}
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `groupJid` | string | ✅ Sim | JID do grupo |
-| `image` | string | ✅ Sim | URL ou base64 da imagem |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `groupJid` | string | ✅ Yes | Group JID |
+| `image` | string | ✅ Yes | Image URL or base64 data |
 
-**Formatos Aceitos**: 
-- URL (http:// ou https://)
-- Base64 (data:image/jpeg;base64,... ou data:image/png;base64,...)
+Accepted formats: URL (`http://` or `https://`) and base64 (`data:image/jpeg;base64,...` or `data:image/png;base64,...`). Only admins can change the picture.
 
-**Nota**: Apenas admins podem alterar a foto.
-
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
-{
-  "message": "success",
-  "data": "abc123"
-}
+{"message": "success", "data": "abc123"}
 ```
 
-O campo `data` contém o ID da nova foto.
+The `data` field contains the new picture ID.
 
-**Exemplo cURL**:
+**cURL Examples**:
 ```bash
-# Com URL
-curl -X POST http://localhost:4000/group/photo \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "image": "https://exemplo.com/logo.jpg"
-  }'
+# Use a URL
+curl -X POST http://localhost:4000/group/photo -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us", "image": "https://example.com/logo.jpg"}'
 
-# Com base64
-curl -X POST http://localhost:4000/group/photo \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "image": "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
-  }'
+# Use base64
+curl -X POST http://localhost:4000/group/photo -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us", "image": "data:image/jpeg;base64,/9j/4AAQSkZJRg..."}'
 ```
 
 ---
 
-### Alterar Nome
+### Change Name
 
-Altera o nome do grupo.
+Changes the group name.
 
 **Endpoint**: `POST /group/name`
 
 **Body**:
 ```json
-{
-  "groupJid": "120363XXXXXXXXXX@g.us",
-  "name": "Novo Nome do Grupo"
-}
+{"groupJid": "120363XXXXXXXXXX@g.us", "name": "New Group Name"}
 ```
 
-**Parâmetros**:
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `groupJid` | string | ✅ Yes | Group JID |
+| `name` | string | ✅ Yes | New name (maximum 25 characters) |
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `groupJid` | string | ✅ Sim | JID do grupo |
-| `name` | string | ✅ Sim | Novo nome (máx 25 caracteres) |
+Only admins can change the name.
 
-**Nota**: Apenas admins podem alterar o nome.
-
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
-{
-  "message": "success"
-}
+{"message": "success"}
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
-curl -X POST http://localhost:4000/group/name \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "name": "Equipe Marketing 2025"
-  }'
+curl -X POST http://localhost:4000/group/name -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us", "name": "Marketing Team 2025"}'
 ```
 
 ---
 
-### Alterar Descrição
+### Change Description
 
-Altera a descrição do grupo.
+Changes the group description.
 
 **Endpoint**: `POST /group/description`
 
 **Body**:
 ```json
-{
-  "groupJid": "120363XXXXXXXXXX@g.us",
-  "description": "Grupo para discussões sobre marketing e estratégias de vendas."
-}
+{"groupJid": "120363XXXXXXXXXX@g.us", "description": "Group for marketing and sales strategy discussions."}
 ```
 
-**Parâmetros**:
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `groupJid` | string | ✅ Yes | Group JID |
+| `description` | string | ✅ Yes | New description (maximum 512 characters) |
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `groupJid` | string | ✅ Sim | JID do grupo |
-| `description` | string | ✅ Sim | Nova descrição (máx 512 caracteres) |
+Only admins can change the description.
 
-**Nota**: Apenas admins podem alterar a descrição.
-
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
-{
-  "message": "success"
-}
+{"message": "success"}
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
-curl -X POST http://localhost:4000/group/description \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "description": "Grupo oficial da empresa - Apenas assuntos profissionais"
-  }'
+curl -X POST http://localhost:4000/group/description -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us", "description": "Official company group - Business topics only"}'
 ```
 
 ---
 
-## Meus Grupos (Admin)
+## My Groups (Admin)
 
-Lista apenas os grupos onde você é o **proprietário/criador**.
+Lists only groups where you are the **owner/creator**.
 
 **Endpoint**: `GET /group/myall`
 
 **Headers**:
 ```
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
-{
-  "message": "success",
-  "data": [
-    {
-      "JID": "120363XXXXXXXXXX@g.us",
-      "OwnerJID": "5511999999999@s.whatsapp.net",
-      "GroupName": {
-        "Name": "Meu Grupo",
-        "NameSetAt": "2025-01-15T10:30:00Z",
-        "NameSetBy": "5511999999999@s.whatsapp.net"
-      },
-      "Participants": [...]
-    }
-  ]
-}
+{"message": "success", "data": [{"JID": "120363XXXXXXXXXX@g.us", "OwnerJID": "5511999999999@s.whatsapp.net", "GroupName": {"Name": "My Group", "NameSetAt": "2025-01-15T10:30:00Z", "NameSetBy": "5511999999999@s.whatsapp.net"}, "Participants": [...]}]}
 ```
 
-**Diferença**: 
-- `/group/list` - Todos os grupos que você participa
-- `/group/myall` - Apenas grupos que você criou (owner)
+**Difference**:
+- `/group/list` - All groups you belong to
+- `/group/myall` - Only groups you created (owner)
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
-curl -X GET http://localhost:4000/group/myall \
-  -H "apikey: SUA-CHAVE-API"
+curl -X GET http://localhost:4000/group/myall -H "apikey: YOUR-API-KEY"
 ```
 
 ---
 
-## Entrar via Link
+## Join Using a Link
 
-Entra em um grupo através de um link de convite.
+Joins a group through an invite link.
 
 **Endpoint**: `POST /group/join`
 
-**Body**:
+**Body** (code):
 ```json
-{
-  "code": "ABCDEFGHIJKLMNOP"
-}
+{"code": "ABCDEFGHIJKLMNOP"}
 ```
 
-Ou com URL completa:
-
+Or pass the full URL:
 ```json
-{
-  "code": "https://chat.whatsapp.com/ABCDEFGHIJKLMNOP"
-}
+{"code": "https://chat.whatsapp.com/ABCDEFGHIJKLMNOP"}
 ```
 
-**Parâmetros**:
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `code` | string | ✅ Yes | Invite code or full URL |
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `code` | string | ✅ Sim | Código do link ou URL completa |
+The code is the part after `https://chat.whatsapp.com/`.
 
-**Nota**: O código é a parte após `https://chat.whatsapp.com/`.
-
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
-{
-  "message": "success"
-}
+{"message": "success"}
 ```
 
-**Resposta de Erro (500)**:
+**Error Response (500)**:
 ```json
-{
-  "error": "error create group: 404 not found"
-}
+{"error": "error create group: 404 not found"}
 ```
 
-Erros comuns:
-- `404 not found` - Link inválido ou expirado
-- `403 forbidden` - Você foi banido ou removido
-- `406 not acceptable` - Grupo cheio (256 participantes)
+Common errors: `404 not found` (invalid or expired link), `403 forbidden` (you were banned or removed), `406 not acceptable` (group is full; 256 participants).
 
-**Exemplo cURL**:
+**cURL Examples**:
 ```bash
-# Com código
-curl -X POST http://localhost:4000/group/join \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "code": "ABCDEFGHIJKLMNOP"
-  }'
+# Use the code
+curl -X POST http://localhost:4000/group/join -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"code": "ABCDEFGHIJKLMNOP"}'
 
-# Com URL completa
-curl -X POST http://localhost:4000/group/join \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "code": "https://chat.whatsapp.com/ABCDEFGHIJKLMNOP"
-  }'
+# Use the full URL
+curl -X POST http://localhost:4000/group/join -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"code": "https://chat.whatsapp.com/ABCDEFGHIJKLMNOP"}'
 ```
 
 ---
 
-## Sair do Grupo
+## Leave a Group
 
-Sai de um grupo WhatsApp.
+Leaves a WhatsApp group.
 
 **Endpoint**: `POST /group/leave`
 
 **Body**:
 ```json
-{
-  "groupJid": "120363XXXXXXXXXX@g.us"
-}
+{"groupJid": "120363XXXXXXXXXX@g.us"}
 ```
 
-**Parâmetros**:
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `groupJid` | string | ✅ Yes | Group JID |
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `groupJid` | string | ✅ Sim | JID do grupo |
+If you are the only admin, the group will have no admins until another participant is promoted or the group is deleted.
 
-**Nota**: Se você for o único admin, o grupo ficará sem admins até que outro seja promovido ou o grupo seja excluído.
-
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
-{
-  "message": "success"
-}
+{"message": "success"}
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
-curl -X POST http://localhost:4000/group/leave \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us"
-  }'
+curl -X POST http://localhost:4000/group/leave -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us"}'
 ```
 
 ---
 
-## Fluxo Completo de Gerenciamento
+## Complete Management Workflows
 
-### 1. Criar e Configurar Grupo
+### 1. Create and Configure a Group
 
 ```bash
-# 1. Criar grupo
-GROUP_JID=$(curl -X POST http://localhost:4000/group/create \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupName": "Meu Grupo",
-    "participants": ["5511999999999"]
-  }' | jq -r '.data.jid')
+# 1. Create a group
+GROUP_JID=$(curl -X POST http://localhost:4000/group/create -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupName": "My Group", "participants": ["5511999999999"]}' | jq -r '.data.jid')
 
-# 2. Adicionar foto
-curl -X POST http://localhost:4000/group/photo \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d "{
-    "groupJid": "$GROUP_JID",
-    "image": "https://exemplo.com/logo.jpg"
-  }"
+# 2. Set the picture
+curl -X POST http://localhost:4000/group/photo -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d "{
+  "groupJid": "$GROUP_JID",
+  "image": "https://example.com/logo.jpg"
+}"
 
-# 3. Adicionar descrição
-curl -X POST http://localhost:4000/group/description \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d "{
-    "groupJid": "$GROUP_JID",
-    "description": "Grupo oficial da empresa"
-  }"
+# 3. Set the description
+curl -X POST http://localhost:4000/group/description -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d "{
+  "groupJid": "$GROUP_JID",
+  "description": "Official company group"
+}"
 
-# 4. Obter link de convite
-curl -X POST http://localhost:4000/group/invitelink \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d "{
-    "groupJid": "$GROUP_JID",
-    "reset": false
-  }"
+# 4. Get the invite link
+curl -X POST http://localhost:4000/group/invitelink -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d "{
+  "groupJid": "$GROUP_JID",
+  "reset": false
+}"
 ```
 
-### 2. Gerenciar Participantes
+### 2. Manage Participants
 
 ```bash
-# Adicionar novos membros
-curl -X POST http://localhost:4000/group/participant \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "action": "add",
-    "participants": ["5511888888888", "5511777777777"]
-  }'
+# Add new members
+curl -X POST http://localhost:4000/group/participant -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us", "action": "add", "participants": ["5511888888888", "5511777777777"]}'
 
-# Promover a admin
-curl -X POST http://localhost:4000/group/participant \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "action": "promote",
-    "participants": ["5511888888888"]
-  }'
+# Promote to admin
+curl -X POST http://localhost:4000/group/participant -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us", "action": "promote", "participants": ["5511888888888"]}'
 ```
 
 ---
 
-## Códigos de Erro Comuns
+## Common Error Codes
 
-| Código | Erro | Solução |
-|--------|------|---------|
-| 400 | `groupJid is required` | Forneça o JID do grupo |
-| 400 | `groupName is required` | Forneça o nome do grupo |
-| 400 | `participants are required` | Forneça array de participantes |
-| 400 | `action is required` | Especifique a ação (add/remove/promote/demote) |
-| 500 | `invalid group jid` | JID de grupo inválido (deve terminar com @g.us) |
-| 500 | `403 forbidden` | Sem permissão (não é admin) |
-| 500 | `404 not found` | Grupo não existe ou link inválido |
+| Code | Error | Solution |
+|------|-------|----------|
+| 400 | `groupJid is required` | Provide the group JID |
+| 400 | `groupName is required` | Provide the group name |
+| 400 | `participants are required` | Provide an array of participants |
+| 400 | `action is required` | Specify the action (add/remove/promote/demote) |
+| 500 | `invalid group jid` | Invalid group JID (must end with `@g.us`) |
+| 500 | `403 forbidden` | Permission denied (you are not an admin) |
+| 500 | `404 not found` | Group does not exist or the link is invalid |
 
 ---
 
-## Boas Práticas
+## Best Practices
 
-### 1. Verificar Permissões
-Sempre verifique se você é admin antes de tentar alterar configurações:
+### 1. Check Permissions
+Check whether you are an admin before changing group settings:
 ```bash
-# 1. Obter info do grupo
-INFO=$(curl -s -X POST http://localhost:4000/group/info \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{"groupJid": "120363XXXXXXXXXX@g.us"}')
+# 1. Get group information
+INFO=$(curl -s -X POST http://localhost:4000/group/info -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us"}')
 
-# 2. Verificar se você é admin
+# 2. Check whether you are an admin
 echo $INFO | jq '.data.Participants[] | select(.IsAdmin == true)'
 ```
 
-### 2. Validar Números
-Valide números antes de adicionar ao grupo:
+### 2. Validate Numbers
+Validate numbers before adding them to a group:
 ```bash
-# 1. Verificar se número existe
-curl -X POST http://localhost:4000/user/check \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{"number": ["5511999999999"]}'
+# 1. Check whether the number exists
+curl -X POST http://localhost:4000/user/check -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"number": ["5511999999999"]}'
 
-# 2. Se IsInWhatsapp=true, adicionar ao grupo
-curl -X POST http://localhost:4000/group/participant \
-  -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{
-    "groupJid": "120363XXXXXXXXXX@g.us",
-    "action": "add",
-    "participants": ["5511999999999"]
-  }'
+# 2. If IsInWhatsapp=true, add the participant
+curl -X POST http://localhost:4000/group/participant -H "Content-Type: application/json" -H "apikey: YOUR-API-KEY" -d '{"groupJid": "120363XXXXXXXXXX@g.us", "action": "add", "participants": ["5511999999999"]}'
 ```
 
-### 3. Limites do WhatsApp
-Respeite os limites do WhatsApp:
-- **256 participantes** por grupo
-- **25 caracteres** para nome do grupo
-- **512 caracteres** para descrição
-- Não adicione mais de **20 participantes de uma vez**
+### 3. WhatsApp Limits
+Observe WhatsApp limits:
+- **256 participants** per group
+- **25 characters** for the group name
+- **512 characters** for the description
+- Do not add more than **20 participants at a time**
 
-### 4. Tratamento de Falhas
-Ao criar grupo, sempre verifique o campo `failed` na resposta:
-- O campo `added` contém os participantes adicionados com sucesso
-- O campo `failed` contém os que falharam (número inválido, não tem WhatsApp, etc)
-- Se houver falhas, você pode tentar adicionar novamente após verificação
-
----
-
-## Próximos Passos
-
-- [API de Mensagens](./api-messages.md) - Enviar mensagens em grupos
-- [API de Usuários](./api-user.md) - Gerenciar contatos
-- [API de Chats](./api-chats.md) - Gerenciar conversas
-- [Visão Geral da API](./api-overview.md)
+### 4. Handle Failures
+When creating a group, always check the `failed` field:
+- `added` contains participants added successfully.
+- `failed` contains participants that could not be added (invalid number, no WhatsApp account, etc.).
+- Verify failed numbers before trying again.
 
 ---
 
-**Documentação gerada para Evolution GO v1.0**
+## Next Steps
+
+- [Messages API](./api-messages.md) - Send messages in groups
+- [Users API](./api-user.md) - Manage contacts
+- [Chats API](./api-chats.md) - Manage conversations
+- [API Overview](./api-overview.md)
+
+---
+
+**Documentation generated for Evolution GO v1.0**

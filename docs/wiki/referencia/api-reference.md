@@ -1,13 +1,13 @@
-# Referência da API
+# API Reference
 
-Referência rápida de endpoints disponíveis na API Evolution GO.
+Quick reference for the endpoints available in the Evolution GO API.
 
-## Autenticação
+## Authentication
 
-Todos os endpoints requerem header de autenticação:
+All endpoints require an authentication header:
 
 ```
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
 ## Base URL
@@ -18,167 +18,167 @@ http://localhost:4000
 
 ---
 
-## Endpoints por Categoria
+## Endpoints by Category
 
-### Instâncias (16 endpoints)
+### Instances (16 endpoints)
 
-**Gerenciamento (requer GLOBAL_API_KEY):**
-- `POST /instance/create` - Criar nova instância
-- `GET /instance/all` - Listar todas as instâncias
-- `GET /instance/info/:instanceId` - Detalhes da instância
-- `DELETE /instance/delete/:instanceId` - Remover instância
+**Management (requires GLOBAL_API_KEY):**
+- `POST /instance/create` - Create a new instance
+- `GET /instance/all` - List all instances
+- `GET /instance/info/:instanceId` - Get instance details
+- `DELETE /instance/delete/:instanceId` - Remove an instance
 
-**Operações (requer token da instância):**
-- `POST /instance/connect` - Iniciar conexão
-- `GET /instance/status` - Status de conexão
-- `GET /instance/qr` - Obter QR Code
-- `POST /instance/pair` - Parear com código
-- `POST /instance/disconnect` - Desconectar
-- `POST /instance/reconnect` - Reconectar
-- `DELETE /instance/logout` - Fazer logout
+**Operations (requires the instance token):**
+- `POST /instance/connect` - Start a connection
+- `GET /instance/status` - Get connection status
+- `GET /instance/qr` - Get the QR code
+- `POST /instance/pair` - Pair using a code
+- `POST /instance/disconnect` - Disconnect
+- `POST /instance/reconnect` - Reconnect
+- `DELETE /instance/logout` - Log out
 
-**Documentação completa:** [API de Instâncias](../guias-api/api-instances.md)
+**Full documentation:** [Instances API](../guias-api/api-instances.md)
 
 ---
 
-### Mensagens (16 endpoints)
+### Messages (16 endpoints)
 
-**Envio:**
-- `POST /send/text` - Mensagem de texto
-- `POST /send/media` - Mídia (imagem/vídeo/áudio/documento)
-- `POST /send/link` - Link com preview
-- `POST /send/location` - Localização
-- `POST /send/contact` - Contato
-- `POST /send/poll` - Enquete
+**Sending:**
+- `POST /send/text` - Text message
+- `POST /send/media` - Media (image/video/audio/document)
+- `POST /send/link` - Link with preview
+- `POST /send/location` - Location
+- `POST /send/contact` - Contact
+- `POST /send/poll` - Poll
 - `POST /send/sticker` - Sticker
-- `POST /send/button` - Botões interativos
-- `POST /send/list` - Lista de opções
+- `POST /send/button` - Interactive buttons
+- `POST /send/list` - List of options
 
-**Operações:**
-- `POST /message/react` - Reagir à mensagem
-- `POST /message/markread` - Marcar como lida
-- `POST /message/edit` - Editar mensagem
-- `POST /message/delete` - Deletar mensagem
-- `POST /message/presence` - Status de presença (digitando/gravando)
-- `POST /message/downloadmedia` - Download de mídia
-- `POST /message/status` - Status de entrega/leitura
+**Operations:**
+- `POST /message/react` - React to a message
+- `POST /message/markread` - Mark as read
+- `POST /message/edit` - Edit a message
+- `POST /message/delete` - Delete a message
+- `POST /message/presence` - Presence status (typing/recording)
+- `POST /message/downloadmedia` - Download media
+- `POST /message/status` - Delivery/read status
 
-**Documentação completa:** [API de Mensagens](../guias-api/api-messages.md)
-
----
-
-### Usuários (13 endpoints)
-
-- `POST /user/info` - Informações do usuário
-- `POST /user/check` - Verificar número no WhatsApp
-- `POST /user/avatar` - Obter avatar
-- `GET /user/contacts` - Listar contatos
-- `GET /user/privacy` - Configurações de privacidade
-- `POST /user/privacy` - Atualizar privacidade
-- `POST /user/block` - Bloquear contato
-- `POST /user/unblock` - Desbloquear contato
-- `GET /user/blocklist` - Lista de bloqueados
-- `POST /user/profilePicture` - Atualizar foto de perfil
-- `POST /user/profileName` - Atualizar nome
-- `POST /user/profileStatus` - Atualizar status/recado
-
-**Documentação completa:** [API de Usuários](../guias-api/api-user.md)
+**Full documentation:** [Messages API](../guias-api/api-messages.md)
 
 ---
 
-### Grupos (11 endpoints)
+### Users (13 endpoints)
 
-- `GET /group/list` - Listar grupos
-- `POST /group/create` - Criar grupo
-- `POST /group/info` - Informações do grupo
-- `POST /group/participant` - Gerenciar participantes
-- `POST /group/photo` - Atualizar foto
-- `POST /group/name` - Atualizar nome
-- `POST /group/description` - Atualizar descrição
-- `POST /group/invitelink` - Gerar link de convite
-- `POST /group/join` - Entrar via link
-- `POST /group/leave` - Sair do grupo
-- `GET /group/myall` - Grupos do usuário
+- `POST /user/info` - User information
+- `POST /user/check` - Check whether a number is on WhatsApp
+- `POST /user/avatar` - Get avatar
+- `GET /user/contacts` - List contacts
+- `GET /user/privacy` - Privacy settings
+- `POST /user/privacy` - Update privacy settings
+- `POST /user/block` - Block a contact
+- `POST /user/unblock` - Unblock a contact
+- `GET /user/blocklist` - Block list
+- `POST /user/profilePicture` - Update profile picture
+- `POST /user/profileName` - Update name
+- `POST /user/profileStatus` - Update status/about
 
-**Documentação completa:** [API de Grupos](../guias-api/api-groups.md)
+**Full documentation:** [Users API](../guias-api/api-user.md)
+
+---
+
+### Groups (11 endpoints)
+
+- `GET /group/list` - List groups
+- `POST /group/create` - Create a group
+- `POST /group/info` - Get group information
+- `POST /group/participant` - Manage participants
+- `POST /group/photo` - Update photo
+- `POST /group/name` - Update name
+- `POST /group/description` - Update description
+- `POST /group/invitelink` - Generate an invite link
+- `POST /group/join` - Join using a link
+- `POST /group/leave` - Leave a group
+- `GET /group/myall` - List the user's groups
+
+**Full documentation:** [Groups API](../guias-api/api-groups.md)
 
 ---
 
 ### Chats (7 endpoints)
 
-- `POST /chat/pin` - Fixar conversa
-- `POST /chat/unpin` - Desfixar conversa
-- `POST /chat/archive` - Arquivar
-- `POST /chat/unarchive` - Desarquivar
-- `POST /chat/mute` - Silenciar
-- `POST /chat/unmute` - Reativar notificações
-- `POST /chat/history-sync` - Sincronizar histórico
+- `POST /chat/pin` - Pin a conversation
+- `POST /chat/unpin` - Unpin a conversation
+- `POST /chat/archive` - Archive
+- `POST /chat/unarchive` - Unarchive
+- `POST /chat/mute` - Mute
+- `POST /chat/unmute` - Unmute
+- `POST /chat/history-sync` - Sync history
 
-**Documentação completa:** [API de Chats](../guias-api/api-chats.md)
+**Full documentation:** [Chats API](../guias-api/api-chats.md)
 
 ---
 
 ### Labels (6 endpoints)
 
-- `POST /label/chat` - Adicionar label ao chat
-- `POST /label/message` - Adicionar label à mensagem
-- `POST /label/edit` - Editar label
-- `GET /label/list` - Listar labels
-- `POST /unlabel/chat` - Remover label do chat
-- `POST /unlabel/message` - Remover label da mensagem
+- `POST /label/chat` - Add a label to a chat
+- `POST /label/message` - Add a label to a message
+- `POST /label/edit` - Edit a label
+- `GET /label/list` - List labels
+- `POST /unlabel/chat` - Remove a label from a chat
+- `POST /unlabel/message` - Remove a label from a message
 
-**Documentação completa:** [API de Labels](../guias-api/api-labels.md)
+**Full documentation:** [Labels API](../guias-api/api-labels.md)
 
 ---
 
-### Comunidades (3 endpoints)
+### Communities (3 endpoints)
 
-- `POST /community/create` - Criar comunidade
-- `POST /community/add` - Adicionar grupo
-- `POST /community/remove` - Remover grupo
+- `POST /community/create` - Create a community
+- `POST /community/add` - Add a group
+- `POST /community/remove` - Remove a group
 
-**Documentação completa:** [API de Comunidades](../guias-api/api-community.md)
+**Full documentation:** [Communities API](../guias-api/api-community.md)
 
 ---
 
 ### Newsletters (6 endpoints)
 
-- `POST /newsletter/create` - Criar newsletter/canal
-- `GET /newsletter/list` - Listar newsletters
-- `POST /newsletter/info` - Informações da newsletter
-- `POST /newsletter/link` - Gerar link de convite
-- `POST /newsletter/subscribe` - Inscrever-se
-- `POST /newsletter/messages` - Listar mensagens
+- `POST /newsletter/create` - Create a newsletter/channel
+- `GET /newsletter/list` - List newsletters
+- `POST /newsletter/info` - Get newsletter information
+- `POST /newsletter/link` - Generate an invite link
+- `POST /newsletter/subscribe` - Subscribe
+- `POST /newsletter/messages` - List messages
 
-**Documentação completa:** [API de Newsletters](../guias-api/api-newsletter.md)
-
----
-
-### Chamadas (1 endpoint)
-
-- `POST /call/reject` - Rejeitar chamada recebida
-
-**Documentação completa:** [API de Chamadas](../guias-api/api-call.md)
+**Full documentation:** [Newsletters API](../guias-api/api-newsletter.md)
 
 ---
 
-## Recursos Adicionais
+### Calls (1 endpoint)
 
-### Documentação Interativa
+- `POST /call/reject` - Reject an incoming call
 
-- **Swagger UI**: http://localhost:4000/swagger/index.html (quando servidor estiver rodando)
-- Teste endpoints diretamente no navegador
-- Visualize payloads de request/response
-- Documentação completa com exemplos
-
-### Guias de API
-
-- [Visão Geral da API](../guias-api/api-overview.md)
-- [Autenticação](../conceitos-core/authentication.md)
-- [Sistema de Eventos](../recursos-avancados/events-system.md)
+**Full documentation:** [Calls API](../guias-api/api-call.md)
 
 ---
 
-**Total de endpoints disponíveis: 79**
+## Additional Resources
 
-**Documentação Evolution GO v1.0**
+### Interactive Documentation
+
+- **Swagger UI**: http://localhost:4000/swagger/index.html (when the server is running)
+- Test endpoints directly in your browser
+- View request and response payloads
+- Full documentation with examples
+
+### API Guides
+
+- [API Overview](../guias-api/api-overview.md)
+- [Authentication](../conceitos-core/authentication.md)
+- [Events System](../recursos-avancados/events-system.md)
+
+---
+
+**Total available endpoints: 79**
+
+**Evolution GO Documentation v1.0**

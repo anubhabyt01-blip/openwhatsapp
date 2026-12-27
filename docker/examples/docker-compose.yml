@@ -8,19 +8,19 @@ services:
     ports:
       - "4000:4000"
     environment:
-      # Servidor
+      # Server
       SERVER_PORT: 4000
       CLIENT_NAME: "evolution"
 
-      # Segurança (OBRIGATÓRIO)
-      GLOBAL_API_KEY: "sua-chave-api-segura-aqui"
+      # Security (REQUIRED)
+      GLOBAL_API_KEY: "your-secure-api-key-here"
 
-      # Banco de Dados PostgreSQL (RECOMENDADO)
+      # PostgreSQL Database (RECOMMENDED)
       POSTGRES_AUTH_DB: "postgresql://postgres:postgres@postgres:5432/evogo_auth?sslmode=disable"
       POSTGRES_USERS_DB: "postgresql://postgres:postgres@postgres:5432/evogo_users?sslmode=disable"
       DATABASE_SAVE_MESSAGES: "false"
 
-      # Logs e Debug
+      # Logs and Debug
       WADEBUG: "INFO"
       LOGTYPE: "console"
       LOG_DIRECTORY: "/app/logs"
@@ -29,24 +29,24 @@ services:
       LOG_MAX_AGE: "30"
       LOG_COMPRESS: "true"
 
-      # Conexão
+      # Connection
       CONNECT_ON_STARTUP: "false"
       WEBHOOK_FILES: "true"
 
-      # Sistema
+      # System
       OS_NAME: "Linux"
 
-      # Eventos (Opcionais)
+      # Events (Optional)
       WEBHOOK_URL: ""
       AMQP_URL: ""
       AMQP_GLOBAL_ENABLED: "false"
       NATS_URL: ""
       NATS_GLOBAL_ENABLED: "false"
 
-      # Armazenamento de Mídia (Opcional)
+      # Media Storage (Optional)
       MINIO_ENABLED: "false"
 
-      # Proxy (Opcional)
+      # Proxy (Optional)
       PROXY_HOST: ""
       PROXY_PORT: ""
       PROXY_USERNAME: ""

@@ -91,7 +91,7 @@ func (p *rabbitMQProducer) reconnect() error {
 
 	var err error
 	for i := 0; i < 3; i++ {
-		logger.LogInfo("Tentando reconectar ao RabbitMQ (tentativa %d/3)", i+1)
+		logger.LogInfo("Attempting to reconnect to RabbitMQ (attempt %d/3)", i+1)
 
 		// Create connection with heartbeat to prevent timeouts
 		config := amqp.Config{
@@ -101,19 +101,19 @@ func (p *rabbitMQProducer) reconnect() error {
 
 		p.conn, err = amqp.DialConfig(p.connStr, config)
 		if err == nil {
-			logger.LogInfo("Reconectado com sucesso ao RabbitMQ com heartbeat de 30s")
+			logger.LogInfo("Successfully reconnected to RabbitMQ with a 30s heartbeat")
 
 			// Set up connection close notification
 			go p.handleConnectionClose()
 			return nil
 		}
 
-		logger.LogError("Falha na tentativa %d/3 de reconexão: %v", i+1, err)
+		logger.LogError("Reconnection attempt %d/3 failed: %v", i+1, err)
 		if i < 2 { // Don't sleep on the last attempt
 			time.Sleep(time.Second * 2)
 		}
 	}
-	return fmt.Errorf("falha ao reconectar após 3 tentativas: %v", err)
+	return fmt.Errorf("failed to reconnect after 3 attempts: %v", err)
 }
 
 func (p *rabbitMQProducer) ensureConnection() error {
@@ -139,23 +139,23 @@ func (p *rabbitMQProducer) publishWithRetry(
 			amqp.Publishing{
 				ContentType:  "application/json",
 				Body:         payload,
-				DeliveryMode: amqp.Persistent, // Garante persistência da mensagem
+				DeliveryMode: amqp.Persistent, // Ensure message persistence
 			})
 
 		if err == nil {
 			return nil
 		}
 
-		logger.LogWarn("[%s] Falha ao publicar mensagem (tentativa %d/%d): %v",
+		logger.LogWarn("[%s] Failed to publish message (attempt %d/%d): %v",
 			userID, i+1, p.maxRetries, err)
 
-		// Se o erro for de conexão, tenta reconectar
+		// If the error is a connection error, try to reconnect
 		if err.Error() == "Exception (504) Reason: \"channel/connection is not open\"" {
 			if err := p.ensureConnection(); err != nil {
 				continue
 			}
 
-			// Cria novo canal após reconexão
+			// Create a new channel after reconnecting
 			channel, err = p.conn.Channel()
 			if err != nil {
 				continue
@@ -181,23 +181,23 @@ func (p *rabbitMQProducer) Produce(
 
 	if err := p.ensureConnection(); err != nil {
 		p.loggerWrapper.GetLogger(userID).LogError("[%s] Failed to ensure RabbitMQ connection: %v", userID, err)
-		return fmt.Errorf("falha ao garantir conexão: %v", err)
+		return fmt.Errorf("failed to ensure connection: %v", err)
 	}
 
 	channel, err := p.conn.Channel()
 	if err != nil {
-		return fmt.Errorf("falha ao abrir canal: %v", err)
+		return fmt.Errorf("failed to open channel: %v", err)
 	}
 	defer channel.Close()
 
-	// Configura confirmação de publicação
+	// Configure publisher confirms
 	if err := channel.Confirm(false); err != nil {
-		return fmt.Errorf("falha ao configurar confirms do canal: %v", err)
+		return fmt.Errorf("failed to configure channel confirms: %v", err)
 	}
 
 	args := amqp.Table{
 		"x-queue-type": "quorum",
-		"x-ha-policy":  "all", // Alta disponibilidade
+		"x-ha-policy":  "all", // High availability
 	}
 
 	if rabbitmqEnable == "global" || rabbitmqEnable == "enabled" {
@@ -210,21 +210,21 @@ func (p *rabbitMQProducer) Produce(
 			args,      // arguments
 		)
 		if err != nil {
-			return fmt.Errorf("falha ao declarar fila %s: %v", queueName, err)
+			return fmt.Errorf("failed to declare queue %s: %v", queueName, err)
 		}
 
 		err = p.publishWithRetry(channel, queueName, payload, userID)
 		if err != nil {
-			return fmt.Errorf("falha ao publicar mensagem após todas as tentativas: %v", err)
+			return fmt.Errorf("failed to publish message after all attempts: %v", err)
 		}
 
-		p.loggerWrapper.GetLogger(userID).LogInfo("[%s] Mensagem publicada com sucesso na fila: %s", userID, queueName)
+		p.loggerWrapper.GetLogger(userID).LogInfo("[%s] Message successfully published to queue: %s", userID, queueName)
 	}
 
 	return nil
 }
 
-// CreateGlobalQueues cria todas as filas globais no startup da aplicação
+// CreateGlobalQueues creates all global queues during application startup
 func (p *rabbitMQProducer) CreateGlobalQueues() error {
 	if !p.amqpGlobalEnabled {
 		return nil
@@ -244,16 +244,16 @@ func (p *rabbitMQProducer) CreateGlobalQueues() error {
 
 	args := amqp.Table{
 		"x-queue-type": "quorum",
-		"x-ha-policy":  "all", // Alta disponibilidade
+		"x-ha-policy":  "all", // High availability
 	}
 
 	createdQueues := 0
 
-	// AMQP_SPECIFIC_EVENTS tem prioridade sobre AMQP_GLOBAL_EVENTS
+	// AMQP_SPECIFIC_EVENTS takes priority over AMQP_GLOBAL_EVENTS
 	if len(p.amqpSpecificEvents) > 0 {
 		p.loggerWrapper.GetLogger("system").LogInfo("Using AMQP_SPECIFIC_EVENTS (priority over AMQP_GLOBAL_EVENTS)")
 
-		// Cria filas diretas para eventos específicos
+		// Create direct queues for specific events
 		for _, eventName := range p.amqpSpecificEvents {
 			queueName := strings.ToLower(eventName)
 
@@ -275,7 +275,7 @@ func (p *rabbitMQProducer) CreateGlobalQueues() error {
 	} else {
 		p.loggerWrapper.GetLogger("system").LogInfo("Using AMQP_GLOBAL_EVENTS (fallback mode)")
 
-		// Mapeia eventos globais para os eventos originais que precisam de filas (modo antigo)
+		// Map global events to the original events that need queues (legacy mode)
 		eventMap := map[string][]string{
 			"MESSAGE":       {"message"},
 			"SEND_MESSAGE":  {"sendmessage"},

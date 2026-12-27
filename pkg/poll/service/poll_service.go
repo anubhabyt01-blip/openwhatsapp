@@ -14,12 +14,12 @@ import (
 	"go.mau.fi/whatsmeow/types"
 )
 
-// PollService define a interface para gerenciamento de votos de enquetes
+// PollService defines the interface for managing poll votes
 type PollService interface {
-	// SavePollVote salva um voto de enquete no banco de dados
+	// SavePollVote saves a poll vote to the database
 	SavePollVote(ctx context.Context, vote *model.PollVote) error
 
-	// GetPollResults retorna os resultados de uma enquete
+	// GetPollResults returns the results of a poll
 	GetPollResults(ctx context.Context, pollMessageID string, instanceID string) (*model.PollResults, error)
 }
 
@@ -28,14 +28,14 @@ type pollService struct {
 	loggerWrapper *logger_wrapper.LoggerManager
 }
 
-// NewPollService cria uma nova instância do serviço de polls
+// NewPollService creates a new instance of the poll service
 func NewPollService(db *sql.DB, loggerWrapper *logger_wrapper.LoggerManager) PollService {
 	service := &pollService{
 		db:            db,
 		loggerWrapper: loggerWrapper,
 	}
 
-	// Auto-migration: criar tabela se não existir
+	// Auto-migration: create the table if it does not exist
 	if err := service.autoMigrate(); err != nil {
 		loggerWrapper.GetLogger("poll-service").LogError("[POLL] Auto-migration failed: %v", err)
 	}
@@ -43,7 +43,7 @@ func NewPollService(db *sql.DB, loggerWrapper *logger_wrapper.LoggerManager) Pol
 	return service
 }
 
-// autoMigrate cria a tabela poll_votes se não existir
+// autoMigrate creates the poll_votes table if it does not exist
 func (s *pollService) autoMigrate() error {
 	createTableSQL := `
 		CREATE TABLE IF NOT EXISTS poll_votes (
@@ -79,23 +79,23 @@ func (s *pollService) autoMigrate() error {
 	return nil
 }
 
-// SavePollVote salva um voto de enquete no banco de dados (NÃO-INVASIVO)
+// SavePollVote saves a poll vote to the database (NON-INVASIVE)
 func (s *pollService) SavePollVote(ctx context.Context, vote *model.PollVote) error {
-	// Log seguro - não expõe dados sensíveis
+	// Safe logging; does not expose sensitive data
 	s.loggerWrapper.GetLogger("poll-service").LogInfo("[POLL] Saving vote for poll %s from %s", vote.PollMessageID, vote.VoterJid)
 
-	// Extrair telefone do JID de forma segura
+	// Safely extract the phone number from the JID
 	if vote.VoterPhone == "" && strings.Contains(vote.VoterJid, "@") {
 		phone := strings.Split(vote.VoterJid, "@")[0]
 		vote.VoterPhone = phone
 	}
 
-	// Garantir ID único
+	// Ensure a unique ID
 	if vote.ID == "" {
 		vote.ID = uuid.New().String()
 	}
 
-	// Query INSERT com ON CONFLICT para evitar duplicatas (SEGURO)
+	// INSERT query with ON CONFLICT to avoid duplicates (SAFE)
 	query := `
 		INSERT INTO poll_votes (
 			id, company_id, instance_id, poll_message_id, poll_chat_jid,
@@ -137,7 +137,7 @@ func (s *pollService) SavePollVote(ctx context.Context, vote *model.PollVote) er
 	return nil
 }
 
-// GetPollResults retorna os resultados agregados de uma enquete
+// GetPollResults returns the aggregated results of a poll
 func (s *pollService) GetPollResults(ctx context.Context, pollMessageID string, instanceID string) (*model.PollResults, error) {
 	s.loggerWrapper.GetLogger("poll-service").LogInfo("[POLL] Fetching results for poll %s", pollMessageID)
 
@@ -184,10 +184,10 @@ func (s *pollService) GetPollResults(ctx context.Context, pollMessageID string, 
 			continue
 		}
 
-		// Converter array do PostgreSQL para []string
+		// Convert the PostgreSQL array to []string
 		vote.SelectedOptions = postgresArrayToStringSlice(selectedOptionsStr)
 
-		// Contar opções
+		// Count options
 		for _, option := range vote.SelectedOptions {
 			optionCounts[option]++
 		}
@@ -200,7 +200,7 @@ func (s *pollService) GetPollResults(ctx context.Context, pollMessageID string, 
 		return nil, fmt.Errorf("error iterating votes: %w", err)
 	}
 
-	// Verificar se há votos antes de construir resultado
+	// Check for votes before building the result
 	if len(votes) == 0 {
 		s.loggerWrapper.GetLogger("poll-service").LogInfo("[POLL] No votes found for poll %s", pollMessageID)
 		return &model.PollResults{
@@ -213,7 +213,7 @@ func (s *pollService) GetPollResults(ctx context.Context, pollMessageID string, 
 		}, nil
 	}
 
-	// Construir informações dos votantes
+	// Build voter information
 	voters := make([]model.VoterInfo, len(votes))
 	for i, vote := range votes {
 		voters[i] = model.VoterInfo{
@@ -238,7 +238,7 @@ func (s *pollService) GetPollResults(ctx context.Context, pollMessageID string, 
 	return results, nil
 }
 
-// Helper para converter []string em formato PostgreSQL array
+// Helper to convert []string to PostgreSQL array format
 func stringArrayToPostgresArray(arr []string) string {
 	if len(arr) == 0 {
 		return "{}"
@@ -246,7 +246,7 @@ func stringArrayToPostgresArray(arr []string) string {
 	return fmt.Sprintf("{%s}", strings.Join(arr, ","))
 }
 
-// Helper para converter array PostgreSQL de volta para []string
+// Helper to convert a PostgreSQL array back to []string
 func postgresArrayToStringSlice(s string) []string {
 	// Remove { e }
 	s = strings.TrimPrefix(s, "{")
@@ -259,8 +259,8 @@ func postgresArrayToStringSlice(s string) []string {
 	return strings.Split(s, ",")
 }
 
-// BuildPollVoteFromEvent constrói um model.PollVote a partir de eventos do WhatsApp (HELPER SEGURO)
-// NOTA: Espera que voteInfo já tenha passado pelo JID swap (Sender = número real)
+// BuildPollVoteFromEvent builds a model.PollVote from WhatsApp events (SAFE HELPER)
+// NOTE: Expects voteInfo to have already undergone the JID swap (Sender = real number)
 func BuildPollVoteFromEvent(
 	pollInfo *types.MessageInfo,
 	voteInfo *types.MessageInfo,
@@ -268,15 +268,15 @@ func BuildPollVoteFromEvent(
 	companyID string,
 	instanceID string,
 ) *model.PollVote {
-	// Extrair opções selecionadas (hashes SHA-256)
+	// Extract selected options (SHA-256 hashes)
 	selectedOptions := make([]string, len(decryptedVote.SelectedOptions))
 	for i, option := range decryptedVote.SelectedOptions {
-		selectedOptions[i] = fmt.Sprintf("%x", option) // Converte bytes para hex
+		selectedOptions[i] = fmt.Sprintf("%x", option) // Convert bytes to hex
 	}
 
-	// Extrair telefone do votante
-	// NOTA: O JID swap já foi feito antes de chegar aqui!
-	// Se havia LID+WhatsApp, o Sender JÁ É o número real (@s.whatsapp.net) e SenderAlt é o LID
+	// Extract the voter’s phone number
+	// NOTE: The JID swap has already been performed before reaching this point!
+	// If LID+WhatsApp was present, Sender IS the real number (@s.whatsapp.net) and SenderAlt is the LID
 	voterPhone := voteInfo.Sender.User
 	voterJid := voteInfo.Sender.String()
 

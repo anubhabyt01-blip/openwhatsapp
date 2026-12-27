@@ -257,7 +257,7 @@ func CreateSocks5Proxy(socks5Host, socks5Port, user, password string) (proxy.Dia
 	// return func(req *http.Request) (*url.URL, error) {
 	// 	host := req.URL.Host
 	// 	if !strings.Contains(host, ":") {
-	// 		host = fmt.Sprintf("%s:443", host) // Adiciona porta padrão 443 se não especificada
+	// 		host = fmt.Sprintf("%s:443", host) // Add the default port 443 if not specified
 	// 	}
 	// 	conn, err := dialer.Dial("tcp", host)
 	// 	if err != nil {

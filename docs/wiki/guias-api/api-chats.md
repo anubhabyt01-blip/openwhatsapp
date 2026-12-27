@@ -1,29 +1,29 @@
-# API de Chats
+# Chats API
 
-Documentação completa dos endpoints para gerenciar conversas (pin, arquivo, mute).
+Complete documentation for managing conversations (pin, archive, and mute).
 
-## 📋 Índice
+## Table of Contents
 
-- [Fixar Conversa](#fixar-conversa)
-- [Desfixar Conversa](#desfixar-conversa)
-- [Arquivar Conversa](#arquivar-conversa)
-- [Desarquivar Conversa](#desarquivar-conversa)
-- [Silenciar Conversa](#silenciar-conversa)
-- [Dessilenciar Conversa](#dessilenciar-conversa)
-- [Sincronizar Histórico](#sincronizar-histórico)
+- [Pin a Chat](#pin-a-chat)
+- [Unpin a Chat](#unpin-a-chat)
+- [Archive a Chat](#archive-a-chat)
+- [Unarchive a Chat](#unarchive-a-chat)
+- [Mute a Chat](#mute-a-chat)
+- [Unmute a Chat](#unmute-a-chat)
+- [Sync Chat History](#sync-chat-history)
 
 ---
 
-## Fixar Conversa
+## Pin a Chat
 
-Fixa uma conversa no topo da lista de chats.
+Pins a conversation to the top of the chat list.
 
 **Endpoint**: `POST /chat/pin`
 
 **Headers**:
 ```
 Content-Type: application/json
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
 **Body**:
@@ -33,13 +33,13 @@ apikey: SUA-CHAVE-API
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `chat` | string | ✅ Sim | JID do chat (individual ou grupo) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `chat` | string | ✅ Yes | Chat JID (individual or group) |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -49,20 +49,20 @@ apikey: SUA-CHAVE-API
 }
 ```
 
-**Exemplo cURL**:
+**cURL Examples**:
 ```bash
-# Fixar chat individual
+# Pin an individual chat
 curl -X POST http://localhost:4000/chat/pin \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "chat": "5511999999999@s.whatsapp.net"
   }'
 
-# Fixar grupo
+# Pin a group
 curl -X POST http://localhost:4000/chat/pin \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "chat": "120363XXXXXXXXXX@g.us"
   }'
@@ -70,9 +70,9 @@ curl -X POST http://localhost:4000/chat/pin \
 
 ---
 
-## Desfixar Conversa
+## Unpin a Chat
 
-Remove a fixação de uma conversa.
+Removes the pin from a conversation.
 
 **Endpoint**: `POST /chat/unpin`
 
@@ -83,13 +83,13 @@ Remove a fixação de uma conversa.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `chat` | string | ✅ Sim | JID do chat |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `chat` | string | ✅ Yes | Chat JID |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -99,11 +99,11 @@ Remove a fixação de uma conversa.
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/chat/unpin \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "chat": "5511999999999@s.whatsapp.net"
   }'
@@ -111,9 +111,9 @@ curl -X POST http://localhost:4000/chat/unpin \
 
 ---
 
-## Arquivar Conversa
+## Archive a Chat
 
-Move uma conversa para o arquivo.
+Moves a conversation to the archive.
 
 **Endpoint**: `POST /chat/archive`
 
@@ -124,15 +124,15 @@ Move uma conversa para o arquivo.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `chat` | string | ✅ Sim | JID do chat |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `chat` | string | ✅ Yes | Chat JID |
 
-**Nota**: Conversas arquivadas não aparecem na lista principal, mas ainda recebem mensagens.
+**Note**: Archived conversations do not appear in the main list, but they still receive messages.
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -142,11 +142,11 @@ Move uma conversa para o arquivo.
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/chat/archive \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "chat": "5511999999999@s.whatsapp.net"
   }'
@@ -154,9 +154,9 @@ curl -X POST http://localhost:4000/chat/archive \
 
 ---
 
-## Desarquivar Conversa
+## Unarchive a Chat
 
-Restaura uma conversa arquivada para a lista principal.
+Returns an archived conversation to the main list.
 
 **Endpoint**: `POST /chat/unarchive`
 
@@ -167,13 +167,13 @@ Restaura uma conversa arquivada para a lista principal.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `chat` | string | ✅ Sim | JID do chat |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `chat` | string | ✅ Yes | Chat JID |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -183,11 +183,11 @@ Restaura uma conversa arquivada para a lista principal.
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/chat/unarchive \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "chat": "5511999999999@s.whatsapp.net"
   }'
@@ -195,9 +195,9 @@ curl -X POST http://localhost:4000/chat/unarchive \
 
 ---
 
-## Silenciar Conversa
+## Mute a Chat
 
-Silencia notificações de uma conversa por 1 hora.
+Mutes notifications for a conversation for 1 hour.
 
 **Endpoint**: `POST /chat/mute`
 
@@ -208,15 +208,15 @@ Silencia notificações de uma conversa por 1 hora.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `chat` | string | ✅ Sim | JID do chat |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `chat` | string | ✅ Yes | Chat JID |
 
-**Nota**: O silenciamento é fixo por **1 hora** (hard-coded no código: `1*time.Hour`). Para silenciar permanentemente, use o aplicativo WhatsApp.
+**Note**: Muting is fixed at **1 hour** (hard-coded in the code as `1*time.Hour`). To mute indefinitely, use the WhatsApp app.
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -226,11 +226,11 @@ Silencia notificações de uma conversa por 1 hora.
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/chat/mute \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "chat": "5511999999999@s.whatsapp.net"
   }'
@@ -238,9 +238,9 @@ curl -X POST http://localhost:4000/chat/mute \
 
 ---
 
-## Dessilenciar Conversa
+## Unmute a Chat
 
-Remove o silenciamento de uma conversa.
+Removes the mute from a conversation.
 
 **Endpoint**: `POST /chat/unmute`
 
@@ -251,13 +251,13 @@ Remove o silenciamento de uma conversa.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `chat` | string | ✅ Sim | JID do chat |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `chat` | string | ✅ Yes | Chat JID |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -267,11 +267,11 @@ Remove o silenciamento de uma conversa.
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/chat/unmute \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "chat": "5511999999999@s.whatsapp.net"
   }'
@@ -279,9 +279,9 @@ curl -X POST http://localhost:4000/chat/unmute \
 
 ---
 
-## Sincronizar Histórico
+## Sync Chat History
 
-Solicita sincronização de histórico de mensagens antigas (WhatsApp Multi-Device).
+Requests synchronization of older message history (WhatsApp Multi-Device).
 
 **Endpoint**: `POST /chat/history-sync`
 
@@ -299,21 +299,21 @@ Solicita sincronização de histórico de mensagens antigas (WhatsApp Multi-Devi
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `messageInfo` | object | ✅ Sim | Informações da mensagem de referência |
-| `messageInfo.Chat` | string | ✅ Sim | JID do chat |
-| `messageInfo.IsFromMe` | bool | ✅ Sim | Se a mensagem foi enviada por você |
-| `messageInfo.IsGroup` | bool | ✅ Sim | Se é um grupo |
-| `messageInfo.ID` | string | ✅ Sim | ID da mensagem de referência |
-| `messageInfo.Timestamp` | string | ✅ Sim | Timestamp da mensagem |
-| `count` | int | ✅ Sim | Número de mensagens para sincronizar |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `messageInfo` | object | ✅ Yes | Information about the reference message |
+| `messageInfo.Chat` | string | ✅ Yes | Chat JID |
+| `messageInfo.IsFromMe` | bool | ✅ Yes | Whether you sent the message |
+| `messageInfo.IsGroup` | bool | ✅ Yes | Whether this is a group |
+| `messageInfo.ID` | string | ✅ Yes | Reference message ID |
+| `messageInfo.Timestamp` | string | ✅ Yes | Message timestamp |
+| `count` | int | ✅ Yes | Number of messages to sync |
 
-**Nota**: Este endpoint é usado para sincronizar mensagens antigas do histórico do WhatsApp Multi-Device. Requer uma mensagem de referência válida.
+**Note**: This endpoint syncs older messages from WhatsApp Multi-Device history. A valid reference message is required.
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -325,11 +325,11 @@ Solicita sincronização de histórico de mensagens antigas (WhatsApp Multi-Devi
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/chat/history-sync \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "messageInfo": {
       "Chat": "5511999999999@s.whatsapp.net",
@@ -344,124 +344,124 @@ curl -X POST http://localhost:4000/chat/history-sync \
 
 ---
 
-## Fluxos de Uso Comuns
+## Common Workflows
 
-### Organizar Conversas Prioritárias
+### Organize Priority Conversations
 
 ```bash
-# 1. Fixar conversas importantes
+# 1. Pin important conversations
 curl -X POST http://localhost:4000/chat/pin \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{"chat": "5511999999999@s.whatsapp.net"}'
 
-# 2. Arquivar conversas antigas
+# 2. Archive old conversations
 curl -X POST http://localhost:4000/chat/archive \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{"chat": "5511888888888@s.whatsapp.net"}'
 ```
 
-### Gerenciar Notificações
+### Manage Notifications
 
 ```bash
-# Silenciar grupo temporariamente (1 hora)
+# Temporarily mute a group (1 hour)
 curl -X POST http://localhost:4000/chat/mute \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{"chat": "120363XXXXXXXXXX@g.us"}'
 
-# Reativar notificações
+# Turn notifications back on
 curl -X POST http://localhost:4000/chat/unmute \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{"chat": "120363XXXXXXXXXX@g.us"}'
 ```
 
-### Limpar Lista de Chats
+### Clear the Chat List
 
 ```bash
-# Arquivar múltiplas conversas
+# Archive multiple conversations
 CHATS=("5511111111111@s.whatsapp.net" "5511222222222@s.whatsapp.net" "5511333333333@s.whatsapp.net")
 
 for chat in "\${CHATS[@]}"; do
   curl -X POST http://localhost:4000/chat/archive \
     -H "Content-Type: application/json" \
-    -H "apikey: SUA-CHAVE-API" \
+    -H "apikey: YOUR-API-KEY" \
     -d "{"chat": "$chat"}"
 done
 ```
 
 ---
 
-## Códigos de Erro Comuns
+## Common Error Codes
 
-| Código | Erro | Solução |
-|--------|------|---------|
-| 400 | `chat is required` | Forneça o campo `chat` |
-| 500 | `instance not found` | Instância não conectada |
-| 500 | `invalid phone number` | JID inválido (formato incorreto) |
-
----
-
-## Boas Práticas
-
-### 1. Validar JID
-Sempre use JIDs no formato correto:
-- Chat individual: `5511999999999@s.whatsapp.net`
-- Grupo: `120363XXXXXXXXXX@g.us`
-
-### 2. Gerenciar Estado
-Mantenha controle do estado dos chats na sua aplicação:
-- Registre quais chats estão fixados, arquivados e silenciados
-- Lembre-se: um chat não pode estar fixado e arquivado ao mesmo tempo
-- Ao fixar um chat, ele é automaticamente desarquivado pelo WhatsApp
-
-### 3. Silenciamento Temporário
-Lembre-se que o mute dura apenas 1 hora. Para silenciamento permanente:
-- Use o aplicativo WhatsApp nativo
-- Ou implemente lógica para re-silenciar periodicamente
-
-### 4. Limite de Chats Fixados
-O WhatsApp permite fixar até **3 chats** no topo. Não há validação na API, mas isso é uma limitação do WhatsApp.
-
-### 5. Sincronização de Histórico
-Use com cuidado - sincronizar histórico consome recursos. Recomendações:
-- Sincronize no máximo **100 mensagens** por vez
-- Aguarde resposta antes de nova sincronização
-- Use apenas quando necessário (nova instalação, restauração)
+| Code | Error | Solution |
+|------|-------|----------|
+| 400 | `chat is required` | Provide the `chat` field |
+| 500 | `instance not found` | The instance is not connected |
+| 500 | `invalid phone number` | Invalid JID format |
 
 ---
 
-## Diferenças de Comportamento
+## Best Practices
 
-### Fixar vs Arquivar
-- **Fixar**: Mantém conversa no topo (máx 3)
-- **Arquivar**: Remove da lista principal, mas mantém notificações
+### 1. Validate JIDs
+Always use JIDs in the correct format:
+- Individual chat: `5511999999999@s.whatsapp.net`
+- Group: `120363XXXXXXXXXX@g.us`
 
-### Mute vs Archive
-- **Mute**: Silencia notificações, mas chat permanece visível
-- **Archive**: Oculta chat, mas notificações continuam (a menos que também esteja mutado)
+### 2. Track Chat State
+Keep track of chat state in your application:
+- Record which chats are pinned, archived, and muted.
+- A chat cannot be pinned and archived at the same time.
+- WhatsApp automatically unarchives a chat when you pin it.
 
-### Para Combinar
+### 3. Temporary Muting
+Remember that mute lasts only 1 hour. For permanent muting:
+- Use the native WhatsApp app.
+- Or implement logic to mute the chat again periodically.
+
+### 4. Pinned Chat Limit
+WhatsApp allows up to **3 chats** to be pinned. The API does not validate this, but it is a WhatsApp limitation.
+
+### 5. History Sync
+Use this carefully because syncing history consumes resources. Recommendations:
+- Sync no more than **100 messages** at a time.
+- Wait for a response before starting another sync.
+- Use it only when needed (new installation or restore).
+
+---
+
+## Behavior Differences
+
+### Pin vs. Archive
+- **Pin**: Keeps a conversation at the top (up to 3).
+- **Archive**: Removes it from the main list but keeps notifications.
+
+### Mute vs. Archive
+- **Mute**: Silences notifications while the chat remains visible.
+- **Archive**: Hides the chat, but notifications continue unless it is also muted.
+
+### Combine Actions
 ```bash
-# Arquivar E silenciar (para "esconder" completamente)
+# Archive AND mute (to hide a chat completely)
 curl -X POST http://localhost:4000/chat/archive ...
 curl -X POST http://localhost:4000/chat/mute ...
 
-# Fixar (automaticamente desarquiva)
+# Pin (automatically unarchives)
 curl -X POST http://localhost:4000/chat/pin ...
 ```
 
 ---
 
-## Próximos Passos
+## Next Steps
 
-- [API de Labels](./api-labels.md) - Organizar chats com etiquetas
-- [API de Mensagens](./api-messages.md) - Gerenciar mensagens
-- [API de Grupos](./api-groups.md) - Gerenciar grupos
-- [Visão Geral da API](./api-overview.md)
+- [Labels API](./api-labels.md) - Organize chats with labels
+- [Messages API](./api-messages.md) - Manage messages
+- [Groups API](./api-groups.md) - Manage groups
+- [API Overview](./api-overview.md)
 
 ---
 
-**Documentação gerada para Evolution GO v1.0**
+**Documentation generated for Evolution GO v1.0**

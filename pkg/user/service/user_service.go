@@ -170,7 +170,7 @@ func (u *userService) GetUser(data *CheckUserStruct, instance *instance_model.In
 	uc.Users = make(map[types.JID]UserInfo)
 
 	for jid, whatsmeowInfo := range resp {
-		// Consultar LID Store para obter LID associado ao JID
+		// Query the LID store to get the LID associated with the JID
 		var lidStr *string
 		if client.Store.LIDs != nil {
 			if lid, err := client.Store.LIDs.GetLIDForPN(context.TODO(), jid); err == nil && !lid.IsEmpty() {
@@ -179,7 +179,7 @@ func (u *userService) GetUser(data *CheckUserStruct, instance *instance_model.In
 			}
 		}
 
-		// Converter para nossa estrutura UserInfo que inclui LID
+		// Convert to our UserInfo structure, which includes the LID
 		info := UserInfo{
 			VerifiedName: whatsmeowInfo.VerifiedName,
 			Status:       whatsmeowInfo.Status,
@@ -242,7 +242,7 @@ func (u *userService) performCheckUser(client *whatsmeow.Client, numbers []strin
 	shouldRetry := false
 
 	for _, item := range resp {
-		// Consultar LID Store para obter LID associado ao JID
+		// Query the LID store to get the LID associated with the JID
 		var lidStr *string
 		if client.Store.LIDs != nil {
 			if lid, err := client.Store.LIDs.GetLIDForPN(context.TODO(), item.JID); err == nil && !lid.IsEmpty() {
@@ -321,12 +321,12 @@ func (u *userService) GetAvatar(data *GetAvatarStruct, instance *instance_model.
 		return nil, err
 	}
 
-	// 🔒 FIX: Verificar se o cliente está conectado antes de fazer a requisição
+	// 🔒 FIX: Check whether the client is connected before making the request
 	if !client.IsConnected() {
 		return nil, errors.New("client is not connected to WhatsApp")
 	}
 
-	// 🔒 FIX: Verificar se o cliente está autenticado
+	// 🔒 FIX: Check whether the client is authenticated
 	if !client.IsLoggedIn() {
 		return nil, errors.New("client is not logged in to WhatsApp")
 	}
@@ -340,8 +340,8 @@ func (u *userService) GetAvatar(data *GetAvatarStruct, instance *instance_model.
 
 	var pic *types.ProfilePictureInfo
 
-	// 🔒 FIX: Adicionar timeout ao contexto para evitar que a requisição trave indefinidamente
-	// Usar timeout maior que o padrão do sendIQ (75s) para dar tempo suficiente
+	// 🔒 FIX: Add a context timeout to prevent the request from hanging indefinitely
+	// Use a timeout longer than the sendIQ default (75s) to allow enough time
 	ctx, cancel := context.WithTimeout(context.Background(), 80*time.Second)
 	defer cancel()
 

@@ -1,59 +1,59 @@
-# Guia de Instalação
+# Installation Guide
 
-Métodos de instalação do Evolution GO para diferentes ambientes.
+Installation methods for Evolution GO in different environments.
 
-## Índice
+## Contents
 
-- [Requisitos](#requisitos)
-- [Instalação com Docker (Recomendado)](#instalação-com-docker-recomendado)
-- [Instalação Local](#instalação-local)
-- [Instalação com Docker Swarm](#instalação-com-docker-swarm)
-- [Stack Completa](#stack-completa)
-- [Verificação](#verificação)
-- [Solução de Problemas](#solução-de-problemas)
+- [Requirements](#requirements)
+- [Docker Installation (Recommended)](#docker-installation-recommended)
+- [Local Installation](#local-installation)
+- [Docker Swarm Installation](#docker-swarm-installation)
+- [Full Stack](#full-stack)
+- [Verification](#verification)
+- [Troubleshooting](#troubleshooting)
 
 ---
 
-## Requisitos
+## Requirements
 
-### Docker (Recomendado)
+### Docker (Recommended)
 
 - Docker 20.10+
 - Docker Compose 2.0+
-- PostgreSQL 12+ (containerizado)
-- Mínimo 1GB RAM
-- Mínimo 2GB disco
+- PostgreSQL 12+ (containerized)
+- At least 1 GB RAM
+- At least 2 GB disk space
 
-### Instalação Local
+### Local Installation
 
 - Go 1.24+
 - PostgreSQL 12+
 - Git
-- Mínimo 1GB RAM
-- Mínimo 2GB disco
+- At least 1 GB RAM
+- At least 2 GB disk space
 
-### Opcionais
+### Optional
 
-- RabbitMQ - Sistema de filas
-- NATS - Mensageria distribuída
-- MinIO - Storage S3-compatible
+- RabbitMQ - Message queue system
+- NATS - Distributed messaging
+- MinIO - S3-compatible storage
 
 ---
 
-## Instalação com Docker (Recomendado)
+## Docker Installation (Recommended)
 
-Método mais simples e adequado para produção.
+The simplest method and suitable for production.
 
-### 1. Obter Arquivos
+### 1. Get the Files
 
-**Opção A: Clonar repositório**
+**Option A: Clone the repository**
 
 ```bash
 git clone https://git.evoai.app/Evolution/evolution-go.git
 cd evolution-go
 ```
 
-**Opção B: Download direto**
+**Option B: Download directly**
 
 ```bash
 mkdir evolution-go-deploy && cd evolution-go-deploy
@@ -62,9 +62,9 @@ curl -o docker-compose.yml https://raw.githubusercontent.com/EvolutionAPI/evolut
 curl -o init-db.sql https://raw.githubusercontent.com/EvolutionAPI/evolution-go/main/docker/examples/init-db.sql
 ```
 
-### 2. Configurar API Key
+### 2. Configure the API Key
 
-Gere uma chave segura:
+Generate a secure key:
 
 ```bash
 # Linux/Mac
@@ -73,34 +73,34 @@ uuidgen
 # Python
 python3 -c "import uuid; print(uuid.uuid4())"
 
-# Resultado exemplo: df16caad-d0d2-41b2-bec5-75b90048a0db
+# Example result: df16caad-d0d2-41b2-bec5-75b90048a0db
 ```
 
-Edite `docker-compose.yml`:
+Edit `docker-compose.yml`:
 
 ```bash
 nano docker-compose.yml
 ```
 
-Localize e substitua:
+Find and replace:
 ```yaml
-GLOBAL_API_KEY: "SUA-CHAVE-API-SEGURA-AQUI"
+GLOBAL_API_KEY: "YOUR-SECURE-API-KEY-HERE"
 ```
 
-Por:
+With:
 ```yaml
 GLOBAL_API_KEY: "df16caad-d0d2-41b2-bec5-75b90048a0db"
 ```
 
-### 3. Iniciar Serviços
+### 3. Start the Services
 
 ```bash
 docker-compose up -d
 ```
 
-Aguarde ~30 segundos para inicialização completa.
+Wait about 30 seconds for startup to finish.
 
-### 4. Verificar Logs
+### 4. Check the Logs
 
 ```bash
 # Evolution GO
@@ -110,19 +110,19 @@ docker-compose logs -f evolution-go
 docker-compose logs -f postgres
 ```
 
-### 5. Acessar Aplicação
+### 5. Open the Application
 
 - **API**: http://localhost:4000
 - **Swagger**: http://localhost:4000/swagger/index.html
-- **Health Check**: http://localhost:4000/server/ok
+- **Health check**: http://localhost:4000/server/ok
 
 ---
 
-## Instalação Local
+## Local Installation
 
-Para ambientes de desenvolvimento.
+For development environments.
 
-### 1. Instalar PostgreSQL
+### 1. Install PostgreSQL
 
 **Ubuntu/Debian:**
 ```bash
@@ -139,7 +139,7 @@ brew services start postgresql@15
 **Windows:**  
 Download: https://www.postgresql.org/download/windows/
 
-### 2. Configurar Banco de Dados
+### 2. Configure the Database
 
 ```bash
 sudo -u postgres psql
@@ -151,45 +151,45 @@ CREATE DATABASE evogo_users;
 \q
 ```
 
-### 3. Instalar Go
+### 3. Install Go
 
 Download: https://go.dev/dl/
 
-Verificar:
+Verify:
 ```bash
 go version
 ```
 
-### 4. Clonar Repositório
+### 4. Clone the Repository
 
 ```bash
 git clone https://git.evoai.app/Evolution/evolution-go.git
 cd evolution-go
 ```
 
-### 5. Instalar Dependências
+### 5. Install Dependencies
 
 ```bash
 go mod download
 ```
 
-Ou:
+Or:
 ```bash
 make deps
 ```
 
-### 6. Configurar Ambiente
+### 6. Configure the Environment
 
 ```bash
 cp .env.example .env
 nano .env
 ```
 
-Configuração mínima:
+Minimum configuration:
 
 ```env
 SERVER_PORT=4000
-GLOBAL_API_KEY=sua-chave-gerada
+GLOBAL_API_KEY=your-generated-key
 
 POSTGRES_AUTH_DB=postgresql://postgres:postgres@localhost:5432/evogo_auth?sslmode=disable
 POSTGRES_USERS_DB=postgresql://postgres:postgres@localhost:5432/evogo_users?sslmode=disable
@@ -202,19 +202,19 @@ WEBHOOK_FILES=true
 OS_NAME=Linux
 ```
 
-### 7. Executar
+### 7. Run
 
-**Modo desenvolvimento:**
+**Development mode:**
 ```bash
 make dev
 ```
 
-Ou:
+Or:
 ```bash
 go run cmd/evolution-go/main.go -dev
 ```
 
-**Build produção:**
+**Production build:**
 ```bash
 make build-local
 ./build/evolution-go
@@ -222,17 +222,17 @@ make build-local
 
 ---
 
-## Instalação com Docker Swarm
+## Docker Swarm Installation
 
-Para ambientes com alta disponibilidade.
+For high-availability environments.
 
-### 1. Inicializar Swarm
+### 1. Initialize Swarm
 
 ```bash
 docker swarm init
 ```
 
-### 2. Criar Recursos
+### 2. Create Resources
 
 ```bash
 docker volume create evolution_go_data
@@ -240,7 +240,7 @@ docker volume create evolution_go_logs
 docker network create --driver overlay network_public
 ```
 
-### 3. Configurar Stack
+### 3. Configure the Stack
 
 ```bash
 cp docker/examples/docker-compose.swarm.yml ./docker-compose.swarm.yml
@@ -251,7 +251,7 @@ Configure:
 - `GLOBAL_API_KEY`
 - `POSTGRES_AUTH_DB`
 - `POSTGRES_USERS_DB`
-- Labels Traefik (se aplicável)
+- Traefik labels (if applicable)
 
 ### 4. Deploy
 
@@ -259,7 +259,7 @@ Configure:
 docker stack deploy -c docker-compose.swarm.yml evolution
 ```
 
-### 5. Verificar
+### 5. Verify
 
 ```bash
 docker service ls
@@ -268,45 +268,45 @@ docker service logs evolution_evolution_go -f
 
 ---
 
-## Stack Completa
+## Full Stack
 
-Incluindo RabbitMQ, MinIO e NATS.
+Including RabbitMQ, MinIO, and NATS.
 
 ```bash
 curl -o docker-compose-full.yml https://raw.githubusercontent.com/EvolutionAPI/evolution-go/main/docker/examples/docker-compose.full.yml
 
-nano docker-compose-full.yml  # Configurar API Key
+nano docker-compose-full.yml  # Configure the API key
 
 docker-compose -f docker-compose-full.yml up -d
 ```
 
-**Serviços incluídos:**
+**Included services:**
 
-| Serviço | Porta | Função |
-|---------|-------|--------|
-| Evolution GO | 4000 | API principal |
-| PostgreSQL | 5432 | Banco de dados |
-| RabbitMQ | 5672, 15672 | Filas de mensagens |
-| MinIO | 9000, 9001 | Storage de objetos |
-| NATS | 4222 | Mensageria (opcional) |
+| Service | Port | Purpose |
+|---------|-------|---------|
+| Evolution GO | 4000 | Main API |
+| PostgreSQL | 5432 | Database |
+| RabbitMQ | 5672, 15672 | Message queues |
+| MinIO | 9000, 9001 | Object storage |
+| NATS | 4222 | Messaging (optional) |
 
-**Acessos:**
+**Access:**
 
 - Evolution GO: http://localhost:4000
 - Swagger: http://localhost:4000/swagger/index.html
 - RabbitMQ: http://localhost:15672 (admin/admin)
 - MinIO: http://localhost:9001 (minioadmin/minioadmin)
 
-**Configuração MinIO (primeira vez):**
+**MinIO setup (first time):**
 
-1. Acesse http://localhost:9001
-2. Login: minioadmin / minioadmin
+1. Open http://localhost:9001
+2. Log in: minioadmin / minioadmin
 3. Create bucket: `evolution-media`
-4. Configurar política de acesso
+4. Configure the access policy
 
 ---
 
-## Verificação
+## Verification
 
 ### Health Check
 
@@ -314,7 +314,7 @@ docker-compose -f docker-compose-full.yml up -d
 curl http://localhost:4000/server/ok
 ```
 
-Resposta esperada:
+Expected response:
 ```json
 {
   "status": "ok"
@@ -323,23 +323,23 @@ Resposta esperada:
 
 ### Swagger UI
 
-Acesse: http://localhost:4000/swagger/index.html
+Open: http://localhost:4000/swagger/index.html
 
-### Criar Instância de Teste
+### Create a Test Instance
 
 ```bash
 curl -X POST http://localhost:4000/instance/create \
   -H "Content-Type: application/json" \
-  -H "apikey: sua-chave-api-global" \
+  -H "apikey: your-global-api-key" \
   -d '{
     "name": "teste",
     "token": "token-unico-para-esta-instancia"
   }'
 ```
 
-> **Nota:** Use a `GLOBAL_API_KEY` no header e forneça `name` + `token` no body.
+> **Note:** Use the `GLOBAL_API_KEY` in the header and provide `name` + `token` in the body.
 
-### Verificar Logs
+### Check Logs
 
 **Docker:**
 ```bash
@@ -353,83 +353,83 @@ tail -f logs/evolution-go.log
 
 ---
 
-## Solução de Problemas
+## Troubleshooting
 
 ### Connection Refused (PostgreSQL)
 
-**Diagnóstico:**
+**Diagnosis:**
 ```bash
 docker-compose ps postgres
-# Ou local:
+# Or locally:
 sudo systemctl status postgresql
 ```
 
-**Verificar databases:**
+**Check databases:**
 ```bash
 docker-compose exec postgres psql -U postgres -c "\l"
 ```
 
-### Porta em Uso
+### Port Already in Use
 
-Alterar porta no `docker-compose.yml`:
+Change the port in `docker-compose.yml`:
 ```yaml
 ports:
   - "4001:4000"
 ```
 
-Acesso via: http://localhost:4001
+Access it at: http://localhost:4001
 
-### Container Reiniciando
+### Container Restarting
 
-**Ver logs:**
+**Check logs:**
 ```bash
 docker-compose logs evolution-go
 ```
 
-**Causas comuns:**
-- `GLOBAL_API_KEY` não definida
-- PostgreSQL não acessível
-- Credenciais incorretas
+**Common causes:**
+- `GLOBAL_API_KEY` is not set
+- PostgreSQL is unreachable
+- Invalid credentials
 
-### Permissões de Volume
+### Volume Permissions
 
 ```bash
 mkdir -p logs dbdata
 chmod 777 logs dbdata
 ```
 
-Ou usar bind mounts:
+Or use bind mounts:
 ```yaml
 volumes:
   - ./logs:/app/logs
   - ./dbdata:/app/dbdata
 ```
 
-### MinIO Bucket Não Existe
+### MinIO Bucket Does Not Exist
 
-1. Acessar console: http://localhost:9001
-2. Login: minioadmin / minioadmin
-3. Criar bucket: `evolution-media`
+1. Open the console: http://localhost:9001
+2. Log in: minioadmin / minioadmin
+3. Create bucket: `evolution-media`
 
-Ou via CLI:
+Or use the CLI:
 ```bash
 docker-compose exec minio mc mb /data/evolution-media
 ```
 
 ---
 
-## Comandos Úteis
+## Useful Commands
 
 ### Docker Compose
 
 ```bash
-# Iniciar
+# Start
 docker-compose up -d
 
-# Parar
+# Stop
 docker-compose stop
 
-# Reiniciar
+# Restart
 docker-compose restart
 
 # Status
@@ -438,10 +438,10 @@ docker-compose ps
 # Logs
 docker-compose logs -f
 
-# Remover
+# Remove
 docker-compose down
 
-# Atualizar
+# Update
 docker-compose pull
 docker-compose up -d
 ```
@@ -449,36 +449,36 @@ docker-compose up -d
 ### Docker Swarm
 
 ```bash
-# Listar serviços
+# List services
 docker service ls
 
 # Logs
 docker service logs evolution_evolution_go -f
 
-# Escalar
+# Scale
 docker service scale evolution_evolution_go=3
 
-# Atualizar
+# Update
 docker service update --image evoapicloud/evolution-go:latest evolution_evolution_go
 
-# Remover
+# Remove
 docker stack rm evolution
 ```
 
 ---
 
-## Próximos Passos
+## Next Steps
 
-- **[Configuração](./configuration.md)** - Variáveis de ambiente
-- **[Início Rápido](./quickstart.md)** - Primeira instância
-- **[API Overview](../guias-api/api-overview.md)** - Estrutura da API
-- **[Docker Deployment](../deploy-producao/docker-deployment.md)** - Deploy avançado
+- **[Configuration](./configuration.md)** - Environment variables
+- **[Quickstart](./quickstart.md)** - Create your first instance
+- **[API Overview](../guias-api/api-overview.md)** - API structure
+- **[Docker Deployment](../deploy-producao/docker-deployment.md)** - Advanced deployment
 
 ---
 
-## Arquivos de Exemplo
+## Example Files
 
-Disponíveis em `docker/examples/`:
+Available in `docker/examples/`:
 
 - [docker-compose.yml](../../../docker/examples/docker-compose.yml)
 - [docker-compose.swarm.yml](../../../docker/examples/docker-compose.swarm.yml)
@@ -488,4 +488,4 @@ Disponíveis em `docker/examples/`:
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Evolution GO Documentation v1.0**

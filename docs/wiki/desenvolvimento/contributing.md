@@ -1,171 +1,171 @@
-# Como Contribuir
+# Contributing
 
-Guia para contribuir com o Evolution GO.
+A guide to contributing to Evolution GO.
 
-## Índice
+## Contents
 
-- [Como Contribuir](#como-contribuir)
-- [Código de Conduta](#código-de-conduta)
-- [Reportando Bugs](#reportando-bugs)
-- [Sugerindo Features](#sugerindo-features)
+- [How to Contribute](#how-to-contribute)
+- [Code of Conduct](#code-of-conduct)
+- [Reporting Bugs](#reporting-bugs)
+- [Suggesting Features](#suggesting-features)
 - [Pull Requests](#pull-requests)
-- [Padrões de Código](#padrões-de-código)
-- [Processo de Review](#processo-de-review)
+- [Code Standards](#code-standards)
+- [Review Process](#review-process)
 
 ---
 
-## Como Contribuir
+## How to Contribute
 
-Contribuições são bem-vindas! Você pode contribuir:
+Contributions are welcome! You can help by:
 
-- 🐛 Reportando bugs
-- 💡 Sugerindo novas features
-- 📝 Melhorando documentação
-- 🔧 Corrigindo bugs
-- ✨ Implementando features
-
----
-
-## Código de Conduta
-
-- Seja respeitoso e profissional
-- Aceite feedback construtivo
-- Foque no que é melhor para a comunidade
-- Mostre empatia com outros membros
+- Reporting bugs
+- Suggesting new features
+- Improving documentation
+- Fixing bugs
+- Implementing features
 
 ---
 
-## Reportando Bugs
+## Code of Conduct
 
-### Antes de Reportar
+- Be respectful and professional
+- Accept constructive feedback
+- Focus on what is best for the community
+- Show empathy toward other members
 
-1. Verifique se o bug já foi reportado nas [Issues](https://git.evoai.app/Evolution/evolution-go/issues)
-2. Teste na versão mais recente
-3. Colete informações: logs, versão do Go, sistema operacional
+---
 
-### Template de Bug Report
+## Reporting Bugs
+
+### Before Reporting
+
+1. Check whether the bug has already been reported in [Issues](https://git.evoai.app/Evolution/evolution-go/issues)
+2. Test with the latest version
+3. Gather information such as logs, Go version, and operating system
+
+### Bug Report Template
 
 ```markdown
-**Descrição do Bug**
-Descrição clara e concisa do bug.
+**Bug Description**
+A clear and concise description of the bug.
 
-**Como Reproduzir**
-1. Faça X
-2. Execute Y
-3. Veja erro Z
+**Steps to Reproduce**
+1. Do X
+2. Run Y
+3. See error Z
 
-**Comportamento Esperado**
-O que deveria acontecer.
+**Expected Behavior**
+What should happen.
 
-**Comportamento Atual**
-O que está acontecendo.
+**Actual Behavior**
+What is happening.
 
 **Screenshots/Logs**
-Se aplicável, adicione screenshots ou logs.
+If applicable, add screenshots or logs.
 
-**Ambiente**
-- OS: [ex: Ubuntu 22.04]
-- Go Version: [ex: 1.24.0]
-- Evolution GO Version: [ex: v1.0.0]
-- PostgreSQL Version: [ex: 15.2]
+**Environment**
+- OS: [e.g., Ubuntu 22.04]
+- Go Version: [e.g., 1.24.0]
+- Evolution GO Version: [e.g., v1.0.0]
+- PostgreSQL Version: [e.g., 15.2]
 
-**Informações Adicionais**
-Qualquer outro contexto sobre o problema.
+**Additional Information**
+Any other context about the problem.
 ```
 
 ---
 
-## Sugerindo Features
+## Suggesting Features
 
-### Template de Feature Request
+### Feature Request Template
 
 ```markdown
-**Descrição da Feature**
-Descrição clara da feature proposta.
+**Feature Description**
+A clear description of the proposed feature.
 
-**Problema que Resolve**
-Qual problema esta feature resolve?
+**Problem It Solves**
+What problem would this feature solve?
 
-**Solução Proposta**
-Como você imagina que esta feature funcionaria?
+**Proposed Solution**
+How do you imagine this feature working?
 
-**Alternativas Consideradas**
-Outras abordagens que você considerou?
+**Alternatives Considered**
+What other approaches have you considered?
 
-**Informações Adicionais**
-Mockups, exemplos, referências, etc.
+**Additional Information**
+Mockups, examples, references, etc.
 ```
 
 ---
 
 ## Pull Requests
 
-### Processo
+### Process
 
-1. **Fork** o repositório
-2. **Clone** seu fork: `git clone https://git.evochat.com/SEU-USUARIO/evolution-go.git`
-3. **Crie branch**: `git checkout -b feature/minha-feature`
-4. **Desenvolva** e **commit** suas mudanças
+1. **Fork** the repository
+2. **Clone** your fork: `git clone https://git.evochat.com/SEU-USUARIO/evolution-go.git`
+3. **Create a branch**: `git checkout -b feature/minha-feature`
+4. **Develop** and **commit** your changes
 5. **Push**: `git push origin feature/minha-feature`
-6. **Abra PR** no repositório original
+6. **Open a PR** in the original repository
 
-### Checklist do PR
+### PR Checklist
 
-- [ ] Código segue os padrões do projeto
-- [ ] Código foi formatado (`make fmt`)
-- [ ] Lint passou sem erros (`make lint`)
-- [ ] Documentação foi atualizada (se necessário)
-- [ ] Swagger foi atualizado (`make swagger`) se alterou endpoints
-- [ ] Commit messages são descritivas
+- [ ] Code follows the project standards
+- [ ] Code has been formatted (`make fmt`)
+- [ ] Lint passes without errors (`make lint`)
+- [ ] Documentation has been updated, if needed
+- [ ] Swagger has been updated (`make swagger`) if endpoints changed
+- [ ] Commit messages are descriptive
 
-### Padrão de Commit
+### Commit Convention
 
 Use [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```bash
 # Feature
-git commit -m "feat: adiciona suporte para envio de áudio"
+git commit -m "feat: add support for sending audio"
 
 # Bug fix
-git commit -m "fix: corrige erro ao deletar instância"
+git commit -m "fix: correct error when deleting an instance"
 
-# Documentação
-git commit -m "docs: atualiza guia de instalação"
+# Documentation
+git commit -m "docs: update the installation guide"
 
-# Refatoração
-git commit -m "refactor: simplifica lógica de conexão"
+# Refactoring
+git commit -m "refactor: simplify connection logic"
 
-# Chore (manutenção)
-git commit -m "chore: atualiza dependências"
+# Chore (maintenance)
+git commit -m "chore: update dependencies"
 
 # Performance
-git commit -m "perf: otimiza query de listagem de mensagens"
+git commit -m "perf: optimize message listing query"
 ```
 
-### Mensagens de Commit Detalhadas
+### Detailed Commit Messages
 
 ```bash
-git commit -m "feat: adiciona endpoint de busca de mensagens
+git commit -m "feat: add message search endpoint
 
-- Implementa GET /message/search
-- Adiciona filtros por data, remetente e texto
-- Inclui paginação (limit/offset)
-- Atualiza documentação Swagger
+- Implement GET /message/search
+- Add filters for date, sender, and text
+- Include pagination (limit/offset)
+- Update Swagger documentation
 
 Closes #42"
 ```
 
 ---
 
-## Padrões de Código
+## Code Standards
 
 ### Go Formatting
 
 ```bash
-# Sempre formate antes de commit
+# Always format before committing
 make fmt
 
-# Ou manualmente
+# Or run manually
 go fmt ./...
 goimports -w .
 ```
@@ -173,16 +173,16 @@ goimports -w .
 ### Linting
 
 ```bash
-# Execute lint
+# Run lint
 make lint
 
-# Corrige automaticamente quando possível
+# Fix automatically when possible
 golangci-lint run --fix
 ```
 
-### Estrutura de Código
+### Code Structure
 
-Siga o padrão **Handler → Service → Repository**:
+Follow the **Handler → Service → Repository** pattern:
 
 ```go
 // pkg/mymodule/handler.go
@@ -193,9 +193,9 @@ type MyHandler struct {
 }
 
 func (h *MyHandler) Create(c *gin.Context) {
-    // Valida input
-    // Chama service
-    // Retorna response
+    // Validate input
+    // Call the service
+    // Return the response
 }
 
 // pkg/mymodule/service.go
@@ -208,8 +208,8 @@ type myService struct {
 }
 
 func (s *myService) Create(dto CreateDTO) (*Model, error) {
-    // Lógica de negócio
-    // Chama repository
+    // Business logic
+    // Call the repository
     return model, nil
 }
 
@@ -227,19 +227,19 @@ func (r *myRepository) Save(model *Model) error {
 }
 ```
 
-### Documentação Swagger
+### Swagger Documentation
 
-Sempre documente endpoints públicos:
+Always document public endpoints:
 
 ```go
-// GetInstance retorna uma instância por ID.
+// GetInstance returns an instance by ID.
 //
-// @Summary Buscar instância
-// @Description Retorna detalhes de uma instância WhatsApp
+// @Summary Get instance
+// @Description Returns details for a WhatsApp instance
 // @Tags instance
 // @Accept json
 // @Produce json
-// @Param instanceName path string true "Nome da instância"
+// @Param instanceName path string true "Instance name"
 // @Success 200 {object} Instance
 // @Failure 404 {object} ErrorResponse
 // @Security ApiKeyAuth
@@ -251,47 +251,47 @@ func (h *InstanceHandler) GetInstance(c *gin.Context) {
 
 ---
 
-## Processo de Review
+## Review Process
 
-### O que os Reviewers Avaliam
+### What Reviewers Evaluate
 
-- ✅ **Funcionalidade**: O código faz o que deveria?
-- ✅ **Qualidade**: Código limpo, legível e manutenível?
-- ✅ **Performance**: Há problemas de performance?
-- ✅ **Segurança**: Há vulnerabilidades?
-- ✅ **Testes**: Há cobertura adequada? (quando testes existirem)
-- ✅ **Documentação**: Está atualizada?
+- **Functionality**: Does the code do what it should?
+- **Quality**: Is the code clean, readable, and maintainable?
+- **Performance**: Are there performance problems?
+- **Security**: Are there vulnerabilities?
+- **Tests**: Is coverage adequate, when tests exist?
+- **Documentation**: Is it up to date?
 
-### Timeline Esperado
+### Expected Timeline
 
-- **Primeira revisão**: 1-3 dias úteis
-- **Revisões subsequentes**: 1-2 dias úteis
-- **Merge**: Após aprovação de 1+ mantainer
+- **First review**: 1-3 business days
+- **Follow-up reviews**: 1-2 business days
+- **Merge**: After approval from at least one maintainer
 
-### Respondendo a Feedbacks
+### Responding to Feedback
 
-- Seja receptivo a sugestões
-- Faça perguntas se não entender
-- Atualize o código conforme feedback
-- Force push (`git push -f`) é OK durante review
+- Be receptive to suggestions
+- Ask questions if something is unclear
+- Update the code based on feedback
+- Force-pushing (`git push -f`) is OK during review
 
-### Após o Merge
+### After the Merge
 
-- Delete sua branch: `git branch -d feature/minha-feature`
-- Atualize seu fork: `git pull upstream main`
+- Delete your branch: `git branch -d feature/minha-feature`
+- Update your fork: `git pull upstream main`
 
 ---
 
-## Recursos Úteis
+## Useful Resources
 
 - **Issues**: https://git.evoai.app/Evolution/evolution-go/issues
 - **Pull Requests**: https://git.evoai.app/Evolution/evolution-go/merge_requests
-- **Documentação**: https://git.evoai.app/Evolution/evolution-go/-/wikis
+- **Documentation**: https://git.evoai.app/Evolution/evolution-go/-/wikis
 - **Go Style Guide**: https://google.github.io/styleguide/go/
 - **Effective Go**: https://go.dev/doc/effective_go
 
 ---
 
-**Obrigado por contribuir!** 🎉
+**Thank you for contributing!**
 
-**Mantido por**: Equipe EvoAI Services
+**Maintained by**: EvoAI Services Team

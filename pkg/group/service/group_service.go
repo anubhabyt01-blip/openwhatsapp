@@ -103,7 +103,7 @@ type GetGroupRequestParticipantsStruct struct {
 	GroupJID string `json:"groupJid"`
 }
 
-// Estrutura enriquecida com PushName
+// Structure enriched with PushName
 type EnrichedGroupParticipantRequest struct {
 	JID         types.JID `json:"JID"`
 	RequestedAt time.Time `json:"RequestedAt"`
@@ -286,7 +286,7 @@ func (g *groupService) SetGroupName(data *SetGroupNameStruct, instance *instance
 
 	err = client.SetGroupName(context.Background(), recipient, data.Name)
 	if err != nil {
-		// Log mais detalhado para erro 409
+		// More detailed log for error 409
 		if strings.Contains(err.Error(), "409") || strings.Contains(err.Error(), "conflict") {
 			g.loggerWrapper.GetLogger(instance.Id).LogWarn("[%s] WhatsApp returned 409 conflict when setting name. This usually means: rate limit, duplicate content, or insufficient permissions", instance.Id)
 		}
@@ -316,7 +316,7 @@ func (g *groupService) SetGroupDescription(data *SetGroupDescriptionStruct, inst
 	// Empty strings for previousID and newID will be auto-filled by the library
 	err = client.SetGroupTopic(context.Background(), recipient, "", "", data.Description)
 	if err != nil {
-		// Log mais detalhado para erro 409
+		// More detailed log for error 409
 		if strings.Contains(err.Error(), "409") || strings.Contains(err.Error(), "conflict") {
 			g.loggerWrapper.GetLogger(instance.Id).LogWarn("[%s] WhatsApp returned 409 conflict when setting description. This usually means: rate limit, duplicate content, or insufficient permissions", instance.Id)
 		}
@@ -544,7 +544,7 @@ func (g *groupService) GetGroupRequestParticipants(data *GetGroupRequestParticip
 
 	g.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Retrieved %d pending group requests", instance.Id, len(requests))
 
-	// Enriquecer com informações de usuário (PushName)
+	// Enrich with user information (PushName)
 	enrichedRequests := make([]EnrichedGroupParticipantRequest, len(requests))
 	jidsToFetch := make([]types.JID, 0, len(requests))
 
@@ -554,17 +554,17 @@ func (g *groupService) GetGroupRequestParticipants(data *GetGroupRequestParticip
 		}
 	}
 
-	// Buscar informações de usuário em lote
+	// Fetch user information in batches
 	userInfoMap := make(map[types.JID]types.UserInfo)
 	if len(jidsToFetch) > 0 {
 		userInfoMap, err = client.GetUserInfo(context.Background(), jidsToFetch)
 		if err != nil {
 			g.loggerWrapper.GetLogger(instance.Id).LogWarn("[%s] Could not fetch user info: %v", instance.Id, err)
-			// Continuar sem pushName se falhar
+			// Continue without pushName if it fails
 		}
 	}
 
-	// Montar resposta enriquecida
+	// Build the enriched response
 	for i, req := range requests {
 		enrichedRequests[i] = EnrichedGroupParticipantRequest{
 			JID:         req.JID,
@@ -572,17 +572,17 @@ func (g *groupService) GetGroupRequestParticipants(data *GetGroupRequestParticip
 			PushName:    "",
 		}
 
-		// Tentar obter PushName
+		// Try to get PushName
 		lookupJID := req.JID
 
 		if userInfo, found := userInfoMap[lookupJID]; found {
-			// VerifiedName é ponteiro, verificar se não é nil
+			// VerifiedName is a pointer; check that it is not nil
 			if userInfo.VerifiedName != nil && userInfo.VerifiedName.Details.GetVerifiedName() != "" {
 				enrichedRequests[i].PushName = userInfo.VerifiedName.Details.GetVerifiedName()
 			}
 		}
 
-		// Tentar obter do store de contatos se não tiver VerifiedName
+		// Try to get it from the contact store if VerifiedName is unavailable
 		if enrichedRequests[i].PushName == "" && client.Store.Contacts != nil {
 			if contactInfo, err := client.Store.Contacts.GetContact(context.Background(), lookupJID); err == nil && contactInfo.PushName != "" {
 				enrichedRequests[i].PushName = contactInfo.PushName

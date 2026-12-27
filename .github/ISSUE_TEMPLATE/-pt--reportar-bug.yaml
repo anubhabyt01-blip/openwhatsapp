@@ -1,89 +1,89 @@
-name: Relatório de bug
-description: Crie um relatório para nos ajudar a melhorar.
+name: Bug report
+description: Create a report to help us improve.
 labels:
   - bug
-  - pt-br
+  - en
 body:
   - type: checkboxes
     id: termos
     attributes:
-      label: Bem-vindo!
+      label: Welcome!
       description: |
-        O rastreador de problemas é apenas para relatar bugs e solicitações de recursos.
-        Para perguntas de suporte, acesse:
-          - [Comunidade](https://evolutionfoundation.com.br/community)
-          - [WhatsApp Suporte](https://wa.me/553196219989)
+        The issue tracker is only for reporting bugs and feature requests.
+        For support questions, visit:
+          - [Community](https://evolutionfoundation.com.br/community)
+          - [WhatsApp Support](https://wa.me/553196219989)
           <br/>
 
-        **NÃO ABRA UM PROBLEMA PARA PERGUNTAS GERAIS DE SUPORTE.**
+        **DO NOT OPEN AN ISSUE FOR GENERAL SUPPORT QUESTIONS.**
 
       options:
-        - label: Sim, pesquisei problemas semelhantes no [GitHub](https://github.com/evolution-foundation/evolution-go/issues) e não encontrei nenhum.
+        - label: Yes, I searched for similar issues on [GitHub](https://github.com/evolution-foundation/evolution-go/issues) and found none.
           required: true
 
   - type: textarea
     attributes:
-      label: O que você fez?
+      label: What did you do?
       description: |
-        - Respeite o modelo de problema tanto quanto possível.
-        - O título deve ser curto e descritivo.
-        - Explique as condições que o levaram a reportar este problema.
-        - Seja claro e conciso.
-      placeholder: Descreva detalhadamente o problema que você encontrou.
+        - Follow the issue template as closely as possible.
+        - The title should be short and descriptive.
+        - Explain the conditions that led you to report this issue.
+        - Be clear and concise.
+      placeholder: Describe the issue you encountered in detail.
     validations:
       required: true
 
   - type: textarea
     attributes:
-      label: O que você esperava?
-      placeholder: Descreva o que você esperava que acontecesse.
+      label: What did you expect?
+      placeholder: Describe what you expected to happen.
     validations:
       required: true
 
   - type: textarea
     attributes:
-      label: O que você observou ao invés do que esperava?
-      placeholder: Explique o que realmente acontece quando você segue os passos acima.
+      label: What did you observe instead?
+      placeholder: Explain what actually happens when you follow the steps above.
     validations:
       required: true
 
   - type: textarea
     attributes:
-      label: Capturas de Tela/Vídeos
-      placeholder: Se possível, adicione capturas de tela ou vídeos que ilustrem o problema.
+      label: Screenshots/Videos
+      placeholder: If possible, add screenshots or videos illustrating the issue.
 
   - type: textarea
     attributes:
-      label: Qual versão você está usando?
-      description: Verifique o arquivo VERSION ou o log de inicialização.
-      placeholder: ex. 0.6.1
+      label: Which version are you using?
+      description: Check the VERSION file or startup log.
+      placeholder: e.g. 0.6.1
     validations:
       required: true
 
   - type: dropdown
     id: select
     attributes:
-      label: Qual é o seu ambiente?
+      label: What is your environment?
       options:
         - Linux
         - Docker
         - Mac
         - Windows
-        - Outro
+        - Other
     validations:
       required: true
 
   - type: textarea
     attributes:
-      label: Se aplicável, cole a saída do log
-      description: Por favor, anexe os logs que possam estar relacionados ao problema.
-      placeholder: Cole aqui o log da aplicação.
+      label: If applicable, paste the log output
+      description: Please attach logs that may be related to the issue.
+      placeholder: Paste the application log here.
     validations:
       required: false
 
   - type: textarea
     attributes:
-      label: Notas Adicionais
-      description: Inclua qualquer outra informação que possa ser útil.
+      label: Additional Notes
+      description: Include any other information that may be useful.
     validations:
       required: false

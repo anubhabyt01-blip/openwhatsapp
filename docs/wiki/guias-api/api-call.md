@@ -1,23 +1,23 @@
-# API de Chamadas
+# Calls API
 
-Documentação do endpoint para gerenciar chamadas WhatsApp.
+Documentation for the endpoint used to manage WhatsApp calls.
 
-## 📋 Índice
+## Table of Contents
 
-- [Rejeitar Chamada](#rejeitar-chamada)
+- [Reject a Call](#reject-a-call)
 
 ---
 
-## Rejeitar Chamada
+## Reject a Call
 
-Rejeita uma chamada recebida no WhatsApp.
+Rejects an incoming WhatsApp call.
 
 **Endpoint**: `POST /call/reject`
 
 **Headers**:
 ```
 Content-Type: application/json
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
 **Body**:
@@ -28,41 +28,41 @@ apikey: SUA-CHAVE-API
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `callCreator` | string (JID) | ✅ Sim | JID de quem está ligando |
-| `callId` | string | ✅ Sim | ID da chamada |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `callCreator` | string (JID) | ✅ Yes | JID of the caller |
+| `callId` | string | ✅ Yes | Call ID |
 
-**Nota**: Os dados da chamada (`callCreator` e `callId`) são recebidos via webhook quando uma chamada chega. Você deve capturar esses dados do evento `call` para usar este endpoint.
+**Note**: Call data (`callCreator` and `callId`) is received through a webhook when a call arrives. Capture these values from the `call` event and use them with this endpoint.
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success"
 }
 ```
 
-**Resposta de Erro (400)**:
+**Error Response (400)**:
 ```json
 {
   "error": "invalid request body"
 }
 ```
 
-**Resposta de Erro (500)**:
+**Error Response (500)**:
 ```json
 {
   "error": "instance not found"
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/call/reject \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "callCreator": "5511999999999@s.whatsapp.net",
     "callId": "ABC123XYZ"
@@ -71,16 +71,16 @@ curl -X POST http://localhost:4000/call/reject \
 
 ---
 
-## Fluxo Completo de Rejeição Automática
+## Complete Automatic Rejection Flow
 
-### 1. Receber Evento de Chamada via Webhook
+### 1. Receive a Call Event Through a Webhook
 
-Quando alguém liga para sua instância, você recebe um webhook:
+When someone calls your instance, you receive a webhook:
 
 ```json
 {
   "event": "call",
-  "instance": "minha-instancia",
+  "instance": "my-instance",
   "data": {
     "id": "ABC123XYZ",
     "from": "5511999999999@s.whatsapp.net",
@@ -91,90 +91,85 @@ Quando alguém liga para sua instância, você recebe um webhook:
 }
 ```
 
-### 2. Rejeitar Automaticamente
+### 2. Reject Automatically
 
-No seu servidor que recebe webhooks, quando chegar um evento de chamada:
-1. Capture o `id` e o `from` do evento
-2. Faça uma requisição POST para `/call/reject`
-3. Use os dados capturados como `callId` e `callCreator`
+In your webhook receiver, when a call event arrives:
+1. Capture `id` and `from` from the event.
+2. Send a POST request to `/call/reject`.
+3. Pass the captured values as `callId` and `callCreator`.
 
-Dessa forma, chamadas são rejeitadas automaticamente assim que chegam.
+This rejects calls automatically as soon as they arrive.
 
-### 3. Rejeição Seletiva
+### 3. Selective Rejection
 
-Para rejeitar apenas chamadas de números não autorizados:
-1. Mantenha uma lista de números permitidos
-2. Ao receber evento de chamada, verifique se o número está na lista
-3. Se não estiver, rejeite a chamada usando o endpoint `/call/reject`
-4. Se estiver autorizado, não faça nada (deixe tocar)
-
----
-
-## Casos de Uso
-
-### 1. Rejeitar Todas as Chamadas
-
-Útil para contas de atendimento que só respondem via mensagens:
-1. Configure seu webhook para receber eventos de chamada
-2. Quando receber evento `call`, rejeite imediatamente
-3. Envie uma mensagem de texto explicando que não atende chamadas
-
-### 2. Horário Comercial
-
-Rejeitar chamadas fora do horário de trabalho:
-1. Ao receber evento de chamada, verifique o horário atual
-2. Se estiver fora do horário comercial (ex: Segunda a Sexta, 9h-18h), rejeite
-3. Envie mensagem informando o horário de atendimento
-
-### 3. Rejeitar Chamadas de Vídeo
-
-Aceitar apenas chamadas de áudio:
-1. Verifique o campo `isVideo` no evento de chamada
-2. Se for `true`, rejeite a chamada
-3. Envie mensagem pedindo para ligar com chamada de voz
+To reject calls only from unauthorized numbers:
+1. Keep a list of allowed numbers.
+2. When a call event arrives, check whether the number is on the list.
+3. If it is not, reject the call using `/call/reject`.
+4. If it is authorized, do nothing and let it ring.
 
 ---
 
-## Limitações e Observações
+## Use Cases
 
-### Limitações do WhatsApp
+### 1. Reject All Calls
 
-1. **Não é possível aceitar chamadas via API**: A API do WhatsApp Multi-Device não permite aceitar chamadas programaticamente. Você só pode rejeitá-las.
+Useful for support accounts that respond only to messages:
+1. Configure your webhook to receive call events.
+2. When a `call` event arrives, reject it immediately.
+3. Send a text message explaining that calls are not answered.
 
-2. **Chamadas em grupos**: Chamadas em grupos também disparam o evento, mas o campo `isGroup` será `true`.
+### 2. Business Hours
 
-3. **Timing**: A rejeição deve ser feita rapidamente. Se demorar muito, a chamada pode cair antes da rejeição.
+Reject calls outside working hours:
+1. When a call event arrives, check the current time.
+2. If it is outside business hours (for example, Monday to Friday, 9 a.m.–6 p.m.), reject it.
+3. Send a message with your support hours.
 
-### Boas Práticas
+### 3. Reject Video Calls
 
-1. **Sempre responda ao webhook rapidamente**: Rejeite a chamada em menos de 2 segundos para evitar timeout.
-
-2. **Envie mensagem explicativa**: Após rejeitar, informe o usuário o motivo via mensagem de texto.
-
-3. **Log de chamadas rejeitadas**: Mantenha registro para análise, salvando data/hora, número, ID da chamada e motivo da rejeição.
-
-4. **Tratamento de erros**: Sempre trate possíveis erros na rejeição para evitar que seu webhook trave ao falhar em rejeitar uma chamada.
-
----
-
-## Códigos de Erro Comuns
-
-| Código | Erro | Solução |
-|--------|------|---------|
-| 400 | `invalid request body` | Verifique formato do JSON |
-| 500 | `instance not found` | Instância não conectada |
-| 500 | `error reject call` | Chamada não existe ou já expirou |
+Accept audio calls only:
+1. Check the `isVideo` field in the call event.
+2. If it is `true`, reject the call.
+3. Send a message asking the caller to make a voice call.
 
 ---
 
-## Estrutura do Evento de Chamada
+## Limitations and Notes
 
-Quando você recebe um webhook de chamada, a estrutura é:
+### WhatsApp Limitations
+
+1. **Calls cannot be accepted through the API**: The WhatsApp Multi-Device API does not allow calls to be accepted programmatically. You can only reject them.
+2. **Group calls**: Group calls also trigger the event, and the `isGroup` field is `true`.
+3. **Timing**: Reject the call quickly. If you take too long, the call may end before the rejection is processed.
+
+### Best Practices
+
+1. **Respond to the webhook quickly**: Reject the call in under 2 seconds to avoid a timeout.
+2. **Send an explanatory message**: After rejecting, tell the user why by sending a text message.
+3. **Log rejected calls**: Keep a record for analysis, including date/time, number, call ID, and reason for rejection.
+4. **Handle errors**: Handle possible rejection errors so a failed request does not block your webhook.
+
+---
+
+## Common Error Codes
+
+| Code | Error | Solution |
+|------|-------|----------|
+| 400 | `invalid request body` | Check the JSON format |
+| 500 | `instance not found` | The instance is not connected |
+| 500 | `error reject call` | The call does not exist or has already expired |
+
+---
+
+## Call Event Structure
+
+When you receive a call webhook, its structure is:
 
 ```json
 {
   "event": "call",
-  "instance": "minha-instancia",
+  "instance": "my-instance",
   "data": {
     "id": "ABC123XYZ",
     "from": "5511999999999@s.whatsapp.net",
@@ -186,38 +181,38 @@ Quando você recebe um webhook de chamada, a estrutura é:
 }
 ```
 
-**Campos**:
-- `id`: ID único da chamada (use como `callId`)
-- `from`: JID de quem está ligando (use como `callCreator`)
-- `timestamp`: Quando a chamada foi iniciada
-- `isVideo`: Se é chamada de vídeo (true) ou áudio (false)
-- `isGroup`: Se é chamada em grupo
-- `status`: Status da chamada (ringing, timeout, reject)
+**Fields**:
+- `id`: Unique call ID (use as `callId`)
+- `from`: JID of the caller (use as `callCreator`)
+- `timestamp`: When the call started
+- `isVideo`: Whether it is a video call (`true`) or audio call (`false`)
+- `isGroup`: Whether it is a group call
+- `status`: Call status (`ringing`, `timeout`, `reject`)
 
 ---
 
-## Configuração de Webhooks
+## Webhook Configuration
 
-Para receber eventos de chamada, configure o webhook:
+To receive call events, configure the webhook:
 
 ```env
-WEBHOOK_URL=https://seu-servidor.com/webhook
+WEBHOOK_URL=https://your-server.com/webhook
 ```
 
-Certifique-se de que seu servidor:
-1. Aceita requisições POST
-2. Responde rapidamente (< 5 segundos)
-3. Retorna status 200 para confirmar recebimento
+Make sure your server:
+1. Accepts POST requests.
+2. Responds quickly (under 5 seconds).
+3. Returns status 200 to confirm receipt.
 
 ---
 
-## Próximos Passos
+## Next Steps
 
-- [Sistema de Eventos](../recursos-avancados/events-system.md) - Configurar webhooks
-- [API de Mensagens](./api-messages.md) - Enviar mensagem após rejeitar
-- [API de Usuários](./api-user.md) - Gerenciar contatos
-- [Visão Geral da API](./api-overview.md)
+- [Events System](../recursos-avancados/events-system.md) - Configure webhooks
+- [Messages API](./api-messages.md) - Send a message after rejecting a call
+- [Users API](./api-user.md) - Manage contacts
+- [API Overview](./api-overview.md)
 
 ---
 
-**Documentação gerada para Evolution GO v1.0**
+**Documentation generated for Evolution GO v1.0**

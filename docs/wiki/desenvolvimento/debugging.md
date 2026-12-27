@@ -1,202 +1,202 @@
-# Debugging e Troubleshooting
+# Debugging and Troubleshooting
 
-Guia para resolver problemas comuns no Evolution GO.
+A guide to solving common problems in Evolution GO.
 
-## Índice
+## Contents
 
-- [Logs e Debug Mode](#logs-e-debug-mode)
-- [Problemas Comuns](#problemas-comuns)
-- [Debugging com IDE](#debugging-com-ide)
-- [Profiling de Performance](#profiling-de-performance)
-- [Análise de Banco de Dados](#análise-de-banco-de-dados)
+- [Logs and Debug Mode](#logs-and-debug-mode)
+- [Common Problems](#common-problems)
+- [Debugging with an IDE](#debugging-with-an-ide)
+- [Performance Profiling](#performance-profiling)
+- [Database Analysis](#database-analysis)
 - [Network Debugging](#network-debugging)
-- [Ferramentas Úteis](#ferramentas-úteis)
+- [Useful Tools](#useful-tools)
 
 ---
 
-## Logs e Debug Mode
+## Logs and Debug Mode
 
-### Habilitar Debug Mode
+### Enable Debug Mode
 
 ```env
 # .env
 WADEBUG=DEBUG
-LOGTYPE=console  # ou 'file'
+LOGTYPE=console  # or 'file'
 ```
 
-### Visualizar Logs
+### View Logs
 
 ```bash
-# Logs em console
+# Console logs
 make dev
 
-# Logs em arquivo
+# File logs
 tail -f logs/evolution-go.log
 
 # Docker
 docker-compose logs -f evolution-go
 
-# Filtrar logs de erro
+# Filter error logs
 docker-compose logs evolution-go | grep ERROR
 ```
 
-### Níveis de Log
+### Log Levels
 
-- **DEBUG**: Detalhes de execução (desenvolvimento)
-- **INFO**: Informações gerais (produção)
-- **WARN**: Avisos (produção)
-- **ERROR**: Erros (sempre)
+- **DEBUG**: Execution details (development)
+- **INFO**: General information (production)
+- **WARN**: Warnings (production)
+- **ERROR**: Errors (always)
 
 ---
 
-## Problemas Comuns
+## Common Problems
 
-### 1. Erro: "port 4000 already in use"
+### 1. Error: "port 4000 already in use"
 
-**Causa**: Outra aplicação usando a porta 4000.
+**Cause:** Another application is using port 4000.
 
-**Solução**:
+**Solution:**
 
 ```bash
-# Verificar processo usando a porta
+# Find the process using the port
 lsof -i :4000
 
-# Ou
+# Or
 netstat -tuln | grep 4000
 
-# Matar processo
+# Kill the process
 kill -9 <PID>
 
-# Ou alterar porta no .env
+# Or change the port in .env
 SERVER_PORT=4001
 ```
 
-### 2. Erro: "connection refused" (PostgreSQL)
+### 2. Error: "connection refused" (PostgreSQL)
 
-**Causa**: PostgreSQL não está rodando ou inacessível.
+**Cause:** PostgreSQL is not running or cannot be reached.
 
-**Solução**:
+**Solution:**
 
 ```bash
-# Verificar se PostgreSQL está rodando
+# Check whether PostgreSQL is running
 sudo systemctl status postgresql
 
-# Ou via Docker
+# Or use Docker
 docker ps | grep postgres
 
-# Iniciar PostgreSQL
+# Start PostgreSQL
 sudo systemctl start postgresql
 
-# Ou via Docker
+# Or start the Docker container
 docker start postgres
 
-# Testar conexão
+# Test the connection
 psql -h localhost -U postgres -d evogo_auth
 ```
 
-### 3. Erro: "database does not exist"
+### 3. Error: "database does not exist"
 
-**Causa**: Databases `evogo_auth` ou `evogo_users` não criados.
+**Cause:** The `evogo_auth` or `evogo_users` database has not been created.
 
-**Solução**:
+**Solution:**
 
 ```bash
-# Criar databases
+# Create the databases
 sudo -u postgres psql << EOF
 CREATE DATABASE evogo_auth;
 CREATE DATABASE evogo_users;
 EOF
 
-# Ou via Docker
+# Or use Docker
 docker exec -i postgres psql -U postgres << EOF
 CREATE DATABASE evogo_auth;
 CREATE DATABASE evogo_users;
 EOF
 ```
 
-### 4. Erro: "invalid API key"
+### 4. Error: "invalid API key"
 
-**Causa**: API key incorreta ou não configurada.
+**Cause:** The API key is incorrect or has not been configured.
 
-**Solução**:
+**Solution:**
 
 ```bash
-# Verificar .env
+# Check .env
 cat .env | grep GLOBAL_API_KEY
 
-# Testar com API key correta
-curl -H "apikey: SUA-CHAVE" http://localhost:4000/server/ok
+# Test with the correct API key
+curl -H "apikey: YOUR-API-KEY" http://localhost:4000/server/ok
 ```
 
-### 5. QR Code não Aparece
+### 5. QR Code Does Not Appear
 
-**Causa**: Instância já conectada ou erro de criação.
+**Cause:** The instance is already connected or there was an error creating it.
 
-**Solução**:
+**Solution:**
 
 ```bash
-# Verificar logs
+# Check logs
 docker-compose logs -f evolution-go | grep QR
 
-# Deletar e recriar instância
+# Delete and recreate the instance
 curl -X DELETE http://localhost:4000/instance/delete/NOME \
-  -H "apikey: SUA-CHAVE"
+  -H "apikey: YOUR-API-KEY"
 
 curl -X POST http://localhost:4000/instance/create \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{"instanceName": "NOME"}'
 ```
 
-### 6. Webhook não Funciona
+### 6. Webhook Does Not Work
 
-**Causa**: URL inválida ou endpoint indisponível.
+**Cause:** The URL is invalid or the endpoint is unavailable.
 
-**Solução**:
+**Solution:**
 
 ```bash
-# Testar webhook manualmente
+# Test the webhook manually
 curl -X POST https://seu-webhook.com/endpoint \
   -H "Content-Type: application/json" \
   -d '{"test": true}'
 
-# Verificar logs
+# Check logs
 docker-compose logs evolution-go | grep webhook
 
-# Verificar configuração
+# Check the configuration
 curl http://localhost:4000/instance/connectionState/NOME \
-  -H "apikey: SUA-CHAVE"
+  -H "apikey: YOUR-API-KEY"
 ```
 
-### 7. Mensagem não Envia
+### 7. Message Is Not Sent
 
-**Causa**: Instância desconectada, número inválido, ou erro de rede.
+**Cause:** The instance is disconnected, the number is invalid, or there is a network error.
 
-**Solução**:
+**Solution:**
 
 ```bash
-# Verificar conexão
+# Check the connection
 curl http://localhost:4000/instance/connectionState/NOME \
-  -H "apikey: SUA-CHAVE"
+  -H "apikey: YOUR-API-KEY"
 
-# Verificar logs
+# Check logs
 docker-compose logs -f evolution-go
 
-# Verificar formato do número
-# Correto: 5511999999999 (DDI + DDD + número)
-# Errado: 11999999999, +55 11 99999-9999
+# Check the number format
+# Correct: 5511999999999 (country code + area code + number)
+# Incorrect: 11999999999, +55 11 99999-9999
 ```
 
 ---
 
-## Debugging com IDE
+## Debugging with an IDE
 
-### VSCode
+### VS Code
 
-1. Abrir `Run and Debug` (Ctrl+Shift+D)
-2. Selecionar "Launch Evolution GO"
-3. Adicionar breakpoints (F9)
-4. Iniciar debug (F5)
+1. Open `Run and Debug` (Ctrl+Shift+D)
+2. Select "Launch Evolution GO"
+3. Add breakpoints (F9)
+4. Start debugging (F5)
 
 **launch.json**:
 
@@ -220,30 +220,30 @@ docker-compose logs -f evolution-go
 ### GoLand
 
 1. **Run → Debug 'Evolution GO'**
-2. Adicionar breakpoints (Ctrl+F8)
-3. Debug com F5
+2. Add breakpoints (Ctrl+F8)
+3. Debug with F5
 
 ---
 
-## Profiling de Performance
+## Performance Profiling
 
 ### CPU Profiling
 
 ```bash
-# Executar com pprof
+# Run with pprof
 go run cmd/evolution-go/main.go -dev &
 PID=$!
 
-# Gerar CPU profile (30 segundos)
+# Capture a CPU profile (30 seconds)
 curl http://localhost:4000/debug/pprof/profile?seconds=30 > cpu.prof
 
-# Analisar
+# Analyze
 go tool pprof cpu.prof
 
-# Comandos no pprof:
-# top10 - Top 10 funções
-# list <func> - Código da função
-# web - Visualização gráfica (requer graphviz)
+# pprof commands:
+# top10 - Top 10 functions
+# list <func> - Function source
+# web - Graphical view (requires graphviz)
 ```
 
 ### Memory Profiling
@@ -252,42 +252,42 @@ go tool pprof cpu.prof
 # Heap snapshot
 curl http://localhost:4000/debug/pprof/heap > heap.prof
 
-# Analisar
+# Analyze
 go tool pprof heap.prof
 
-# Visualizar em browser
+# View in a browser
 go tool pprof -http=:8081 heap.prof
 ```
 
 ### Goroutine Leaks
 
 ```bash
-# Ver goroutines ativas
+# View active goroutines
 curl http://localhost:4000/debug/pprof/goroutine?debug=1
 
-# Profile de goroutines
+# Capture a goroutine profile
 curl http://localhost:4000/debug/pprof/goroutine > goroutine.prof
 go tool pprof goroutine.prof
 ```
 
 ---
 
-## Análise de Banco de Dados
+## Database Analysis
 
-### Queries Lentas
+### Slow Queries
 
 ```sql
--- Habilitar log de queries lentas (PostgreSQL)
+-- Enable slow query logging (PostgreSQL)
 ALTER DATABASE evogo_users SET log_min_duration_statement = 1000;
 
--- Ver queries lentas
+-- View slow queries
 SELECT query, calls, total_time, mean_time
 FROM pg_stat_statements
 ORDER BY mean_time DESC
 LIMIT 10;
 ```
 
-### Ver Conexões Ativas
+### View Active Connections
 
 ```sql
 -- PostgreSQL
@@ -298,10 +298,10 @@ FROM pg_stat_activity
 WHERE datname IN ('evogo_auth', 'evogo_users');
 ```
 
-### Índices Faltantes
+### Missing Indexes
 
 ```sql
--- Verificar scans sequenciais (ruim)
+-- Check sequential scans (undesirable)
 SELECT schemaname, tablename, seq_scan, seq_tup_read
 FROM pg_stat_user_tables
 WHERE seq_scan > 0
@@ -313,57 +313,57 @@ LIMIT 10;
 
 ## Network Debugging
 
-### Testar Conectividade
+### Test Connectivity
 
 ```bash
-# Testar se porta está aberta
+# Check whether the port is open
 nc -zv localhost 4000
 
-# Testar endpoint
+# Test the endpoint
 curl -v http://localhost:4000/server/ok
 
-# Com proxy
+# Through a proxy
 curl -x http://proxy:8080 http://localhost:4000/server/ok
 ```
 
-### Capturar Tráfego HTTP
+### Capture HTTP Traffic
 
 ```bash
 # tcpdump
 sudo tcpdump -i any -A 'port 4000'
 
 # Wireshark
-# Filtro: tcp.port == 4000
+# Filter: tcp.port == 4000
 ```
 
 ---
 
-## Ferramentas Úteis
+## Useful Tools
 
 ### 1. delve (Go Debugger)
 
 ```bash
-# Instalar
+# Install
 go install github.com/go-delve/delve/cmd/dlv@latest
 
 # Debug
 dlv debug cmd/evolution-go/main.go -- -dev
 
-# Comandos:
-# break main.main - Breakpoint
-# continue - Continuar
-# next - Próxima linha
-# print var - Imprimir variável
+# Commands:
+# break main.main - Set a breakpoint
+# continue - Continue execution
+# next - Next line
+# print var - Print a variable
 ```
 
 ### 2. Postman/Insomnia
 
-Importar collection Swagger:
+Import the Swagger collection:
 - URL: http://localhost:4000/swagger/doc.json
 
 ### 3. pgAdmin / DBeaver
 
-Conectar ao PostgreSQL:
+Connect to PostgreSQL:
 - Host: localhost
 - Port: 5432
 - Database: evogo_users
@@ -372,31 +372,31 @@ Conectar ao PostgreSQL:
 ### 4. Docker Stats
 
 ```bash
-# Ver uso de recursos
+# View resource usage
 docker stats evolution-go
 
-# Inspecionar container
+# Inspect the container
 docker inspect evolution-go
 ```
 
 ---
 
-## Checklist de Troubleshooting
+## Troubleshooting Checklist
 
-Quando algo não funciona:
+When something does not work:
 
-1. ✅ Verificar logs: `docker-compose logs -f`
-2. ✅ Verificar .env: variáveis corretas?
-3. ✅ Verificar PostgreSQL: está rodando?
-4. ✅ Verificar porta: 4000 livre?
-5. ✅ Verificar API key: está correta?
-6. ✅ Testar health check: `/server/ok`
-7. ✅ Verificar Swagger: documentação atualizada?
-8. ✅ Verificar versão Go: 1.24+?
+1. Check logs: `docker-compose logs -f`
+2. Check .env: are the variables correct?
+3. Check PostgreSQL: is it running?
+4. Check the port: is 4000 available?
+5. Check the API key: is it correct?
+6. Test the health check: `/server/ok`
+7. Check Swagger: is the documentation up to date?
+8. Check the Go version: 1.24+?
 
 ---
 
-## Recursos Adicionais
+## Additional Resources
 
 - **Go Debugging**: https://go.dev/doc/gdb
 - **GORM Debugging**: https://gorm.io/docs/logger.html
@@ -404,4 +404,4 @@ Quando algo não funciona:
 
 ---
 
-**Mantido por**: Equipe EvoAI Services
+**Maintained by**: EvoAI Services Team

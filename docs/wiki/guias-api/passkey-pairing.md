@@ -1,234 +1,232 @@
- # Pareamento por Chave de Acesso (Passkey / WebAuthn)
+# Pairing with a Passkey (Passkey / WebAuthn)
 
-Guia completo de como conectar uma instância WhatsApp no Evolution GO quando a
-conta exige uma **chave de acesso (passkey)** — a nova etapa de segurança que a
-Meta passou a exigir em algumas contas ao vincular um novo dispositivo.
-
----
-
-## 1. Por que o passkey existe
-
-O fluxo clássico multi-dispositivo era: mostra o QR rotativo → o celular escaneia
-→ pareado. A Meta está lançando o **linking travado por passkey** (o protocolo
-que os clients oficiais chamam de **Shortcake** no lado web / **CRSC** no lado
-telefone): para **algumas contas**, o servidor exige uma **assertion de passkey
-WebAuthn** antes de vincular um novo dispositivo.
-
-**Quem é afetado:** é uma decisão **100% server-side, por conta** (um bucket A/B
-do servidor + a conta ter um passkey + sinal de risco). O usuário não escolhe, e
-o cliente não consegue disparar nem desviar. Você não controla se sua conta cai
-nesse fluxo.
-
-**Importante — nem sempre há QR.** Numa conta travada, o servidor responde ao
-pareamento com `retry-with-method: shortcake-with-passkeys` e frequentemente
-**omite o `qr-code`** — ou seja, **pode não existir QR para escanear**. O prólogo
-de passkey também pode vir logo após um **código de pareamento**. Por isso o
-Evolution GO trata o pedido de passkey de forma independente do QR.
-
-O ponto difícil: a chamada `navigator.credentials.get()` (que dispara a
-biometria/PIN) **só funciona numa página cujo domínio bata com o `rpId` da
-credencial** (`whatsapp.com`) — ou seja, precisa rodar dentro de uma aba real
-`web.whatsapp.com`. **Não existe bypass headless** (confirmado empiricamente por
-pesquisa de engenharia reversa independente — ver §10): o servidor valida a
-assinatura contra a chave pública **registrada** da conta, com challenge fresco;
-uma assertion forjada é rejeitada. A cerimônia exige o autenticador real do dono
-da conta (Touch ID / Windows Hello / passkey sincronizada).
-
-> **É web-only.** Um companion android (`platform_type = 10`) é rejeitado pelo
-> servidor com `463 account_reachout_restricted`. A cerimônia Shortcake só roda
-> num companion web.
-
-**Solução do Evolution GO:** uma pequena extensão de navegador
-(`tools/passkey-helper`) roda **apenas** em `web.whatsapp.com`, executa a
-cerimônia WebAuthn ali (onde o `rpId` é aceito), e devolve a assinatura para a
-API do Evolution GO, que a repassa ao WhatsApp via whatsmeow.
-
-> A extensão é o único componente que roda no domínio `web.whatsapp.com`. Ela
-> não interage com o login do WhatsApp Web e não coleta dados — serve só como
-> "palco" com o origin correto para a biometria.
+A complete guide to connecting a WhatsApp instance in Evolution GO when the
+account requires a **passkey**—the new security step that Meta has started
+requiring for some accounts when linking a new device.
 
 ---
 
-## 2. Arquitetura
+## 1. Why Passkeys Exist
+
+The classic multi-device flow was: show a rotating QR code → scan it with the
+phone → pair. Meta is rolling out **passkey-locked linking** (the protocol that
+official clients call **Shortcake** on the web side and **CRSC** on the phone
+side): for **some accounts**, the server requires a **WebAuthn passkey assertion**
+before linking a new device.
+
+**Who is affected:** this is a **100% server-side, per-account** decision (a
+server A/B bucket + whether the account has a passkey + a risk signal). The user
+does not choose, and the client cannot trigger or bypass it. You cannot control
+whether your account enters this flow.
+
+**Important — there may be no QR code.** For a locked account, the server
+responds to pairing with `retry-with-method: shortcake-with-passkeys` and often
+**omits `qr-code`**—in other words, **there may be no QR code to scan**. The
+passkey prelude may also appear immediately after a **pairing code**. For that
+reason, Evolution GO handles a passkey request independently of the QR code.
+
+The hard part: `navigator.credentials.get()` (which triggers biometrics/PIN)
+**only works on a page whose domain matches the credential's `rpId`**
+(`whatsapp.com`)—that is, it must run inside a real `web.whatsapp.com` tab. **There
+is no headless bypass** (confirmed empirically by independent reverse
+engineering; see §10): the server validates the signature against the account's
+**registered** public key, using a fresh challenge; a forged assertion is
+rejected. The ceremony requires the account owner's real authenticator
+(Touch ID / Windows Hello / synced passkey).
+
+> **Web only.** An Android companion (`platform_type = 10`) is rejected by the
+> server with `463 account_reachout_restricted`. The Shortcake ceremony only
+> runs on a web companion.
+
+**Evolution GO solution:** a small browser extension (`tools/passkey-helper`)
+runs **only** on `web.whatsapp.com`, performs the WebAuthn ceremony there (where
+the `rpId` is accepted), and returns the signature to the Evolution GO API,
+which forwards it to WhatsApp through whatsmeow.
+
+> The extension is the only component that runs on the `web.whatsapp.com`
+> domain. It does not interact with WhatsApp Web login or collect data—it only
+> provides the correct origin for the biometric prompt.
+
+---
+
+## 2. Architecture
 
 ```
 ┌──────────────────────────── Evolution GO (backend) ────────────────────────────┐
 │                                                                                 │
-│  whatsmeow client ──emite──> events.PairPasskeyRequest / Confirmation / Error   │
+│  whatsmeow client ──emits──> events.PairPasskeyRequest / Confirmation / Error   │
 │         │                            │                                          │
 │         │                            ▼                                          │
-│         │                    ceremony.Store (token efêmero + estágio, mutex)    │
+│         │                    ceremony.Store (ephemeral token + stage, mutex)    │
 │         │                            ▲                                          │
 │         ▼                            │                                          │
-│  SendPasskeyResponse   ◄──── API pública /passkey-ceremony/{token}              │
-│  SendPasskeyConfirmation      (CORS libera https://web.whatsapp.com)            │
+│  SendPasskeyResponse   ◄──── public API /passkey-ceremony/{token}               │
+│  SendPasskeyConfirmation      (CORS allows https://web.whatsapp.com)            │
 └─────────────────────────────────────────────────────────────────────────────────┘
               ▲                                          │
-              │ POST assertion / confirm                 │ GET desafio
+              │ POST assertion / confirm                 │ GET challenge
               │                                          ▼
-   ┌──────────────────────── Extensão (content script) ─────────────────────────┐
-   │  roda SÓ em https://web.whatsapp.com/*                                       │
-   │  lê o token+baseUrl do hash da URL → GET desafio → navigator.credentials.get │
-   │  → POST da assinatura de volta                                               │
-   └──────────────────────────────────────────────────────────────────────────────┘
+   ┌──────────────────────── Extension (content script) ────────────────────────┐
+   │  runs ONLY on https://web.whatsapp.com/*                                    │
+   │  reads token+baseUrl from URL hash → GET challenge → navigator.credentials.get │
+   │  → POSTs the signature back                                                │
+   └─────────────────────────────────────────────────────────────────────────────┘
               ▲
-              │ abre https://web.whatsapp.com/#wapk=<payload>
-   ┌──────────────────────────────── Manager ───────────────────────────────────┐
-   │  QRCodeModal detecta passkeyStage no poll do QR → botão "Abrir WhatsApp Web" │
-   └──────────────────────────────────────────────────────────────────────────────┘
+              │ opens https://web.whatsapp.com/#wapk=<payload>
+   ┌──────────────────────────────── Manager ────────────────────────────────────┐
+   │  QRCodeModal detects passkeyStage while polling QR → "Open WhatsApp Web" button │
+   └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Papéis:**
+**Roles:**
 
-1. **whatsmeow** — emite os eventos de passkey e expõe `SendPasskeyResponse` /
+1. **whatsmeow** — emits passkey events and exposes `SendPasskeyResponse` /
    `SendPasskeyConfirmation`.
-2. **Backend Evolution GO** — guarda o estado da cerimônia (por token efêmero) e
-   expõe a API pública com CORS que o `web.whatsapp.com` chama.
-3. **Extensão** — a única peça no origin `web.whatsapp.com`; executa a cerimônia
-   WebAuthn.
-4. **Manager** — abre a URL da cerimônia e faz polling até conectar.
+2. **Evolution GO backend** — stores ceremony state (by ephemeral token) and
+   exposes the public API with CORS for `web.whatsapp.com`.
+3. **Extension** — the only component on the `web.whatsapp.com` origin; performs
+   the WebAuthn ceremony.
+4. **Manager** — opens the ceremony URL and polls until connected.
 
 ---
 
-## 3. Sequência ponta a ponta
+## 3. End-to-End Sequence
 
-1. Você cria a instância e clica em conectar.
-   - **Conta normal:** o QR aparece, você escaneia, conecta — e o passkey **nunca
-     é acionado**. Este guia não se aplica.
-   - **Conta travada por passkey:** pode aparecer um QR primeiro (e o passkey vir
-     depois do escaneio) **ou não haver QR algum** — o servidor decide. De
-     qualquer forma, o próximo passo é o passkey.
-2. Quando o servidor pede o passkey, o whatsmeow emite `PairPasskeyRequest`
-   (independente de ter havido QR). O backend:
-   - gera um **token de cerimônia** efêmero (32 bytes, TTL 5 min);
-   - guarda o desafio WebAuthn (`publicKey`) associado a esse token;
-   - loga a URL `#wapk` pronta e a expõe no poll do QR.
-3. O manager detecta `passkeyStage` e mostra o painel de passkey, com o botão
-   **"Abrir WhatsApp Web"** (aponta para
+1. Create the instance and click connect.
+   - **Normal account:** the QR code appears, you scan it, and the instance
+     connects—the passkey is **never triggered**. This guide does not apply.
+   - **Passkey-locked account:** a QR code may appear first (and the passkey
+     request may come after scanning), **or there may be no QR code**—the server
+     decides. Either way, the next step is the passkey.
+2. When the server requests the passkey, whatsmeow emits `PairPasskeyRequest`
+   (whether or not there was a QR code). The backend:
+   - generates an ephemeral **ceremony token** (32 bytes, 5-minute TTL);
+   - stores the WebAuthn challenge (`publicKey`) with that token;
+   - logs the ready-to-use `#wapk` URL and exposes it in QR polling.
+3. The manager detects `passkeyStage` and shows the passkey panel with the
+   **“Open WhatsApp Web”** button (links to
    `https://web.whatsapp.com/#wapk=<payload>`).
-4. A extensão (na aba `web.whatsapp.com`) lê o payload, busca o desafio na API,
-   executa `navigator.credentials.get()` (biometria/PIN) e **POSTa a
-   assinatura** para `/passkey-ceremony/{token}/response`.
-5. O backend chama `SendPasskeyResponse`. O servidor valida a assertion contra a
-   chave pública registrada e responde com um **código de confirmação** →
-   `PairPasskeyConfirmation` → o backend guarda o código no estado da cerimônia.
-6. A extensão mostra o código; o usuário confere e clica em confirmar → a
-   extensão chama `/passkey-ceremony/{token}/confirm` → o backend chama
+4. The extension (in the `web.whatsapp.com` tab) reads the payload, fetches the
+   challenge from the API, runs `navigator.credentials.get()` (biometrics/PIN),
+   and **POSTs the signature** to `/passkey-ceremony/{token}/response`.
+5. The backend calls `SendPasskeyResponse`. The server validates the assertion
+   against the registered public key and responds with a **confirmation code**
+   → `PairPasskeyConfirmation` → the backend stores the code in ceremony state.
+6. The extension displays the code; the user checks it and clicks confirm → the
+   extension calls `/passkey-ceremony/{token}/confirm` → the backend calls
    `SendPasskeyConfirmation`.
-7. O pareamento se completa: `PairSuccess` / `Connected`. O backend limpa a
-   cerimônia. O manager, ainda em polling, detecta `connected: true`.
+7. Pairing completes: `PairSuccess` / `Connected`. The backend clears the
+   ceremony. The manager, still polling, detects `connected: true`.
 
-> **Nota sobre o código de confirmação (handoff).** Em alguns casos o telefone
-> pula a tela de conferência de código (quando um "handoff proof" válido é
-> enviado). O Evolution GO **sempre** exige a confirmação manual
-> (`skipHandoffUX=false`) — confirmar automaticamente pode dessincronizar o
-> pareamento e disparar o anti-abuso do WhatsApp ("Não foi possível conectar o
-> dispositivo").
+> **Note about the confirmation code (handoff).** In some cases, the phone skips
+> the code review screen (when valid “handoff proof” is sent). Evolution GO
+> **always** requires manual confirmation (`skipHandoffUX=false`)—automatic
+> confirmation can desynchronize pairing and trigger WhatsApp anti-abuse (“Could
+> not connect the device”).
 
 ---
 
-## 4. Configuração obrigatória
+## 4. Required Configuration
 
 ### `PASSKEY_PUBLIC_URL`
 
-A extensão roda no navegador e precisa chamar a **API do Evolution GO**. A URL
-base dessa API precisa ser **acessível pelo navegador** onde o WhatsApp Web
-abre. Defina no `.env`:
+The extension runs in the browser and needs to call the **Evolution GO API**.
+The API base URL must be **reachable from the browser** where WhatsApp Web is
+open. Set it in `.env`:
 
 ```env
-# URL pública da API que o navegador (aba web.whatsapp.com) consegue alcançar.
-# Em produção: o domínio público da API.
-# Em desenvolvimento: um túnel (ngrok/cloudflared) OU o IP de LAN da máquina.
-#   NÃO use localhost se o navegador estiver em outra máquina.
-PASSKEY_PUBLIC_URL=https://sua-api.exemplo.com
+# Public API URL reachable by the browser (web.whatsapp.com tab).
+# In production: the public API domain.
+# In development: a tunnel (ngrok/cloudflared) OR the machine's LAN IP.
+#   Do NOT use localhost if the browser is on another machine.
+PASSKEY_PUBLIC_URL=https://your-api.example.com
 ```
 
-> Se `PASSKEY_PUBLIC_URL` não estiver setado, a URL `#wapk` sai com o
-> placeholder `<SET_PASSKEY_PUBLIC_URL>` e o manager exibe um aviso, com o botão
-> "Abrir WhatsApp Web" desabilitado.
+> If `PASSKEY_PUBLIC_URL` is not set, the `#wapk` URL contains the placeholder
+> `<SET_PASSKEY_PUBLIC_URL>` and the manager displays a warning with the “Open
+> WhatsApp Web” button disabled.
 
-### Instalar a extensão (uma vez por navegador)
+### Install the Extension (Once per Browser)
 
-A extensão fica na pasta **`passkey-helper/`** do repositório público (Manifest
-V3, Chromium — Chrome/Edge). No repositório de desenvolvimento ela está em
+The extension is in the repository's **`passkey-helper/`** folder (Manifest V3,
+Chromium—Chrome/Edge). In the development repository it is at
 `tools/passkey-helper/`.
 
-**Chrome:** `chrome://extensions` → ativar **Modo do desenvolvedor** → **Carregar
-sem compactação** → selecionar a pasta `passkey-helper`.
+**Chrome:** `chrome://extensions` → enable **Developer mode** → **Load unpacked**
+→ select the `passkey-helper` folder.
 
-**Edge:** `edge://extensions` → **Modo de desenvolvedor** → **Carregar sem
-pacote** → selecionar a pasta `passkey-helper`.
+**Edge:** `edge://extensions` → **Developer mode** → **Load unpacked** → select
+the `passkey-helper` folder.
 
-> Use o navegador logado na mesma conta (Google/iCloud) onde a passkey do
-> WhatsApp está salva, ou tenha o celular por perto para a biometria.
+> Use a browser signed in to the same account (Google/iCloud) where the WhatsApp
+> passkey is saved, or keep the phone nearby for biometrics.
 
 ### CORS
 
-O backend já libera a origem `https://web.whatsapp.com` (o CORS atual usa `*`,
-que cobre chamadas não-credenciadas da extensão). As rotas `/passkey-ceremony/*`
-também estão isentas do gate de licença.
+The backend already allows the `https://web.whatsapp.com` origin (current CORS
+uses `*`, which covers non-credentialed extension calls). The
+`/passkey-ceremony/*` routes are also exempt from the license gate.
 
 ---
 
-## 5. Guia rápido para testar (comunidade)
+## 5. Quick Test Guide (Community)
 
-Recurso **novo (0.7.2)** e ainda **não validado ponta a ponta** — poucas contas
-foram travadas por passkey até agora. Se a sua conta pede passkey, siga o
-passo-a-passo abaixo e reporte o resultado (funcionou / em qual etapa parou +
-logs) numa issue do repositório. Isso ajuda muito.
+This is a **new feature (0.7.2)** and has **not yet been validated end to end**—
+few accounts have been passkey-locked so far. If your account requests a
+passkey, follow these steps and report the outcome (whether it worked, where it
+stopped, and logs) in a repository issue. That helps a lot.
 
-**Como saber se preciso disso:** você tenta conectar a instância e (a) o QR não
-completa o pareamento mesmo escaneado, ou (b) nem aparece QR, ou (c) o app do
-WhatsApp reclama de "chave de acesso" / "não foi possível conectar o
-dispositivo". Nesses casos a conta provavelmente está travada por passkey.
+**How to tell whether you need this:** you try to connect the instance and (a)
+the QR code does not complete pairing even after scanning, or (b) no QR code
+appears, or (c) the WhatsApp app reports a “passkey” / “could not connect the
+device” message. In these cases, the account is probably passkey-locked.
 
-**Pré-requisitos:**
+**Prerequisites:**
 
-1. Evolution GO **0.7.2+** rodando.
-2. `PASSKEY_PUBLIC_URL` no `.env` apontando para uma URL **pública** da API,
-   alcançável pelo navegador (ver §4). Em teste local use um túnel (ngrok /
-   cloudflared) — **não** `localhost` se o navegador estiver em outra máquina.
-3. A **extensão** `tools/passkey-helper` instalada no Chrome/Edge (ver §4).
-4. O navegador logado na mesma conta (Google/iCloud) onde a passkey do WhatsApp
-   está salva, **ou** o celular por perto para a biometria.
+1. Evolution GO **0.7.2+** running.
+2. `PASSKEY_PUBLIC_URL` in `.env` pointing to a **public** API URL reachable by
+   the browser (see §4). For local testing, use a tunnel (ngrok / cloudflared)—
+   **not** `localhost` if the browser is on another machine.
+3. The `tools/passkey-helper` **extension** installed in Chrome/Edge (see §4).
+4. The browser is signed in to the same account (Google/iCloud) where the
+   WhatsApp passkey is saved, **or** the phone is nearby for biometrics.
 
-**Passo a passo:**
+**Steps:**
 
-1. No manager, crie a instância e clique em conectar.
-2. Se aparecer QR, escaneie. Se a conta for travada, o painel muda para
-   **"Chave de acesso (passkey)"** (ou não haverá QR, indo direto para esse
-   painel).
-3. Clique em **"Abrir WhatsApp Web"**. Abre uma aba `web.whatsapp.com` com o
-   painel da extensão no canto.
-4. Na aba, clique em **"Autenticar com chave de acesso"** e confirme com
-   biometria/PIN.
-5. Se aparecer um **código de confirmação**, confira que ele bate com o do
-   celular e confirme.
-6. Volte ao manager e aguarde a instância ficar **conectada**.
+1. In the manager, create the instance and click connect.
+2. If a QR code appears, scan it. If the account is locked, the panel changes
+   to **“Passkey”** (or no QR code appears and it goes straight to this panel).
+3. Click **“Open WhatsApp Web.”** A `web.whatsapp.com` tab opens with the
+   extension panel in the corner.
+4. In the tab, click **“Authenticate with passkey”** and confirm with
+   biometrics/PIN.
+5. If a **confirmation code** appears, check that it matches the one on the
+   phone and confirm.
+6. Return to the manager and wait until the instance is **connected**.
 
-**Sem o manager (teste manual via API):** o backend loga a URL `#wapk` pronta
-quando o passkey é pedido (procure por `Passkey required. Open this URL...` nos
-logs). Copie essa URL, abra no navegador com a extensão, e complete a cerimônia.
-Os endpoints estão na §6.
+**Without the manager (manual API test):** when a passkey is requested, the
+backend logs the ready-to-use `#wapk` URL (look for `Passkey required. Open this
+URL...` in the logs). Copy the URL, open it in the browser with the extension,
+and complete the ceremony. The endpoints are in §6.
 
 ---
 
-## 6. Referência das requisições
+## 6. Request Reference
 
-Todas as rotas de cerimônia são **públicas** (sem `apikey`): a segurança está no
-token de cerimônia — opaco, imprevisível, de uso único e com expiração. Sem um
-token válido não há nada a fazer, e concluir a cerimônia ainda exige o
-autenticador real do usuário.
+All ceremony routes are **public** (no `apikey`): security comes from the
+ceremony token, which is opaque, unpredictable, single-use, and expires. Without
+a valid token there is nothing to do, and completing the ceremony still
+requires the user's real authenticator.
 
-`{base}` = `PASSKEY_PUBLIC_URL`. `{token}` = token de cerimônia.
+`{base}` = `PASSKEY_PUBLIC_URL`. `{token}` = ceremony token.
 
-### 5.1 Consultar o estado da cerimônia
+### 6.1 Get Ceremony State
 
 ```
 GET {base}/passkey-ceremony/{token}
 ```
 
-Resposta (200):
+Response (200):
 
 ```json
 {
@@ -248,26 +246,26 @@ Resposta (200):
 }
 ```
 
-- `404` se o token for desconhecido ou expirado.
+- `404` if the token is unknown or expired.
 
-**Estágios (`stage`):**
+**Stages (`stage`):**
 
-| stage                   | significado                                                        |
-| ----------------------- | ------------------------------------------------------------------ |
-| `challenge`             | desafio disponível; a extensão executa `navigator.credentials.get` |
-| `awaiting_confirmation` | assinatura enviada; aguardando o código do servidor                |
-| `confirmation`          | código disponível (`code`); usuário deve conferir e confirmar      |
-| `confirmed`             | confirmação enviada; pareamento concluindo                         |
-| `error`                 | falhou (ver `error`)                                               |
+| stage | Meaning |
+|-------|---------|
+| `challenge` | Challenge is ready; the extension runs `navigator.credentials.get` |
+| `awaiting_confirmation` | Signature submitted; waiting for the server's code |
+| `confirmation` | Code available (`code`); user must check and confirm |
+| `confirmed` | Confirmation submitted; pairing is completing |
+| `error` | Failed (see `error`) |
 
-### 5.2 Enviar a assinatura WebAuthn
+### 6.2 Send the WebAuthn Signature
 
 ```
 POST {base}/passkey-ceremony/{token}/response
 Content-Type: application/json
 ```
 
-Corpo (produzido por `navigator.credentials.get()`, tudo em base64url **sem
+Body (produced by `navigator.credentials.get()`, all values in base64url **without
 padding**):
 
 ```json
@@ -279,33 +277,34 @@ padding**):
     "clientDataJSON": "<base64url>",
     "authenticatorData": "<base64url>",
     "signature": "<base64url>",
-    "userHandle": "<base64url|opcional>"
+    "userHandle": "<base64url|optional>"
   }
 }
 ```
 
-Resposta: `200 {"ok": true}`. Em erro: `4xx/5xx {"error": "..."}`.
+Response: `200 {"ok": true}`. On error: `4xx/5xx {"error": "..."}`.
 
-Internamente chama `client.SendPasskeyResponse(ctx, *types.WebAuthnResponse)`. O
-servidor então emite, de forma assíncrona, `PairPasskeyConfirmation` (código) ou
-`PairPasskeyError`.
+Internally, this calls `client.SendPasskeyResponse(ctx,
+*types.WebAuthnResponse)`. The server then asynchronously emits
+`PairPasskeyConfirmation` (code) or `PairPasskeyError`.
 
-### 5.3 Confirmar o código
+### 6.3 Confirm the Code
 
 ```
 POST {base}/passkey-ceremony/{token}/confirm
 ```
 
-Resposta: `200 {"ok": true}`. Chama `client.SendPasskeyConfirmation(ctx)`; o
-pareamento então completa com `PairSuccess` / `Connected`.
+Response: `200 {"ok": true}`. Calls
+`client.SendPasskeyConfirmation(ctx)`; pairing then completes with `PairSuccess`
+/ `Connected`.
 
 ---
 
-## 7. Como o manager expõe isso
+## 7. How the Manager Exposes This
 
-O manager **não** tem um endpoint dedicado — ele reaproveita o poll do QR que já
-existe. O endpoint autenticado do QR (`GET /instance/qr`, header `apikey`)
-retorna, quando há uma cerimônia ativa:
+The manager has **no dedicated endpoint**—it reuses the existing QR poll. When a
+ceremony is active, the authenticated QR endpoint (`GET /instance/qr`, `apikey`
+header) returns:
 
 ```json
 {
@@ -320,93 +319,93 @@ retorna, quando há uma cerimônia ativa:
 }
 ```
 
-O `QRCodeModal` detecta `passkeyStage` e mostra o painel de passkey (botão
-"Abrir WhatsApp Web" → `passkeyOpenUrl`, e o `passkeyCode` quando disponível).
+`QRCodeModal` detects `passkeyStage` and shows the passkey panel (the “Open
+WhatsApp Web” button → `passkeyOpenUrl`, and `passkeyCode` when available).
 
-> **Importante:** a **extensão** conduz a cerimônia inteira (desafio +
-> confirmação). O manager só abre a URL e faz polling. O código de confirmação é
-> exibido tanto na extensão quanto (opcionalmente) no manager para conferência.
-
----
-
-## 8. Notas de implementação (para quem for mexer no backend)
-
-Regras que **não** podem ser violadas (extraídas do comportamento do whatsmeow):
-
-- **Não use `GetQRChannel` durante o passkey.** No whatsmeow instalado, o handler
-  do `qrChannel` (a) auto-confirma a `PairPasskeyConfirmation` quando
-  `SkipHandoffUX` está setado — correndo com o fluxo manual — e (b) desconecta o
-  socket quando os códigos de QR acabam. Por isso o Evolution GO conecta com
-  `client.Connect()` direto e consome `events.QR` no event handler
-  (`handleQRCodes`), que o `pair.go` despacha para todos os handlers de qualquer
-  forma.
-- **Nunca auto-confirme com base em `SkipHandoffUX`.** O backend força
-  `skipHandoffUX=false`, então a confirmação é sempre manual (o usuário confere o
-  código). Auto-confirmar dessincroniza o pareamento e dispara o anti-abuso do
-  WhatsApp.
-- **`EnableAutoReconnect = false`** já está setado; a reconexão é centralizada
-  pela aplicação.
-- **A rotação de QR pausa durante uma cerimônia de passkey.** O `handleQRCodes`
-  consulta `ceremony.Store.HasActiveByInstance()` antes de qualquer teardown, para
-  não derrubar o socket enquanto o usuário completa a cerimônia (que é conduzida
-  por um humano no navegador e pode demorar mais que a janela de rotação do QR).
-- **`PairPasskeyRequest` NÃO chama `SendPasskeyResponse`.** No momento do request
-  só existe o desafio; a assinatura só existe depois que a extensão roda
-  `navigator.credentials.get()`. O `SendPasskeyResponse` é chamado apenas no
-  handler HTTP `/response`.
-
-Arquivos principais:
-
-| Arquivo                                        | Responsabilidade                                   |
-| ---------------------------------------------- | -------------------------------------------------- |
-| `pkg/passkey/ceremony/store.go`                | estado da cerimônia (token → estágio), mutex, TTL  |
-| `pkg/passkey/handler/passkey_handler.go`       | os 3 endpoints públicos                            |
-| `pkg/whatsmeow/service/whatsmeow.go`           | eventos `PairPasskey*`, `handleQRCodes`, bridges   |
-| `pkg/instance/service/instance_service.go`     | `GetQr` expõe o estado da cerimônia ao manager     |
-| `tools/passkey-helper/`                        | extensão de navegador (content script + manifest)  |
+> **Important:** the **extension** conducts the entire ceremony (challenge +
+> confirmation). The manager only opens the URL and polls. The confirmation code
+> is shown in the extension and (optionally) in the manager for comparison.
 
 ---
 
-## 9. Solução de problemas
+## 8. Implementation Notes (for Backend Changes)
 
-| Sintoma                                              | Causa provável / correção                                                                 |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Botão "Abrir WhatsApp Web" desabilitado             | `PASSKEY_PUBLIC_URL` não configurado. Defina no `.env` e reinicie.                          |
-| A aba `web.whatsapp.com` não mostra o painel        | Extensão não instalada / não é a aba de `web.whatsapp.com`. Instale e recarregue a aba.    |
-| `ceremony not found or expired` (404)               | Token expirou (TTL 5 min). Gere um novo QR no manager para reiniciar a cerimônia.          |
-| A extensão falha ao buscar o desafio (CORS/rede)    | `PASSKEY_PUBLIC_URL` não é alcançável pelo navegador. Use um túnel ou o IP de LAN correto. |
-| "Não foi possível conectar o dispositivo"           | Confirmação automática indevida. O backend força `skipHandoffUX=false` — confirme manual.  |
-| A assinatura é rejeitada pelo WhatsApp              | Formato base64url com padding. A extensão emite base64url **sem** padding (correto).       |
+Rules that **must not be violated** (derived from whatsmeow behavior):
+
+- **Do not use `GetQRChannel` during the passkey flow.** In the installed
+  whatsmeow version, the `qrChannel` handler (a) auto-confirms
+  `PairPasskeyConfirmation` when `SkipHandoffUX` is set, racing with the manual
+  flow, and (b) disconnects the socket when QR codes run out. For this reason,
+  Evolution GO connects with `client.Connect()` directly and consumes
+  `events.QR` in the event handler (`handleQRCodes`), which `pair.go` dispatches
+  to all handlers anyway.
+- **Never auto-confirm based on `SkipHandoffUX`.** The backend forces
+  `skipHandoffUX=false`, so confirmation is always manual (the user checks the
+  code). Auto-confirming desynchronizes pairing and triggers WhatsApp anti-abuse.
+- **`EnableAutoReconnect = false`** is already set; reconnection is centralized
+  by the application.
+- **QR rotation pauses during a passkey ceremony.** `handleQRCodes` checks
+  `ceremony.Store.HasActiveByInstance()` before any teardown so it does not drop
+  the socket while the user completes the ceremony (which is handled by a person
+  in the browser and can take longer than the QR rotation window).
+- **`PairPasskeyRequest` does NOT call `SendPasskeyResponse`.** At request time,
+  only the challenge exists; the signature only exists after the extension runs
+  `navigator.credentials.get()`. `SendPasskeyResponse` is called only by the
+  `/response` HTTP handler.
+
+Main files:
+
+| File | Responsibility |
+|------|----------------|
+| `pkg/passkey/ceremony/store.go` | Ceremony state (token → stage), mutex, TTL |
+| `pkg/passkey/handler/passkey_handler.go` | The 3 public endpoints |
+| `pkg/whatsmeow/service/whatsmeow.go` | `PairPasskey*` events, `handleQRCodes`, bridges |
+| `pkg/instance/service/instance_service.go` | `GetQr` exposes ceremony state to the manager |
+| `tools/passkey-helper/` | Browser extension (content script + manifest) |
 
 ---
 
-## 10. Segurança
+## 9. Troubleshooting
 
-- O token de cerimônia é opaco, de uso único e expira em ~5 minutos.
-- As rotas de cerimônia são públicas por design: sem um token válido não há nada
-  a fazer, e concluir a cerimônia exige o autenticador real do usuário.
-- A extensão não coleta nem envia dados a terceiros; apenas executa a cerimônia
-  WebAuthn no origin correto.
-- O whatsmeow é licenciado sob MIT; os eventos e métodos de passkey fazem parte
-  da biblioteca oficial (`go.mau.fi/whatsmeow`).
+| Symptom | Likely cause / fix |
+|---------|--------------------|
+| “Open WhatsApp Web” button is disabled | `PASSKEY_PUBLIC_URL` is not configured. Set it in `.env` and restart. |
+| `web.whatsapp.com` tab does not show the panel | Extension is not installed or this is not a `web.whatsapp.com` tab. Install it and reload the tab. |
+| `ceremony not found or expired` (404) | Token expired (5-minute TTL). Generate a new QR code in the manager to restart the ceremony. |
+| Extension cannot fetch the challenge (CORS/network) | `PASSKEY_PUBLIC_URL` cannot be reached by the browser. Use a tunnel or the correct LAN IP. |
+| “Could not connect the device” | Inappropriate automatic confirmation. Backend forces `skipHandoffUX=false`—confirm manually. |
+| WhatsApp rejects the signature | Base64url value includes padding. The extension emits base64url **without** padding (correct). |
 
 ---
 
-## 11. Referências e limites conhecidos
+## 10. Security
 
-- **Não existe bypass headless.** Numa conta travada, vincular exige uma assertion
-  do **próprio authenticator do dono** — obtida no navegador/dispositivo dele e
-  repassada ao fluxo. Isso é *usar* o passkey real, não burlá-lo. O servidor
-  valida a assinatura contra a chave pública registrada da conta (challenge
-  fresco, sem replay); assertions forjadas são rejeitadas silenciosamente.
-- **Web-only.** A cerimônia Shortcake só roda num companion web. Companion android
-  é rejeitado (`463 account_reachout_restricted`).
-- **A decisão é do servidor.** Nenhuma versão de client, flag ou capability
-  desvia do passkey — é um bucket A/B por conta, server-side.
-- **Engenharia reversa do protocolo:** o fluxo Shortcake/CRSC (as stanzas,
-  a criptografia ECDH commit-reveal, a captura de wire correlacionada) foi
-  documentado de forma independente pelo projeto **zapo** em
-  <https://zapo.to/pt-br/reverse-engineering/passkey-linking> — leitura
-  recomendada para quem quiser entender o protocolo por baixo. O `zapo` é um
-  projeto independente, não afiliado ao WhatsApp/Meta; o Evolution GO apenas
-  consome o suporte a passkey já implementado no whatsmeow oficial.
+- The ceremony token is opaque, single-use, and expires in about 5 minutes.
+- Ceremony routes are public by design: without a valid token there is nothing
+  to do, and completing the ceremony requires the user's real authenticator.
+- The extension does not collect or send data to third parties; it only performs
+  the WebAuthn ceremony on the correct origin.
+- whatsmeow is licensed under MIT; passkey events and methods are part of the
+  official library (`go.mau.fi/whatsmeow`).
+
+---
+
+## 11. References and Known Limits
+
+- **There is no headless bypass.** On a locked account, linking requires an
+  assertion from the **account owner's own authenticator**—obtained in their
+  browser/device and passed into the flow. This is *using* the real passkey, not
+  bypassing it. The server validates the signature against the account's
+  registered public key (fresh challenge, no replay); forged assertions are
+  silently rejected.
+- **Web only.** The Shortcake ceremony only runs on a web companion. An Android
+  companion is rejected (`463 account_reachout_restricted`).
+- **The server makes the decision.** No client version, flag, or capability
+  bypasses the passkey; it is a server-side A/B bucket per account.
+- **Protocol reverse engineering:** the Shortcake/CRSC flow (stanzas, ECDH
+  commit-reveal cryptography, correlated wire capture) was independently
+  documented by the **zapo** project at
+  <https://zapo.to/pt-br/reverse-engineering/passkey-linking>—recommended reading
+  for anyone who wants to understand the underlying protocol. `zapo` is an
+  independent project, not affiliated with WhatsApp/Meta; Evolution GO only uses
+  passkey support already implemented in official whatsmeow.

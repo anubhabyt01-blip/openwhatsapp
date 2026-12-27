@@ -1,153 +1,153 @@
-# Banco de Dados
+# Database
 
-Sistema de armazenamento de dados do Evolution GO usando bancos separados para diferentes finalidades.
+Evolution GO data storage uses separate databases for different purposes.
 
-## 📋 Índice
+## Contents
 
-- [Visão Geral](#visão-geral)
-- [Por que Dois Bancos](#por-que-dois-bancos)
-- [Banco Auth](#banco-auth)
-- [Banco Users](#banco-users)
-- [Tabelas Principais](#tabelas-principais)
-- [Como os Dados se Relacionam](#como-os-dados-se-relacionam)
-- [Boas Práticas](#boas-práticas)
-
----
-
-## Visão Geral
-
-O Evolution GO usa **dois bancos de dados separados**. Pense nisso como ter dois armários diferentes:
-
-1. **Banco Auth** (`evogo_auth`): Guarda os dados técnicos do WhatsApp
-2. **Banco Users** (`evogo_users`): Guarda os dados da sua aplicação
-
-### Tipos de Banco Suportados
-
-- **PostgreSQL**: Recomendado para produção (servidores reais)
-- **SQLite**: Usado para desenvolvimento e testes (arquivo local)
+- [Overview](#overview)
+- [Why Two Databases](#why-two-databases)
+- [Auth Database](#auth-database)
+- [Users Database](#users-database)
+- [Main Tables](#main-tables)
+- [How the Data Relates](#how-the-data-relates)
+- [Best Practices](#best-practices)
 
 ---
 
-## Por que Dois Bancos
+## Overview
 
-### Analogia do Armário
+Evolution GO uses **two separate databases**. Think of them as two different cabinets:
 
-Imagine que você tem uma loja:
-- **Armário 1** (Auth): Guarda as chaves, segredos e equipamentos técnicos
-- **Armário 2** (Users): Guarda produtos, clientes e vendas
+1. **Auth database** (`evogo_auth`): Stores WhatsApp's technical data
+2. **Users database** (`evogo_users`): Stores your application's data
 
-É mais organizado e seguro manter separado!
+### Supported Database Types
 
-### Vantagens
-
-1. **Organização**: Dados do WhatsApp separados dos dados da sua API
-2. **Segurança**: Backup independente para cada tipo de dado
-3. **Performance**: Cada banco pode ser otimizado para seu uso
-4. **Escalabilidade**: Pode colocar cada banco em um servidor diferente
+- **PostgreSQL**: Recommended for production (servers)
+- **SQLite**: Used for development and testing (local file)
 
 ---
 
-## Banco Auth
+## Why Two Databases
 
-### O que Guarda
+### Cabinet Analogy
 
-Todos os dados técnicos do WhatsApp (biblioteca whatsmeow):
+Imagine you own a store:
+- **Cabinet 1** (Auth): Stores keys, secrets, and technical equipment
+- **Cabinet 2** (Users): Stores products, customers, and sales
 
-- **Chaves de criptografia** - Para proteger suas mensagens
-- **Informações do dispositivo** - Identificação do seu WhatsApp
-- **Sessões ativas** - Conexões abertas
-- **Contatos sincronizados** - Lista de contatos
+Keeping them separate makes everything more organized and secure.
 
-### Tabelas Importantes
+### Benefits
 
-O WhatsApp cria automaticamente várias tabelas:
-
-1. **whatsmeow_device** - Seu "telefone virtual"
-2. **whatsmeow_identity_keys** - Chaves de segurança
-3. **whatsmeow_sessions** - Sessões de conversa
-4. **whatsmeow_contacts** - Lista de contatos
-5. ... e outras 6-7 tabelas técnicas
-
-⚠️ **IMPORTANTE**: Não mexa nessas tabelas manualmente! O WhatsApp gerencia tudo automaticamente.
-
-### Por que é Crítico
-
-Este banco contém as **chaves de criptografia**. Sem backup dele:
-- ✅ Com backup: Reconecta automaticamente após reiniciar
-- ❌ Sem backup: Precisa escanear QR Code novamente
+1. **Organization**: WhatsApp data is separate from your API data
+2. **Security**: Backups can be managed independently for each type of data
+3. **Performance**: Each database can be tuned for its workload
+4. **Scalability**: Each database can run on a different server
 
 ---
 
-## Banco Users
+## Auth Database
 
-### O que Guarda
+### What It Stores
 
-Todos os dados da **sua aplicação**:
+All WhatsApp technical data (from the whatsmeow library):
 
-- **Instâncias** - Cada WhatsApp conectado
-- **Mensagens** - Histórico de mensagens enviadas
-- **Labels** - Etiquetas/marcações
-- **Configurações** - Webhooks, eventos, etc.
+- **Encryption keys** - Protect your messages
+- **Device information** - Identifies your WhatsApp device
+- **Active sessions** - Open connections
+- **Synced contacts** - Contact list
 
-### Tabelas Principais
+### Important Tables
 
-#### 1. Tabela `instances`
+WhatsApp creates several tables automatically:
 
-**O que é**: A tabela mais importante! Cada linha é um WhatsApp conectado.
+1. **whatsmeow_device** - Your "virtual phone"
+2. **whatsmeow_identity_keys** - Security keys
+3. **whatsmeow_sessions** - Conversation sessions
+4. **whatsmeow_contacts** - Contact list
+5. ... and 6-7 other technical tables
 
-**Informações guardadas**:
-- **id**: Identificador único (tipo CPF)
-- **name**: Nome amigável (ex: "vendas", "suporte")
-- **token**: Chave de acesso da instância
-- **webhook**: URL para receber eventos
-- **jid**: Número do WhatsApp (ex: 5511999999999@s.whatsapp.net)
-- **connected**: Está conectado? (true/false)
-- **qrcode**: QR Code para conectar
-- **events**: Quais eventos quer receber
+⚠️ **IMPORTANT**: Do not edit these tables manually. WhatsApp manages them automatically.
 
-**Configurações Avançadas**:
-- **always_online**: Aparecer sempre online
-- **reject_call**: Rejeitar chamadas automaticamente
-- **read_messages**: Marcar mensagens como lidas
-- **ignore_groups**: Ignorar mensagens de grupo
-- **ignore_status**: Ignorar status/stories
+### Why It Is Critical
 
-#### 2. Tabela `messages`
-
-**O que é**: Histórico de mensagens (opcional, pode ser desabilitado).
-
-**Informações guardadas**:
-- **id**: Identificador único
-- **message_id**: ID da mensagem no WhatsApp
-- **timestamp**: Quando foi enviada
-- **status**: Status (enviada, entregue, lida)
-- **source**: De qual instância veio
-
-💡 **Dica**: Por padrão, não salvamos o conteúdo completo das mensagens por questão de espaço.
-
-#### 3. Tabela `labels`
-
-**O que é**: Etiquetas/marcações do WhatsApp.
-
-**Informações guardadas**:
-- **id**: Identificador único
-- **instance_id**: De qual instância
-- **label_name**: Nome da etiqueta (ex: "Cliente VIP")
-- **label_color**: Cor da etiqueta (0-19)
+This database contains the **encryption keys**. Without a backup:
+- ✅ With a backup: Reconnects automatically after a restart
+- ❌ Without a backup: You must scan the QR code again
 
 ---
 
-## Tabelas Principais
+## Users Database
 
-### Estrutura Visual
+### What It Stores
+
+All data for **your application**:
+
+- **Instances** - Each connected WhatsApp account
+- **Messages** - History of sent messages
+- **Labels** - Labels/tags
+- **Settings** - Webhooks, events, and more
+
+### Main Tables
+
+#### 1. `instances` Table
+
+**What it is**: The most important table. Each row represents a connected WhatsApp account.
+
+**Stored information**:
+- **id**: Unique identifier (like a national ID number)
+- **name**: Friendly name (for example, "sales" or "support")
+- **token**: Instance access key
+- **webhook**: URL for receiving events
+- **jid**: WhatsApp number (for example, 5511999999999@s.whatsapp.net)
+- **connected**: Is it connected? (true/false)
+- **qrcode**: QR code for connecting
+- **events**: Events to receive
+
+**Advanced settings**:
+- **always_online**: Always appear online
+- **reject_call**: Automatically reject calls
+- **read_messages**: Mark messages as read
+- **ignore_groups**: Ignore group messages
+- **ignore_status**: Ignore statuses/stories
+
+#### 2. `messages` Table
+
+**What it is**: Message history (optional; can be disabled).
+
+**Stored information**:
+- **id**: Unique identifier
+- **message_id**: WhatsApp message ID
+- **timestamp**: When it was sent
+- **status**: Status (sent, delivered, read)
+- **source**: The instance it came from
+
+💡 **Tip**: By default, the complete message content is not saved to reduce storage usage.
+
+#### 3. `labels` Table
+
+**What it is**: WhatsApp labels/tags.
+
+**Stored information**:
+- **id**: Unique identifier
+- **instance_id**: The instance it belongs to
+- **label_name**: Label name (for example, "VIP Customer")
+- **label_color**: Label color (0-19)
+
+---
+
+## Main Tables
+
+### Visual Structure
 
 ```
 ┌──────────────┐
-│  instances   │  (Tabela Principal)
+│  instances   │  (Main Table)
 │              │
 │ - id         │◄─────────┐
 │ - name       │          │
-│ - token      │          │  Relacionamento
+│ - token      │          │  Relationship
 │ - connected  │          │
 └──────────────┘          │
                        │
@@ -161,144 +161,144 @@ Todos os dados da **sua aplicação**:
     │   (FK)      │     │       │   (FK)       │   │
     └─────────────┘     │       └──────────────┘   │
                         │                           │
-                        └────── Aponta para ────────┘
+                        └──── Points to ────────────┘
                               instances.id
 ```
 
-**FK = Foreign Key (Chave Estrangeira)**
-- Significa que aponta para outra tabela
-- Como um "link" entre tabelas
+**FK = Foreign Key**
+- It points to another table
+- It acts like a link between tables
 
-### Quando Deleta uma Instância
+### When You Delete an Instance
 
-Se você deletar uma instância, automaticamente deleta:
-- ✅ Todas as mensagens dessa instância
-- ✅ Todas as labels dessa instância
+Deleting an instance automatically deletes:
+- ✅ All messages belonging to that instance
+- ✅ All labels belonging to that instance
 
-Isso se chama **deleção em cascata** - como um efeito dominó!
+This is called **cascade deletion** - like a domino effect.
 
 ---
 
-## Como os Dados se Relacionam
+## How the Data Relates
 
-### Exemplo Prático
+### Practical Example
 
-Imagine que você tem:
+Imagine you have:
 
-**1 Instância**:
+**1 Instance**:
 ```
 ID: abc-123
-Nome: vendas
+Name: vendas
 Token: token-vendas-123
 ```
 
-**3 Mensagens desta instância**:
+**3 Messages from this instance**:
 ```
-Mensagem 1: source = abc-123
-Mensagem 2: source = abc-123
-Mensagem 3: source = abc-123
+Message 1: source = abc-123
+Message 2: source = abc-123
+Message 3: source = abc-123
 ```
 
-**2 Labels desta instância**:
+**2 Labels for this instance**:
 ```
 Label 1: instance_id = abc-123
 Label 2: instance_id = abc-123
 ```
 
-Se você deletar a instância `abc-123`:
-- ❌ Instância deletada
-- ❌ 3 mensagens deletadas automaticamente
-- ❌ 2 labels deletadas automaticamente
+If you delete instance `abc-123`:
+- ❌ Instance deleted
+- ❌ 3 messages deleted automatically
+- ❌ 2 labels deleted automatically
 
 ---
 
-## Configuração
+## Configuration
 
-### Variáveis de Ambiente
+### Environment Variables
 
 ```env
-# Banco Auth (Dados do WhatsApp)
+# Auth database (WhatsApp data)
 POSTGRES_AUTH_DB=postgresql://user:pass@localhost:5432/evogo_auth
 
-# Banco Users (Dados da API)
+# Users database (API data)
 POSTGRES_USERS_DB=postgresql://user:pass@localhost:5432/evogo_users
 ```
 
-### Criação Automática de Tabelas
+### Automatic Table Creation
 
-Quando você inicia o Evolution GO pela primeira vez:
+When you start Evolution GO for the first time:
 
-1. Sistema verifica se as tabelas existem
-2. Se não existir, cria automaticamente
-3. Se existir, apenas conecta
-4. **Nunca remove ou altera tabelas existentes** (seguro!)
+1. The system checks whether the tables exist
+2. If they do not, it creates them automatically
+3. If they do, it connects to them
+4. **It never removes or changes existing tables** (safe)
 
-Isso se chama **Auto-Migration** (migração automática).
+This is called **Auto-Migration**.
 
 ---
 
-## Boas Práticas
+## Best Practices
 
-### 1. Faça Backup Regular
+### 1. Back Up Regularly
 
-**Recomendado**: Backup diário automático
+**Recommended**: Automated daily backups
 
 ```bash
-# Backup do banco Auth (CRÍTICO!)
+# Back up the Auth database (CRITICAL!)
 pg_dump -U postgres evogo_auth > backup_auth_$(date +%Y%m%d).sql
 
-# Backup do banco Users
+# Back up the Users database
 pg_dump -U postgres evogo_users > backup_users_$(date +%Y%m%d).sql
 ```
 
-💡 O backup do **Auth** é mais crítico pois contém as chaves de criptografia!
+💡 The **Auth** backup is more critical because it contains the encryption keys.
 
-### 2. Monitorar Espaço
+### 2. Monitor Storage
 
-Tabelas crescem com o tempo:
+Tables grow over time:
 
-| Tabela | Crescimento |
+| Table | Growth |
 |--------|-------------|
-| **messages** | Rápido (se salvar mensagens) |
-| **instances** | Lento |
-| **labels** | Lento |
-| **whatsmeow_***| Médio |
+| **messages** | Fast (if messages are saved) |
+| **instances** | Slow |
+| **labels** | Slow |
+| **whatsmeow_***| Medium |
 
-**Recomendação**: Limpar mensagens antigas regularmente.
+**Recommendation**: Regularly clean up old messages.
 
 ### 3. Connection Pooling
 
-**O que é**: Reutilizar conexões ao banco ao invés de abrir/fechar toda hora.
+**What it is**: Reusing database connections instead of opening and closing them repeatedly.
 
-**Configurações recomendadas**:
+**Recommended settings**:
 
-**Desenvolvimento** (computador local):
-- Máximo 20 conexões simultâneas
-- 5 conexões em stand-by
+**Development** (local computer):
+- Up to 20 simultaneous connections
+- 5 idle connections
 
-**Produção** (servidor):
-- Máximo 100 conexões simultâneas
-- 25 conexões em stand-by
+**Production** (server):
+- Up to 100 simultaneous connections
+- 25 idle connections
 
-### 4. Índices para Performance
+### 4. Performance Indexes
 
-**O que são índices**: Como um índice de livro - ajuda a encontrar coisas mais rápido!
+**What indexes are**: Like the index of a book - they help you find things faster.
 
-**Índices importantes já criados**:
-- `instances.name` - Buscar por nome
-- `instances.token` - Buscar por token
-- `messages.source` - Buscar mensagens de uma instância
-- `labels.instance_id` - Buscar labels de uma instância
+**Important indexes already created**:
+- `instances.name` - Search by name
+- `instances.token` - Search by token
+- `messages.source` - Find messages for an instance
+- `labels.instance_id` - Find labels for an instance
 
-### 5. Limpeza de Dados
+### 5. Data Cleanup
 
-**Recomendações**:
+**Recommendations**:
 
 ```bash
-# Deletar mensagens com mais de 90 dias
+# Delete messages older than 90 days
 DELETE FROM messages WHERE timestamp < NOW() - INTERVAL '90 days';
 
-# Deletar instâncias desconectadas há mais de 30 dias
+# Delete instances disconnected for more than 30 days
 DELETE FROM instances 
 WHERE connected = false 
 AND updated_at < NOW() - INTERVAL '30 days';
@@ -308,36 +308,36 @@ AND updated_at < NOW() - INTERVAL '30 days';
 
 ## Troubleshooting
 
-### Erro: "too many connections"
+### Error: "too many connections"
 
-**Problema**: Muitas conexões abertas ao banco.
+**Problem**: Too many open connections to the database.
 
-**Soluções**:
-1. Verifique quantas conexões o PostgreSQL permite
-2. Reduza o número de conexões máximas no Evolution GO
-3. Aumente o limite no PostgreSQL
+**Solutions**:
+1. Check how many connections PostgreSQL allows
+2. Reduce the maximum number of connections in Evolution GO
+3. Increase the limit in PostgreSQL
 
 ```bash
-# Ver limite atual
+# Check the current limit
 psql -c "SHOW max_connections;"
 
-# Aumentar para 200 (editar postgresql.conf)
+# Increase it to 200 (edit postgresql.conf)
 max_connections = 200
 ```
 
-### Erro: "table does not exist"
+### Error: "table does not exist"
 
-**Problema**: Tabela não foi criada.
+**Problem**: The table was not created.
 
-**Solução**: Reinicie a aplicação. Ela cria as tabelas automaticamente.
+**Solution**: Restart the application. It creates the tables automatically.
 
-### Banco crescendo muito
+### Database Growing Too Large
 
-**Problema**: Banco de dados está ocupando muito espaço.
+**Problem**: The database is using too much disk space.
 
-**Diagnóstico**:
+**Diagnosis**:
 ```sql
--- Ver tamanho de cada tabela
+-- Check the size of each table
 SELECT 
   tablename,
   pg_size_pretty(pg_total_relation_size(tablename::text)) as size
@@ -346,80 +346,80 @@ WHERE schemaname = 'public'
 ORDER BY pg_total_relation_size(tablename::text) DESC;
 ```
 
-**Solução**: Limpe mensagens antigas ou desabilite o salvamento de mensagens.
+**Solution**: Clean up old messages or disable message saving.
 
-### Queries lentas
+### Slow Queries
 
-**Problema**: Operações demorando muito.
+**Problem**: Operations are taking too long.
 
-**Solução**: Provavelmente falta um índice. Consulte um DBA (administrador de banco de dados).
+**Solution**: An index may be missing. Consult a DBA (database administrator).
 
 ---
 
-## Resumo Visual
+## Visual Summary
 
-### Separação de Responsabilidades
+### Separation of Responsibilities
 
 ```
 ┌────────────────────────┐         ┌────────────────────────┐
-│   Banco Auth           │         │   Banco Users          │
+│   Auth Database        │         │   Users Database       │
 │   (evogo_auth)         │         │   (evogo_users)        │
 ├────────────────────────┤         ├────────────────────────┤
 │                        │         │                        │
-│ WhatsApp               │         │ Sua Aplicação          │
-│ Dados Técnicos         │         │ Dados de Negócio       │
+│ WhatsApp               │         │ Your Application       │
+│ Technical Data         │         │ Business Data          │
 │                        │         │                        │
-│ • Chaves cripto        │         │ • Instâncias           │
-│ • Sessões              │         │ • Mensagens            │
+│ • Crypto keys          │         │ • Instances            │
+│ • Sessions             │         │ • Messages             │
 │ • Device info          │         │ • Labels               │
-│ • Contatos             │         │ • Webhooks             │
-│                        │         │ • Configurações        │
+│ • Contacts             │         │ • Webhooks             │
+│                        │         │ • Settings             │
 └────────────────────────┘         └────────────────────────┘
          ▲                                   ▲
          │                                   │
-         └───────── Gerenciado por ──────────┘
+         └───────── Managed by ──────────────┘
                    Evolution GO
 ```
 
-### Fluxo de Dados
+### Data Flow
 
 ```
-1. Usuário cria instância
+1. User creates an instance
    ↓
-2. Salvo em: users → instances
+2. Saved in: users → instances
 
-3. Usuário conecta WhatsApp
+3. User connects WhatsApp
    ↓
-4. WhatsApp salva sessão em: auth → whatsmeow_device
+4. WhatsApp session saved in: auth → whatsmeow_device
 
-5. Mensagem enviada
+5. Message sent
    ↓
-6. Salvo em: users → messages
+6. Saved in: users → messages
 
-7. Label criada
+7. Label created
    ↓
-8. Salvo em: users → labels
+8. Saved in: users → labels
 ```
 
 ---
 
-## Resumo Rápido
+## Quick Summary
 
-| Conceito | Explicação |
+| Concept | Explanation |
 |----------|------------|
-| **2 Bancos** | Auth (WhatsApp) + Users (API) |
-| **Auto-Migration** | Cria tabelas automaticamente |
-| **Cascata** | Deletar instância → deleta tudo relacionado |
-| **Backup** | Crítico para Auth (chaves cripto) |
-| **Índices** | Fazem buscas ficarem rápidas |
+| **2 databases** | Auth (WhatsApp) + Users (API) |
+| **Auto-Migration** | Creates tables automatically |
+| **Cascade** | Deleting an instance deletes related data |
+| **Backup** | Critical for Auth (encryption keys) |
+| **Indexes** | Make searches faster |
 
-**Lembre-se**:
-- 🔐 Banco Auth = Dados do WhatsApp (crítico!)
-- 📊 Banco Users = Dados da sua aplicação
-- 💾 Faça backup regular
-- 🧹 Limpe dados antigos
-- 📈 Monitore crescimento
+**Remember**:
+- 🔐 Auth database = WhatsApp data (critical!)
+- 📊 Users database = Your application data
+- 💾 Back up regularly
+- 🧹 Clean up old data
+- 📈 Monitor growth
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Evolution GO Documentation v1.0**

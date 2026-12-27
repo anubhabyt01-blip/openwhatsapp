@@ -41,7 +41,7 @@ type Routes struct {
 }
 
 func (r *Routes) AssignRoutes(eng *gin.Engine) {
-	// Configuração do CORS
+	// CORS configuration
 	eng.Use(func(c *gin.Context) {
 		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
 		c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
@@ -63,10 +63,10 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 		c.Status(http.StatusNoContent)
 	})
 
-	// Rotas para o gerenciador React (sem autenticação)
+	// Routes for the React manager (without authentication)
 	eng.Static("/assets", "./manager/dist/assets")
 
-	// Ajuste nas rotas do manager para suportar client-side routing do React
+	// Update the manager routes to support React client-side routing
 	eng.GET("/manager/*any", func(c *gin.Context) {
 		c.File("manager/dist/index.html")
 	})
@@ -236,7 +236,7 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 		}
 	}
 
-	// NOVO: Rotas de Enquetes (Polls)
+	// Poll routes
 	routes = eng.Group("/polls")
 	{
 		routes.Use(r.authMiddleware.Auth)

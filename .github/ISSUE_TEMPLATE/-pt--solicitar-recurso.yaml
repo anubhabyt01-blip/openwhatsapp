@@ -1,62 +1,62 @@
-name: Solicitação de recursos
-description: Sugira ideias para o projeto.
+name: Feature request
+description: Suggest ideas for the project.
 labels:
   - enhancement
-  - pt-br
+  - en
 body:
   - type: checkboxes
     id: termos
     attributes:
-      label: Bem-vindo!
-      description: '**NÃO ABRA PARA PERGUNTAS GERAIS DE SUPORTE.**'
+      label: Welcome!
+      description: '**DO NOT OPEN FOR GENERAL SUPPORT QUESTIONS.**'
       options:
-        - label: Sim, pesquisei solicitações semelhantes no [GitHub](https://github.com/evolution-foundation/evolution-go/issues) e não encontrei nenhum.
+        - label: Yes, I searched for similar requests on [GitHub](https://github.com/evolution-foundation/evolution-go/issues) and found none.
           required: true
 
   - type: dropdown
     attributes:
-      label: Qual tipo de recurso?
+      label: What type of feature?
       options:
-        - Integração
-        - Funcionalidade
+        - Integration
+        - Functionality
         - Endpoint
         - Performance
-        - Outro
+        - Other
     validations:
       required: true
 
   - type: textarea
     attributes:
-      label: Qual a motivação para a solicitação?
+      label: What is the motivation for this request?
       description: |
-        Qual problema o recurso busca resolver?
-        Descreva claramente a funcionalidade que você deseja que seja implementada.
-      placeholder: Descrição detalhada
+        What problem does this feature aim to solve?
+        Clearly describe the functionality you would like to see implemented.
+      placeholder: Detailed description
     validations:
       required: true
 
   - type: textarea
     attributes:
-      label: Exemplos de Uso
-      description: Forneça exemplos específicos de como essa funcionalidade poderia ser utilizada.
-      placeholder: texto - imagem - video - fluxogramas
+      label: Usage Examples
+      description: Provide specific examples of how this feature could be used.
+      placeholder: text - image - video - flowcharts
     validations:
       required: false
 
   - type: textarea
     attributes:
-      label: Como o recurso deve ser desenvolvido?
+      label: How should the feature be developed?
       description: |
-        Deve ser inserido diretamente no código?
-        Se você tem ideias de implementação, por favor compartilhe aqui.
-      placeholder: Insira ideias para o recurso
+        Should it be added directly to the code?
+        If you have implementation ideas, please share them here.
+      placeholder: Share ideas for the feature
     validations:
       required: false
 
   - type: textarea
     attributes:
-      label: Notas Adicionais
-      description: Qualquer outra informação relevante para a sua solicitação.
-      placeholder: Insira aqui as suas observações.
+      label: Additional Notes
+      description: Any other information relevant to your request.
+      placeholder: Add your notes here.
     validations:
       required: false

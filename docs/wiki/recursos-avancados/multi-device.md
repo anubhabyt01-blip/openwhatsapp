@@ -1,30 +1,30 @@
 # WhatsApp Multi-Device
 
-Entenda como funciona o protocolo Multi-Device do WhatsApp e como o Evolution GO o utiliza.
+Learn how WhatsApp's Multi-Device protocol works and how Evolution GO uses it.
 
-## 📋 Índice
+## 📋 Contents
 
-- [Visão Geral](#visão-geral)
-- [Arquitetura](#arquitetura)
-- [Protocolo Signal](#protocolo-signal)
-- [Sincronização de Dados](#sincronização-de-dados)
-- [Criptografia](#criptografia)
-- [Limitações](#limitações)
-- [Vantagens](#vantagens)
-- [Comparação com Versão Antiga](#comparação-com-versão-antiga)
+- [Overview](#overview)
+- [Architecture](#architecture)
+- [Signal Protocol](#signal-protocol)
+- [Data Synchronization](#data-synchronization)
+- [Encryption](#encryption)
+- [Limitations](#limitations)
+- [Advantages](#advantages)
+- [Comparison with the Legacy Version](#comparison-with-the-legacy-version)
 
 ---
 
-## Visão Geral
+## Overview
 
-WhatsApp **Multi-Device** é o protocolo que permite conectar até 4 dispositivos simultaneamente, sem necessidade do celular estar online após o pareamento inicial.
+WhatsApp **Multi-Device** is the protocol that lets you connect up to 4 devices at the same time without keeping the phone online after the initial pairing.
 
-### Antes vs Depois
+### Before vs. After
 
-**Legacy (Antigo - Web WhatsApp)**:
+**Legacy (old WhatsApp Web)**:
 ```
 ┌─────────────┐
-│  Celular    │ ◄── SEMPRE precisa estar online
+│   Phone     │ ◄── MUST stay online
 │  (Primary)  │
 └──────┬──────┘
        │
@@ -32,14 +32,14 @@ WhatsApp **Multi-Device** é o protocolo que permite conectar até 4 dispositivo
        │
        ▼
 ┌──────────────┐
-│ WhatsApp Web │ ◄── Depende 100% do celular
+│ WhatsApp Web │ ◄── Fully dependent on the phone
 └──────────────┘
 ```
 
-**Multi-Device (Atual)**:
+**Multi-Device (current)**:
 ```
 ┌─────────────┐
-│  Celular    │ ◄── Dispositivo principal
+│   Phone     │ ◄── Primary device
 │  (Primary)  │
 └──────┬──────┘
        │
@@ -52,31 +52,31 @@ WhatsApp **Multi-Device** é o protocolo que permite conectar até 4 dispositivo
 │Desktop   │ │   GO     │ │Web       │ │Business  │
 └──────────┘ └──────────┘ └──────────┘ └──────────┘
 
-Todos funcionam INDEPENDENTEMENTE!
+They all work INDEPENDENTLY!
 ```
 
 ---
 
-## Arquitetura
+## Architecture
 
-### Componentes
+### Components
 
-1. **Dispositivo Principal (Primary Device)**
-   - Celular com WhatsApp instalado
-   - Única fonte de verdade para contatos e configurações
-   - Pode funcionar offline após sincronização inicial
+1. **Primary Device**
+   - Phone with WhatsApp installed
+   - The only source of truth for contacts and settings
+   - Can work offline after the initial sync
 
-2. **Dispositivos Companion (Companion Devices)**
+2. **Companion Devices**
    - WhatsApp Web, Desktop, Business API, Evolution GO
-   - Até 4 dispositivos simultâneos
-   - Funcionam independentemente após pareamento
+   - Up to 4 devices at a time
+   - Work independently after pairing
 
-3. **Servidores WhatsApp**
-   - Facilitam comunicação entre devices
-   - Armazenam mensagens criptografadas temporariamente
-   - Sincronizam estado entre dispositivos
+3. **WhatsApp Servers**
+   - Facilitate communication between devices
+   - Temporarily store encrypted messages
+   - Synchronize state between devices
 
-### Diagrama de Comunicação
+### Communication Diagram
 
 ```
 ┌──────────────────────────────────────────────────────────┐
@@ -97,116 +97,116 @@ Todos funcionam INDEPENDENTEMENTE!
          └──────────┴──────────┴──────────┴──────────┘
                     │
             Direct Peer Sync
-         (quando ambos online)
+         (when both are online)
 ```
 
-### Funcionamento
+### How It Works
 
-**Enviar Mensagem**:
-1. Device 1 (Evolution GO) envia mensagem criptografada para WhatsApp servers
-2. Servers encaminham para destinatário
-3. Servers **também** sincronizam com outros devices do remetente
-4. Primary device e outros companion devices recebem cópia
+**Send a message**:
+1. Device 1 (Evolution GO) sends an encrypted message to WhatsApp servers
+2. Servers forward it to the recipient
+3. Servers **also** synchronize it with the sender's other devices
+4. The primary device and other companion devices receive a copy
 
-**Receber Mensagem**:
-1. WhatsApp servers recebem mensagem destinada ao seu número
-2. Servers replicam para **todos os devices conectados** simultaneamente
-3. Cada device descriptografa independentemente
+**Receive a message**:
+1. WhatsApp servers receive a message addressed to your number
+2. Servers replicate it to **all connected devices** at the same time
+3. Each device decrypts it independently
 
 ---
 
-## Protocolo Signal
+## Signal Protocol
 
-### O que é Signal Protocol?
+### What Is the Signal Protocol?
 
-**Signal Protocol** é o protocolo de criptografia ponta-a-ponta (E2EE) usado pelo WhatsApp Multi-Device.
+The **Signal Protocol** is the end-to-end encryption (E2EE) protocol used by WhatsApp Multi-Device.
 
-**Criado por**: Open Whisper Systems (agora Signal Foundation)
+**Created by**: Open Whisper Systems (now Signal Foundation)
 
-**Usado em**:
+**Used in**:
 - WhatsApp
 - Signal Messenger
 - Facebook Messenger (Secret Conversations)
 - Google Messages (RCS)
 
-### Componentes do Signal Protocol
+### Signal Protocol Components
 
-#### 1. Identity Keys (Chaves de Identidade)
+#### 1. Identity Keys
 
-Cada dispositivo tem um par de chaves únicas:
-- **Chave Pública**: Compartilhada com outros dispositivos
-- **Chave Privada**: Nunca sai do dispositivo, usada para descriptografia
+Each device has a unique key pair:
+- **Public key**: Shared with other devices
+- **Private key**: Never leaves the device; used for decryption
 
-#### 2. Pre-Keys (Chaves Pré-geradas)
+#### 2. Pre-Keys
 
-Um conjunto de 100 chaves geradas automaticamente quando você conecta um dispositivo pela primeira vez. Essas chaves permitem que outros dispositivos iniciem conversas criptografadas com você, mesmo quando você está offline.
+A set of 100 keys automatically generated when you connect a device for the first time. These keys let other devices start encrypted conversations with you even when you are offline.
 
-**Renovação**: Novas pre-keys são geradas automaticamente conforme necessário.
+**Renewal**: New pre-keys are generated automatically as needed.
 
-#### 3. Signed Pre-Keys (Chaves Assinadas)
+#### 3. Signed Pre-Keys
 
-Uma pre-key especial assinada pela sua chave de identidade, provando autenticidade.
+A special pre-key signed by your identity key to prove authenticity.
 
-**Renovação**: A cada 7 dias.
+**Renewal**: Every 7 days.
 
-#### 4. Session Keys (Chaves de Sessão)
+#### 4. Session Keys
 
-Chaves únicas para cada conversa que mudam automaticamente a cada mensagem enviada (conceito chamado "ratcheting").
+Unique keys for each conversation that change automatically with each sent message (a concept called “ratcheting”).
 
-**Segurança**: Se uma chave for comprometida, apenas aquela mensagem específica é afetada - mensagens anteriores e futuras permanecem seguras (Forward Secrecy).
+**Security**: If a key is compromised, only that specific message is affected—previous and future messages remain safe (Forward Secrecy).
 
 ---
 
-## Sincronização de Dados
+## Data Synchronization
 
-### Tipos de Sincronização
+### Synchronization Types
 
-#### 1. Mensagens
+#### 1. Messages
 
-**Histórico Inicial**:
-- Últimos **3 meses** de conversas
-- Mídia: Apenas thumbnails (mídia completa baixada on-demand)
+**Initial history**:
+- The last **3 months** of conversations
+- Media: thumbnails only (full media is downloaded on demand)
 
-**Novas Mensagens**:
-- Sincronizadas em tempo real
-- Todos os dispositivos recebem simultaneamente
+**New messages**:
+- Synchronized in real time
+- All devices receive them simultaneously
 
-#### 2. Contatos
+#### 2. Contacts
 
-**Sincronização**:
-- Lista completa de contatos do celular
-- Atualizada automaticamente quando um contato muda nome ou número
+**Synchronization**:
+- Complete contact list from the phone
+- Automatically updated when a contact changes their name or number
 
-#### 3. Grupos
+#### 3. Groups
 
-**Informações sincronizadas**:
-- Lista de todos os grupos que você participa
-- Metadados (nome, descrição, foto, lista de participantes)
-- Configurações (silenciado, fixado)
+**Synchronized information**:
+- List of all groups you belong to
+- Metadata (name, description, photo, participant list)
+- Settings (muted, pinned)
 
 #### 4. Chats
 
-**Estados sincronizados**:
-- Chats fixados (pinned)
-- Chats arquivados (archived)
-- Chats silenciados (muted)
-- Mensagens lidas/não lidas
+**Synchronized state**:
+- Pinned chats
+- Archived chats
+- Muted chats
+- Read/unread messages
 
-#### 5. Configurações
+#### 5. Settings
 
-**Sincronizadas**:
-- Foto de perfil
-- Nome de exibição
-- Recado (status text)
-- Configurações de privacidade
+**Synchronized**:
+- Profile photo
+- Display name
+- About text (status text)
+- Privacy settings
 
-**NÃO sincronizadas**:
-- Notificações (específico por device)
-- Tema/aparência (específico por device)
+**NOT synchronized**:
+- Notifications (device-specific)
+- Theme/appearance (device-specific)
 
 ### History Sync Request
 
-**Solicitação de histórico** (implementado via API):
+**Request history** (implemented through the API):
 
 ```bash
 POST /chat/history-sync-request
@@ -222,174 +222,173 @@ POST /chat/history-sync-request
 }
 ```
 
-**Parâmetros**:
-- `messageInfo`: Mensagem de referência (ponto de partida)
-- `count`: Número de mensagens para buscar (máx 100)
+**Parameters**:
+- `messageInfo`: Reference message (starting point)
+- `count`: Number of messages to fetch (max 100)
 
-**Uso**: Carregar mensagens antigas de uma conversa.
+**Use**: Load older messages from a conversation.
 
 ---
 
-## Criptografia
+## Encryption
 
-### End-to-End Encryption (Criptografia Ponta-a-Ponta)
+### End-to-End Encryption (E2EE)
 
-Todas as mensagens são criptografadas no dispositivo do remetente e só podem ser descriptografadas no dispositivo do destinatário.
+All messages are encrypted on the sender's device and can only be decrypted on the recipient's device.
 
-**Importante**: Os servidores do WhatsApp não conseguem ler o conteúdo das mensagens - eles apenas facilitam a entrega dos dados criptografados.
+**Important**: WhatsApp servers cannot read message content; they only facilitate delivery of the encrypted data.
 
-### Fluxo de Criptografia
+### Encryption Flow
 
 ```
 ┌────────────┐                                  ┌────────────┐
-│  Remetente │                                  │Destinatário│
+│   Sender   │                                  │ Recipient  │
 │  (Device)  │                                  │  (Device)  │
 └─────┬──────┘                                  └──────┬─────┘
       │                                                │
-      │ 1. Mensagem: "Olá!"                            │
+      │ 1. Message: "Hello!"                           │
       │──────────┐                                     │
       │          │                                     │
-      │ 2. Criptografa com Session Key                │
+      │ 2. Encrypt with Session Key                    │
       │<─────────┘                                     │
       │                                                │
-      │ 3. Envia encrypted blob                       │
+      │ 3. Send encrypted blob                         │
       │───────────────────────────────────────────────>│
-      │        (via WhatsApp Servers)                  │
+      │        (through WhatsApp Servers)               │
       │                                                │
-      │                                                │ 4. Descriptografa
+      │                                                │ 4. Decrypt
       │                                                │────────────┐
       │                                                │            │
-      │                                                │ 5. "Olá!"  │
+      │                                                │ 5. "Hello!"│
       │                                                │<───────────┘
       │                                                │
 ```
 
-### Verificação de Segurança
+### Security Verification
 
-**Código de Segurança (Safety Number)**:
-- É um código de 60 dígitos único para cada conversa
-- Compara as chaves de identidade dos participantes
-- Muda se um dos participantes trocar de dispositivo
+**Safety Number**:
+- A unique 60-digit code for each conversation
+- Compares participants' identity keys
+- Changes if a participant switches devices
 
-**Como verificar no WhatsApp**:
-1. Abrir a conversa
-2. Tocar no nome do contato
-3. Selecionar "Criptografia"
-4. Comparar o código com o contato pessoalmente ou por outro canal seguro
+**How to check in WhatsApp**:
+1. Open the conversation
+2. Tap the contact's name
+3. Select “Encryption”
+4. Compare the code with the contact in person or through another secure channel
 
 ---
 
-## Limitações
+## Limitations
 
-### Limite de Devices
+### Device Limit
 
-**Máximo**: 4 companion devices + 1 primary device (celular).
+**Maximum**: 4 companion devices + 1 primary device (phone).
 
-**Exemplo**:
-- ✅ Celular (Primary)
+**Example**:
+- ✅ Phone (Primary)
 - ✅ WhatsApp Web (Device 1)
 - ✅ WhatsApp Desktop (Device 2)
 - ✅ Evolution GO (Device 3)
 - ✅ WhatsApp Business API (Device 4)
-- ❌ Outro device → Erro: "Máximo de devices atingido"
+- ❌ Another device → Error: “Maximum number of devices reached”
 
-**Solução**: Desconectar um device antes de conectar novo.
+**Solution**: Disconnect a device before connecting a new one.
 
-### Histórico Limitado
+### Limited History
 
-**Sincronização inicial**: Apenas últimos **3 meses**.
+**Initial synchronization**: Only the last **3 months**.
 
-**Mensagens mais antigas**:
-- Não são sincronizadas automaticamente
-- Podem ser buscadas via History Sync Request (se disponíveis)
-- Mídia completa não é transferida (apenas thumbnails)
+**Older messages**:
+- Are not synchronized automatically
+- May be requested through History Sync Request (if available)
+- Full media is not transferred (thumbnails only)
 
-### Chamadas
+### Calls
 
-**Limitação atual**: Evolution GO **não suporta atender** chamadas de voz/vídeo.
+**Current limitation**: Evolution GO **cannot answer** voice/video calls.
 
-**Suportado**:
-- ✅ Receber notificação de chamada (evento `CALL`)
-- ✅ Rejeitar chamada automaticamente
+**Supported**:
+- ✅ Receive a call notification (event `CALL`)
+- ✅ Automatically reject a call
 
-**NÃO suportado**:
-- ❌ Atender chamada
-- ❌ Áudio/vídeo em tempo real
+**NOT supported**:
+- ❌ Answer a call
+- ❌ Real-time audio/video
 
-### Sessão Expira
+### Session Expiration
 
-**Inatividade**: Se device ficar offline por **>14 dias**, sessão expira.
+**Inactivity**: If a device stays offline for **more than 14 days**, its session expires.
 
-**Solução**: Novo pareamento via QR Code necessário.
+**Solution**: Pair again using a QR code.
 
 ---
 
-## Vantagens
+## Advantages
 
-### 1. Independência do Celular
+### 1. Phone Independence
 
-**Evolution GO funciona mesmo com celular offline** (após sincronização inicial).
+**Evolution GO works even when the phone is offline** (after the initial synchronization).
 
-**Casos de uso**:
-- Celular sem bateria
-- Celular sem internet
-- Viagem internacional (celular desligado)
+**Use cases**:
+- Phone battery is dead
+- Phone has no internet access
+- Traveling internationally (phone is switched off)
 
-### 2. Sincronização em Tempo Real
+### 2. Real-Time Synchronization
 
-**Todas as mensagens** aparecem em todos os devices simultaneamente.
+**All messages** appear on all devices at the same time.
 
-**Exemplo**:
-- Enviar mensagem no Evolution GO
-- Aparece instantaneamente no WhatsApp Web
-- Aparece no celular
-- Aparece no Desktop
+**Example**:
+- Send a message through Evolution GO
+- It appears instantly in WhatsApp Web
+- It appears on the phone
+- It appears on Desktop
 
-### 3. Múltiplas Contas Simultâneas
+### 3. Multiple Accounts at Once
 
-**Com containers Docker**, você pode ter **N instâncias** do Evolution GO, cada uma conectada a um número WhatsApp diferente:
+**With Docker containers**, you can run **N Evolution GO instances**, each connected to a different WhatsApp number:
 
 ```bash
-docker run -d --name evo-vendas evolution-go
-docker run -d --name evo-suporte evolution-go
+docker run -d --name evo-sales evolution-go
+docker run -d --name evo-support evolution-go
 docker run -d --name evo-marketing evolution-go
 ```
 
-Cada container = 1 número WhatsApp separado.
+Each container = 1 separate WhatsApp number.
 
-### 4. Alta Disponibilidade
+### 4. High Availability
 
-**Redundância**: Se um device falha, outros continuam funcionando.
+**Redundancy**: If one device fails, the others keep working.
 
-**Load Balancing**: Distribua carga entre múltiplos Evolution GO instances.
-
----
-
-## Comparação com Versão Antiga
-
-| Aspecto | Legacy (Web WhatsApp) | Multi-Device (Atual) |
-|---------|----------------------|----------------------|
-| **Celular precisa online?** | ✅ Sim, sempre | ❌ Não (após pareamento) |
-| **Criptografia** | E2EE | E2EE (melhorada) |
-| **Sincronização** | Relay via celular | Peer-to-peer + servers |
-| **Histórico** | Depende do celular | 3 meses sincronizados |
-| **Latência** | Alta (2 hops) | Baixa (direto) |
-| **Devices simultâneos** | 1 (Web) | 4 companions |
-| **Chamadas** | Não suportado | Não suportado* |
-| **Mídia** | Relay via celular | Direct download |
-
-*Chamadas não suportadas em companion devices (limitação WhatsApp).
-
+**Load balancing**: Distribute load across multiple Evolution GO instances.
 
 ---
 
-## Próximos Passos
+## Comparison with the Legacy Version
 
-- [Conexão QR Code](./qrcode-connection.md) - Processo de pareamento
-- [Sistema de Eventos](./events-system.md) - Receber eventos Multi-Device
-- [Instâncias WhatsApp](../conceitos-core/instances.md) - Gerenciamento de devices
-- [Banco de Dados](../conceitos-core/database.md) - Armazenamento de sessões
+| Aspect | Legacy (WhatsApp Web) | Multi-Device (Current) |
+|--------|-----------------------|------------------------|
+| **Must the phone be online?** | ✅ Yes, always | ❌ No (after pairing) |
+| **Encryption** | E2EE | E2EE (improved) |
+| **Synchronization** | Relay through phone | Peer-to-peer + servers |
+| **History** | Depends on phone | 3 months synchronized |
+| **Latency** | High (2 hops) | Low (direct) |
+| **Simultaneous devices** | 1 (Web) | 4 companions |
+| **Calls** | Not supported | Not supported* |
+| **Media** | Relayed through phone | Direct download |
+
+*Calls are not supported on companion devices (WhatsApp limitation).
 
 ---
 
-**Documentação gerada para Evolution GO v1.0**
+## Next Steps
+
+- [QR Code Connection](./qrcode-connection.md) - Pairing process
+- [Event System](./events-system.md) - Receive Multi-Device events
+- [WhatsApp Instances](../conceitos-core/instances.md) - Device management
+- [Database](../conceitos-core/database.md) - Session storage
+
+---
+
+**Documentation generated for Evolution GO v1.0**

@@ -1,47 +1,47 @@
-# Conexão QR Code
+# QR Code Connection
 
-Como funciona o processo de autenticação via QR Code no Evolution GO.
+How the QR code authentication process works in Evolution GO.
 
-## 📋 Índice
+## 📋 Contents
 
-- [Visão Geral](#visão-geral)
-- [Fluxo de Conexão](#fluxo-de-conexão)
-- [Geração do QR Code](#geração-do-qr-code)
-- [Leitura do QR Code](#leitura-do-qr-code)
-- [Pareamento por Código](#pareamento-por-código)
-- [Estados da Conexão](#estados-da-conexão)
-- [Reconexão Automática](#reconexão-automática)
+- [Overview](#overview)
+- [Connection Flow](#connection-flow)
+- [QR Code Generation](#qr-code-generation)
+- [Reading the QR Code](#reading-the-qr-code)
+- [Pairing with a Code](#pairing-with-a-code)
+- [Connection States](#connection-states)
+- [Automatic Reconnection](#automatic-reconnection)
 - [Troubleshooting](#troubleshooting)
-- [Boas Práticas](#boas-práticas)
+- [Best Practices](#best-practices)
 
 ---
 
-## Visão Geral
+## Overview
 
-O Evolution GO utiliza o protocolo Multi-Device do WhatsApp para autenticar instâncias. O processo é baseado em QR Code, similar ao WhatsApp Web.
+Evolution GO uses WhatsApp's Multi-Device protocol to authenticate instances. The process is based on a QR code, similar to WhatsApp Web.
 
-### Como Funciona
+### How It Works
 
-1. **Gerar QR Code**: O Evolution GO cria um código único
-2. **Escanear**: Você escaneia o código com o WhatsApp no celular
-3. **Pareamento**: WhatsApp e Evolution GO trocam chaves de criptografia
-4. **Sessão Ativa**: Conexão estabelecida e salva no banco de dados
+1. **Generate a QR code**: Evolution GO creates a unique code
+2. **Scan it**: Scan the code with WhatsApp on your phone
+3. **Pair**: WhatsApp and Evolution GO exchange encryption keys
+4. **Active session**: The connection is established and saved in the database
 
-### Por que QR Code?
+### Why a QR Code?
 
-**Vantagens**:
-- ✅ Seguro: chaves criptográficas trocadas de forma protegida
-- ✅ Não requer senha ou número de telefone
-- ✅ Suporta múltiplos dispositivos conectados simultaneamente
-- ✅ Processo simples e rápido
+**Advantages**:
+- ✅ Secure: cryptographic keys are exchanged securely
+- ✅ No password or phone number required
+- ✅ Supports multiple connected devices at the same time
+- ✅ Simple and quick process
 
-**Importante**: O WhatsApp não oferece login com usuário e senha para APIs. A autenticação é exclusivamente via QR Code ou código de pareamento.
+**Important**: WhatsApp does not offer username and password login for APIs. Authentication is done exclusively through a QR code or pairing code.
 
 ---
 
-## Fluxo de Conexão
+## Connection Flow
 
-### Diagrama Completo
+### Full Diagram
 
 ```
 ┌──────────────┐                                        ┌──────────────┐
@@ -127,59 +127,59 @@ O Evolution GO utiliza o protocolo Multi-Device do WhatsApp para autenticar inst
        │                                                       │
 ```
 
-### Passos Detalhados
+### Detailed Steps
 
-#### 1. Conectar Instância
+#### 1. Connect an Instance
 
-**API Call**:
+**API call**:
 ```bash
 POST /instance/connect
 {
-  "instanceName": "vendas"
+  "instanceName": "sales"
 }
 ```
 
-**Ações**:
-- Verifica se instância existe no banco
-- Inicia goroutine com whatsmeow client
-- Estabelece WebSocket com servidores WhatsApp
+**Actions**:
+- Checks whether the instance exists in the database
+- Starts a goroutine with the whatsmeow client
+- Establishes a WebSocket connection to WhatsApp servers
 
-#### 2. Solicitação de QR Code
+#### 2. Request a QR Code
 
-O Evolution GO solicita ao WhatsApp um código QR único, que contém:
-- **Ref**: Referência única que identifica esta tentativa de conexão
-- **Public Key**: Chave pública para iniciar o pareamento criptografado
+Evolution GO requests a unique QR code from WhatsApp. It contains:
+- **Ref**: Unique reference that identifies this connection attempt
+- **Public Key**: Public key used to start encrypted pairing
 
-#### 3. Geração da Imagem QR
+#### 3. Generate the QR Image
 
-**Formato do texto no QR Code**:
+**Text format in the QR code**:
 ```
-versão@ref,chave_pública,segredo,dados_adicionais
+version@ref,public_key,secret,additional_data
 ```
 
-**Exemplo**:
+**Example**:
 ```
 2@ABC123DEF456,GHI789JKL012MNO345,PQR678STU901VWX234,YZA567
 ```
 
-**Armazenamento**:
-O QR Code é convertido em uma imagem PNG, codificada em base64 e salva no banco de dados junto com o texto original.
+**Storage**:
+The QR code is converted to a PNG image, encoded in base64, and saved in the database together with the original text.
 
-#### 4. Exibição do QR Code
+#### 4. Display the QR Code
 
-**Via navegador**:
+**In a browser**:
 ```
-GET /instance/qr?instanceName=vendas
+GET /instance/qr?instanceName=sales
 ```
 
-**Resposta HTML**:
+**HTML response**:
 ```html
 <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUg..." />
 ```
 
-**Via API JSON**:
+**JSON API response**:
 ```bash
-GET /instance/qr?instanceName=vendas
+GET /instance/qr?instanceName=sales
 ```
 
 ```json
@@ -189,88 +189,88 @@ GET /instance/qr?instanceName=vendas
 }
 ```
 
-#### 5. Usuário Escaneia
+#### 5. User Scans the Code
 
-**No smartphone**:
-1. Abre WhatsApp
-2. Menu → Aparelhos conectados
-3. Conectar um aparelho
-4. Escaneia QR Code
+**On the smartphone**:
+1. Open WhatsApp
+2. Menu → Linked Devices
+3. Link a device
+4. Scan the QR code
 
-**WhatsApp envia**:
-- Chaves públicas do device
-- JID (WhatsApp ID) do número
-- Device info (modelo, OS)
+**WhatsApp sends**:
+- The device's public keys
+- The phone number's JID (WhatsApp ID)
+- Device information (model, OS)
 
-#### 6. Pareamento Concluído
+#### 6. Pairing Completes
 
-Após o usuário escanear o QR Code:
+After the user scans the QR code:
 
-1. **Evolution GO recebe confirmação** do WhatsApp
-2. **Sessão é salva** no banco de dados com:
-   - Chaves de identidade
-   - Chaves pré-geradas
-   - JID (identificador do WhatsApp)
-   - Informações do dispositivo
-3. **Instância marcada como conectada**
-4. **Evento CONNECTED** é publicado
+1. **Evolution GO receives confirmation** from WhatsApp
+2. **The session is saved** in the database with:
+   - Identity keys
+   - Pre-generated keys
+   - JID (WhatsApp identifier)
+   - Device information
+3. **The instance is marked as connected**
+4. **The CONNECTED event** is published
 
 ---
 
-## Geração do QR Code
+## QR Code Generation
 
-### Evento de QR Code
+### QR Code Event
 
-Quando um QR Code é gerado:
+When a QR code is generated:
 
-1. **Texto do QR Code** é recebido do WhatsApp
-2. **Imagem PNG** é criada a partir do texto
-3. **Salvo no banco de dados** em formato base64
-4. **Evento QR_CODE** é publicado para webhooks/websockets configurados
+1. **QR code text** is received from WhatsApp
+2. A **PNG image** is created from the text
+3. It is **saved in the database** as base64
+4. The **QR_CODE event** is published to configured webhooks/websockets
 
-### Formato do QR
+### QR Format
 
-**Estrutura**:
+**Structure**:
 ```
 version@ref,pub_key,secret,adv
 ```
 
-**Componentes**:
-- `version`: Versão do protocolo (geralmente `2`)
-- `ref`: Referência única (identifica esta tentativa de pareamento)
-- `pub_key`: Chave pública do servidor
-- `secret`: Segredo compartilhado
-- `adv`: Dados de advertising (device info)
+**Components**:
+- `version`: Protocol version (usually `2`)
+- `ref`: Unique reference (identifies this pairing attempt)
+- `pub_key`: Server public key
+- `secret`: Shared secret
+- `adv`: Advertising data (device info)
 
-**Exemplo real**:
+**Real example**:
 ```
 2@12345abcdef,67890ghijk,lmnop12345,qrstu67890
 ```
 
-### Expiração
+### Expiration
 
-**Tempo de vida**: ~40 segundos
+**Lifetime**: about 40 seconds
 
-**Após expiração**:
-- Whatsmeow emite novo evento QR
-- Novo QR Code é gerado
-- Repete até `max_attempts` (padrão: 5 tentativas)
+**After expiration**:
+- Whatsmeow emits a new QR event
+- A new QR code is generated
+- This repeats up to `max_attempts` (default: 5 attempts)
 
-**Evento de timeout**:
+**Timeout event**:
 ```go
 case *events.QRTimeout:
-    logger.Warn("QR Code expired, generating new one...")
+    logger.Warn("QR Code expired, generating a new one...")
 ```
 
 ---
 
-## Leitura do QR Code
+## Reading the QR Code
 
-### Endpoint HTTP
+### HTTP Endpoint
 
-**Obter QR Code via API**:
+**Get the QR code through the API**:
 ```bash
-GET /instance/qr?instanceName=vendas
+GET /instance/qr?instanceName=sales
 ```
 
 **Response (JSON)**:
@@ -281,56 +281,56 @@ GET /instance/qr?instanceName=vendas
 }
 ```
 
-**Response (HTML)** - Se aceitar `text/html`:
+**Response (HTML)** - when the request accepts `text/html`:
 ```html
 <!DOCTYPE html>
 <html>
-<head><title>QR Code - vendas</title></head>
+<head><title>QR Code - sales</title></head>
 <body>
-    <h1>QR Code - Instância: vendas</h1>
+    <h1>QR Code - Instance: sales</h1>
     <img src="data:image/png;base64,iVBORw0KG..." />
-    <p>Escaneie com WhatsApp</p>
+    <p>Scan with WhatsApp</p>
 </body>
 </html>
 ```
 
-### Via WebSocket
+### Through WebSocket
 
-**Conectar**:
+**Connect**:
 ```javascript
-const ws = new WebSocket('ws://localhost:4000/ws?token=TOKEN&instanceId=vendas');
+const ws = new WebSocket('ws://localhost:4000/ws?token=TOKEN&instanceId=sales');
 
 ws.onmessage = (event) => {
     const data = JSON.parse(event.data);
-    
+
     if (data.queue === 'qrcode') {
         const payload = JSON.parse(data.payload);
         const qrBase64 = payload.qrcode;
-        
-        // Exibir QR Code
-        document.getElementById('qr-img').src = 
+
+        // Display the QR code
+        document.getElementById('qr-img').src =
             `data:image/png;base64,${qrBase64}`;
     }
 };
 ```
 
-### Via Webhook
+### Through a Webhook
 
-**Configurar webhook**:
+**Configure the webhook**:
 ```bash
 POST /instance/connect
 {
-  "instanceName": "vendas",
-  "webhookUrl": "https://meu-servidor.com/webhook",
+  "instanceName": "sales",
+  "webhookUrl": "https://my-server.com/webhook",
   "subscribe": ["QRCODE"]
 }
 ```
 
-**Evento recebido**:
+**Received event**:
 ```json
 {
   "event": "QRCODE",
-  "instance": "vendas",
+  "instance": "sales",
   "data": {
     "qrcode": "iVBORw0KGgoAAAANSUhEUgA...",
     "code": "2@12345abcdef,67890ghijk,lmnop12345,qrstu67890"
@@ -340,17 +340,17 @@ POST /instance/connect
 
 ---
 
-## Pareamento por Código
+## Pairing with a Code
 
-### Alternativa ao QR Code
+### Alternative to a QR Code
 
-Além de QR Code, é possível parear via **código de 8 dígitos**.
+You can also pair with an **8-digit code** instead of a QR code.
 
 **Endpoint**:
 ```bash
 POST /instance/pair
 {
-  "instanceName": "vendas",
+  "instanceName": "sales",
   "phone": "5511999999999"
 }
 ```
@@ -362,66 +362,66 @@ POST /instance/pair
 }
 ```
 
-### Como Usar
+### How to Use It
 
-**No smartphone**:
-1. Abre WhatsApp
-2. Menu → Aparelhos conectados
-3. Conectar um aparelho
-4. Link com código de aparelho
-5. Digita `ABCD-1234`
+**On the smartphone**:
+1. Open WhatsApp
+2. Menu → Linked Devices
+3. Link a device
+4. Link with phone number
+5. Enter `ABCD-1234`
 
-**Vantagens**:
-- ✅ Não precisa de camera/QR scanner
-- ✅ Mais fácil para compartilhar remotamente
+**Advantages**:
+- ✅ No camera or QR scanner needed
+- ✅ Easier to share remotely
 
-**Desvantagens**:
-- ❌ Requer digitação manual
-- ❌ Menos visual que QR Code
+**Disadvantages**:
+- ❌ Requires manual entry
+- ❌ Less visual than a QR code
 
-### Como Funciona
+### How It Works
 
-O Evolution GO gera um código de 8 dígitos único e o retorna na API. Esse código é válido por tempo limitado e pode ser usado uma única vez.
+Evolution GO generates a unique 8-digit code and returns it through the API. The code is valid for a limited time and can only be used once.
 
 ---
 
-## Estados da Conexão
+## Connection States
 
-### Máquina de Estados
+### State Machine
 
 ```
 ┌─────────────┐
-│ CREATED     │ Instância criada, nunca conectada
+│ CREATED     │ Instance created, never connected
 └──────┬──────┘
        │ POST /instance/connect
        ▼
 ┌─────────────┐
-│ CONNECTING  │ WebSocket iniciando
+│ CONNECTING  │ WebSocket starting
 └──────┬──────┘
        │
        ▼
 ┌─────────────┐
-│ WAITING_QR  │ Aguardando usuário escanear
+│ WAITING_QR  │ Waiting for user to scan
 └──────┬──────┘
-       │ Usuário escaneia QR
+       │ User scans QR code
        ▼
 ┌─────────────┐
-│ PAIRING     │ Trocando chaves criptográficas
+│ PAIRING     │ Exchanging encryption keys
 └──────┬──────┘
        │
        ▼
 ┌─────────────┐
-│ OPEN        │ Conectado e autenticado
+│ OPEN        │ Connected and authenticated
 └──────┬──────┘
        │
-       │ Erro de conexão ou logout
+       │ Connection error or logout
        ▼
 ┌─────────────┐
 │ DISCONNECTED│
 └─────────────┘
 ```
 
-### Eventos Associados
+### Related Events
 
 #### QRCODE
 ```json
@@ -469,88 +469,88 @@ O Evolution GO gera um código de 8 dígitos único e o retorna na API. Esse có
 
 ---
 
-## Reconexão Automática
+## Automatic Reconnection
 
-### Após Primeiro Pareamento
+### After the First Pairing
 
-Depois do primeiro pareamento bem-sucedido via QR Code:
+After the first successful QR code pairing:
 
-1. **Sessão é salva** no banco de dados PostgreSQL
-2. **Próxima inicialização**: Sessão é carregada automaticamente
-3. **Conecta diretamente** sem necessidade de novo QR Code
+1. **The session is saved** in the PostgreSQL database
+2. **On the next startup**: The session is loaded automatically
+3. **The client connects directly** without requiring another QR code
 
-O Evolution GO mantém várias tabelas para armazenar as informações de sessão e chaves criptográficas necessárias para reconexão.
+Evolution GO maintains several tables to store session information and the cryptographic keys required for reconnection.
 
-### Tentativas de Reconexão
+### Reconnection Attempts
 
-Se uma conexão cair, o Evolution GO tenta reconectar automaticamente usando estratégia de intervalo crescente:
+If a connection drops, Evolution GO automatically attempts to reconnect using an increasing delay:
 
-- Tentativa 1: 2 segundos
-- Tentativa 2: 4 segundos
-- Tentativa 3: 8 segundos
-- Tentativa 4: 16 segundos
-- Tentativa 5: 32 segundos
+- Attempt 1: 2 seconds
+- Attempt 2: 4 seconds
+- Attempt 3: 8 seconds
+- Attempt 4: 16 seconds
+- Attempt 5: 32 seconds
 
-### Quando é Necessário Novo QR Code
+### When a New QR Code Is Needed
 
-Em alguns cenários, é necessário gerar um novo QR Code:
+A new QR code is required in some situations:
 
-- ❌ Após logout explícito via API
-- ❌ Dispositivo removido manualmente no app WhatsApp
-- ❌ Sessão expirada (mais de 14 dias offline)
-- ❌ Conta temporariamente ou permanentemente bloqueada
+- ❌ After an explicit logout through the API
+- ❌ The device is manually removed in the WhatsApp app
+- ❌ The session expires (more than 14 days offline)
+- ❌ The account is temporarily or permanently blocked
 
 ---
 
 ## Troubleshooting
 
-### QR Code não aparece
+### QR Code Does Not Appear
 
-**Diagnóstico**:
+**Diagnosis**:
 ```bash
 GET /instance/logs/:instanceId?level=ERROR
 ```
 
-**Causas comuns**:
-1. Cliente não conectado ao WebSocket
-2. Firewall bloqueando conexão com WhatsApp servers
-3. Instância já conectada (não precisa de QR)
+**Common causes**:
+1. Client is not connected to the WebSocket
+2. Firewall is blocking the connection to WhatsApp servers
+3. Instance is already connected (no QR code is needed)
 
-**Solução**:
+**Solution**:
 ```bash
-# Forçar reconexão
+# Force a reconnection
 POST /instance/reconnect
 {
-  "instanceName": "vendas"
+  "instanceName": "sales"
 }
 ```
 
-### QR Code expira muito rápido
+### QR Code Expires Too Quickly
 
-**Causa**: Delay entre geração e exibição.
+**Cause**: Delay between generation and display.
 
-**Solução**: Use WebSocket para receber QR em tempo real.
+**Solution**: Use WebSocket to receive QR codes in real time.
 
 ```javascript
-const ws = new WebSocket('ws://localhost:4000/ws?token=TOKEN&instanceId=vendas');
+const ws = new WebSocket('ws://localhost:4000/ws?token=TOKEN&instanceId=sales');
 
 ws.onmessage = (event) => {
     const data = JSON.parse(event.data);
     if (data.queue === 'qrcode') {
-        // Exibir imediatamente
+        // Display immediately
         showQRCode(data.payload.qrcode);
     }
 };
 ```
 
-### Escaneou QR mas não conectou
+### Scanned the QR Code but Did Not Connect
 
-**Diagnóstico**:
+**Diagnosis**:
 ```bash
-GET /instance/status?instanceName=vendas
+GET /instance/status?instanceName=sales
 ```
 
-**Resposta esperada após scan**:
+**Expected response after scanning**:
 ```json
 {
   "connected": true,
@@ -559,121 +559,121 @@ GET /instance/status?instanceName=vendas
 }
 ```
 
-**Se continuar `connected: false`**:
-1. Verificar logs de erro
-2. Tentar logout e novo QR
-3. Verificar se WhatsApp está atualizado
+**If `connected: false` persists**:
+1. Check the error logs
+2. Try logging out and generating a new QR code
+3. Check that WhatsApp is up to date
 
-### Erro: "too many attempts"
+### Error: “too many attempts”
 
-**Causa**: QR Code expirou 5 vezes.
+**Cause**: The QR code expired 5 times.
 
-**Solução**:
+**Solution**:
 ```bash
-# Desconectar
+# Disconnect
 POST /instance/disconnect
 
-# Aguardar 30 segundos
+# Wait 30 seconds
 
-# Reconectar
+# Reconnect
 POST /instance/connect
 ```
 
 ---
 
-## Boas Práticas
+## Best Practices
 
-### 1. Exibir QR em Tempo Real
+### 1. Display QR Codes in Real Time
 
-Use WebSocket em vez de polling:
+Use WebSocket instead of polling:
 
-**❌ Ruim** (polling):
+**❌ Avoid** (polling):
 ```javascript
 setInterval(() => {
-    fetch('/instance/qr?instanceName=vendas')
+    fetch('/instance/qr?instanceName=sales')
         .then(res => res.json())
         .then(data => showQR(data.qrcode));
-}, 5000);  // A cada 5 segundos
+}, 5000);  // Every 5 seconds
 ```
 
-**✅ Bom** (WebSocket):
+**✅ Recommended** (WebSocket):
 ```javascript
-const ws = new WebSocket('ws://localhost:4000/ws?token=TOKEN&instanceId=vendas');
+const ws = new WebSocket('ws://localhost:4000/ws?token=TOKEN&instanceId=sales');
 ws.onmessage = (event) => {
     const data = JSON.parse(event.data);
     if (data.queue === 'qrcode') showQR(data.payload.qrcode);
 };
 ```
 
-### 2. Feedback Visual
+### 2. Show Visual Feedback
 
-Mostre estado da conexão para o usuário:
+Show the user the connection state:
 
 ```javascript
 ws.onmessage = (event) => {
     const { queue } = JSON.parse(event.data);
-    
+
     switch(queue) {
         case 'qrcode':
-            showStatus('Escaneie o QR Code');
+            showStatus('Scan the QR code');
             break;
         case 'qr_success':
-            showStatus('QR Code escaneado! Conectando...');
+            showStatus('QR code scanned! Connecting...');
             break;
         case 'connected':
-            showStatus('Conectado com sucesso!');
+            showStatus('Connected successfully!');
             break;
     }
 };
 ```
 
-### 3. Timeout de Inatividade
+### 3. Set an Inactivity Timeout
 
-Desconecte se QR não for escaneado em tempo razoável:
+Disconnect if the QR code is not scanned within a reasonable time:
 
 ```javascript
 let qrTimeout;
 
 ws.onmessage = (event) => {
     const data = JSON.parse(event.data);
-    
+
     if (data.queue === 'qrcode') {
-        // Cancela timeout anterior
+        // Cancel the previous timeout
         clearTimeout(qrTimeout);
-        
-        // Timeout de 2 minutos
+
+        // 2-minute timeout
         qrTimeout = setTimeout(() => {
-            alert('QR Code expirou. Por favor, tente novamente.');
+            alert('QR code expired. Please try again.');
             ws.close();
         }, 120000);
     }
-    
+
     if (data.queue === 'connected') {
         clearTimeout(qrTimeout);
     }
 };
 ```
 
-### 4. Validar Sessão Antes de Solicitar QR
+### 4. Validate the Session Before Requesting a QR Code
 
 ```bash
-# Verificar status primeiro
-GET /instance/status?instanceName=vendas
+# Check status first
+GET /instance/status?instanceName=sales
 
-# Se já conectado, não precisa de QR
-# Se desconectado mas tem sessão, tentar reconnect
-# Só gerar QR se não tem sessão
+# If already connected, no QR code is needed
+# If disconnected but a session exists, try reconnecting
+# Generate a QR code only if there is no session
 ```
 
 ---
 
-## Próximos Passos
+## Next Steps
 
-- [Multi-Dispositivo](./multi-device.md) - Entender protocolo Multi-Device
-- [Instâncias WhatsApp](../conceitos-core/instances.md) - Ciclo de vida completo
-- [Sistema de Eventos](./events-system.md) - Receber eventos de conexão
-- [API de Instâncias](../guias-api/api-instances.md) - Todos os endpoints
+- [Multi-Device](./multi-device.md) - Understand the Multi-Device protocol
+- [WhatsApp Instances](../conceitos-core/instances.md) - Full lifecycle
+- [Event System](./events-system.md) - Receive connection events
+- [Instances API](../guias-api/api-instances.md) - All endpoints
 
 ---
 
-**Documentação gerada para Evolution GO v1.0**
+**Documentation generated for Evolution GO v1.0**

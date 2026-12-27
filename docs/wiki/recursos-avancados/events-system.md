@@ -1,62 +1,59 @@
-# Sistema de Eventos
+# Event System
 
-Sistema completo de notificações em tempo real do Evolution GO. Receba eventos do WhatsApp através de múltiplos canais: Webhooks, RabbitMQ, NATS e WebSocket.
+A complete real-time notification system for Evolution GO. Receive WhatsApp events through multiple channels: Webhooks, RabbitMQ, NATS, and WebSocket.
 
-## 📋 Índice
+## 📋 Contents
 
-- [Visão Geral](#visão-geral)
-- [Canais Disponíveis](#canais-disponíveis)
+- [Overview](#overview)
+- [Available Channels](#available-channels)
 - [Webhook](#webhook)
 - [RabbitMQ](#rabbitmq)
 - [NATS](#nats)
 - [WebSocket](#websocket)
-- [Configuração](#configuração)
-- [Tipos de Eventos](#tipos-de-eventos)
-- [Formato de Payload](#formato-de-payload)
-- [Múltiplos Canais Simultâneos](#múltiplos-canais-simultâneos)
-- [Exemplos Práticos](#exemplos-práticos)
+- [Configuration](#configuration)
+- [Event Types](#event-types)
+- [Payload Format](#payload-format)
+- [Multiple Channels at Once](#multiple-channels-at-once)
+- [Practical Examples](#practical-examples)
 
 ---
 
-## Visão Geral
+## Overview
 
-O Evolution GO envia notificações de eventos do WhatsApp em tempo real através de diferentes canais de comunicação:
+Evolution GO sends WhatsApp event notifications in real time through different communication channels:
 
-- **Webhook (HTTP POST)**: Ideal para integração simples com APIs externas
-- **RabbitMQ (AMQP)**: Message broker para arquiteturas empresariais e filas confiáveis
-- **NATS**: Message broker leve para comunicação de alta performance
-- **WebSocket**: Conexão persistente para dashboards e aplicações web
+- **Webhook (HTTP POST)**: Ideal for simple integration with external APIs
+- **RabbitMQ (AMQP)**: Message broker for enterprise architectures and reliable queues
+- **NATS**: Lightweight message broker for high-performance communication
+- **WebSocket**: Persistent connection for dashboards and web applications
 
-Você pode ativar múltiplos canais simultaneamente - os eventos serão enviados para todos os canais configurados.
+You can enable multiple channels at the same time; events are sent to every configured channel.
 
-### Arquitetura
+### Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                    WhatsApp Event                        │
-│                  (mensagem recebida)                     │
+│                  (message received)                      │
 └────────────────────┬────────────────────────────────────┘
                      │
                      ▼
 ┌─────────────────────────────────────────────────────────┐
 │               Whatsmeow Event Handler                    │
-│         (detecta evento do WhatsApp)                     │
+│          (detects WhatsApp event)                        │
 └────────────────────┬────────────────────────────────────┘
                      │
                      ▼
 ┌─────────────────────────────────────────────────────────┐
 │                Event Router/Dispatcher                   │
-│           (filtra eventos subscritos)                    │
+│           (filters subscribed events)                    │
 └─────┬──────┬──────┬──────┬────────────────────────────┘
-      │      │      │      │
       │      │      │      │
       ▼      ▼      ▼      ▼
    ┌────┐ ┌────┐ ┌────┐ ┌─────┐
    │Web │ │AMQP│ │NATS│ │Web  │
    │hook│ │MQ  │ │    │ │Socket│
    └─┬──┘ └─┬──┘ └─┬──┘ └──┬──┘
-     │      │      │       │
-     │      │      │       │
      ▼      ▼      ▼       ▼
   ┌────┐ ┌────┐ ┌────┐ ┌─────┐
   │HTTP│ │Queue│ │Topic│ │WS   │
@@ -66,47 +63,47 @@ Você pode ativar múltiplos canais simultaneamente - os eventos serão enviados
 
 ---
 
-## Canais Disponíveis
+## Available Channels
 
-### Comparação de Canais
+### Channel Comparison
 
-| Produtor | Latência | Throughput | Persistência | Complexidade | Caso de Uso |
-|----------|----------|------------|--------------|--------------|-------------|
-| **Webhook** | Baixa | Média | Não | Baixa | Integração simples com APIs |
-| **RabbitMQ** | Média | Alta | Sim | Alta | Arquiteturas distribuídas, filas |
-| **NATS** | Muito Baixa | Muito Alta | Opcional | Média | Real-time, pub/sub, microserviços |
-| **WebSocket** | Muito Baixa | Alta | Não | Média | Aplicações web, dashboards |
+| Producer | Latency | Throughput | Persistence | Complexity | Use case |
+|----------|---------|------------|-------------|------------|----------|
+| **Webhook** | Low | Medium | No | Low | Simple API integration |
+| **RabbitMQ** | Medium | High | Yes | High | Distributed architectures, queues |
+| **NATS** | Very low | Very high | Optional | Medium | Real time, pub/sub, microservices |
+| **WebSocket** | Very low | High | No | Medium | Web apps, dashboards |
 
 ---
 
 ## Webhook
 
-### Visão Geral
+### Overview
 
-Envia eventos via HTTP POST para uma URL que você configurar. É o método mais simples para integrar o Evolution GO com suas aplicações.
+Sends events through HTTP POST to a URL you configure. It is the simplest way to integrate Evolution GO with your applications.
 
-### Características
+### Features
 
-- **Retry automático**: 5 tentativas com intervalo de 30 segundos entre cada tentativa
-- **Timeout**: Configurável
+- **Automatic retry**: 5 attempts, with a 30-second interval between attempts
+- **Timeout**: Configurable
 - **Content-Type**: `application/json`
-- **Método**: HTTP POST
+- **Method**: HTTP POST
 
-### Configuração
+### Configuration
 
-**Variáveis de Ambiente**:
+**Environment variables**:
 ```env
-# Webhook global (recebe eventos de todas as instâncias)
-WEBHOOK_URL=https://meu-servidor.com/webhook
+# Global webhook (receives events from all instances)
+WEBHOOK_URL=https://my-server.com/webhook
 ```
 
-**Por instância** (via Connect):
+**Per instance** (through Connect):
 ```bash
 curl -X POST http://localhost:4000/instance/connect \
-  -H "apikey: token-da-instancia" \
+  -H "apikey: instance-token" \
   -H "Content-Type: application/json" \
   -d '{
-    "webhookUrl": "https://meu-servidor.com/webhook-vendas",
+    "webhookUrl": "https://my-server.com/sales-webhook",
     "subscribe": ["MESSAGE", "READ_RECEIPT", "GROUP", "CALL"],
     "rabbitmqEnabled": "disabled",
     "websocketEnable": "disabled",
@@ -114,23 +111,23 @@ curl -X POST http://localhost:4000/instance/connect \
   }'
 ```
 
-> **Nota**: A instância é identificada pelo token no header `apikey`, não por `instanceName` no body.
+> **Note**: The instance is identified by the token in the `apikey` header, not by `instanceName` in the body.
 
-### Funcionamento
+### How It Works
 
-Quando um evento ocorre no WhatsApp:
+When a WhatsApp event occurs:
 
-1. **Webhook Global**: Se configurado via `WEBHOOK_URL`, todos os eventos são enviados para esta URL
-2. **Webhook por Instância**: Se configurado no `POST /instance/connect`, eventos daquela instância vão para a URL específica
-3. **Retry Automático**: Se a requisição falhar, o Evolution GO tenta novamente até 5 vezes
-4. **Intervalo**: 30 segundos entre cada tentativa
+1. **Global webhook**: If `WEBHOOK_URL` is configured, all events are sent to this URL
+2. **Per-instance webhook**: If configured in `POST /instance/connect`, that instance's events go to its specific URL
+3. **Automatic retry**: If the request fails, Evolution GO retries up to 5 times
+4. **Interval**: 30 seconds between attempts
 
-### Requisição HTTP
+### HTTP Request
 
 **Headers**:
 ```
 POST /webhook HTTP/1.1
-Host: meu-servidor.com
+Host: my-server.com
 Content-Type: application/json
 ```
 
@@ -138,7 +135,7 @@ Content-Type: application/json
 ```json
 {
   "event": "MESSAGE",
-  "instance": "vendas",
+  "instance": "sales",
   "data": {
     "key": {
       "remoteJid": "5511999999999@s.whatsapp.net",
@@ -146,14 +143,14 @@ Content-Type: application/json
       "id": "3EB0C5A277F7F9B6C599"
     },
     "message": {
-      "conversation": "Olá!"
+      "conversation": "Hello!"
     },
     "messageTimestamp": "1699999999"
   }
 }
 ```
 
-### Implementação no Servidor Receptor
+### Receiver Server Implementations
 
 **Node.js (Express)**:
 ```javascript
@@ -164,22 +161,22 @@ app.use(express.json());
 
 app.post('/webhook', (req, res) => {
     const { event, instance, data } = req.body;
-    
-    console.log(`Evento recebido: ${event} da instância ${instance}`);
-    console.log('Dados:', JSON.stringify(data, null, 2));
-    
-    // Processa evento
+
+    console.log(`Received event: ${event} from instance ${instance}`);
+    console.log('Data:', JSON.stringify(data, null, 2));
+
+    // Process the event
     if (event === 'MESSAGE') {
         const message = data.message.conversation;
         const from = data.key.remoteJid;
-        console.log(`Mensagem de ${from}: ${message}`);
+        console.log(`Message from ${from}: ${message}`);
     }
-    
-    // IMPORTANTE: Retorne 200 OK rapidamente
+
+    // IMPORTANT: Return 200 OK quickly
     res.status(200).json({ received: true });
 });
 
-app.listen(3000, () => console.log('Webhook server rodando na porta 3000'));
+app.listen(3000, () => console.log('Webhook server running on port 3000'));
 ```
 
 **Python (Flask)**:
@@ -194,14 +191,14 @@ def webhook():
     event = data.get('event')
     instance = data.get('instance')
     payload = data.get('data')
-    
-    print(f"Evento recebido: {event} da instância {instance}")
-    
+
+    print(f"Received event: {event} from instance {instance}")
+
     if event == 'MESSAGE':
         message = payload.get('message', {}).get('conversation')
         from_jid = payload.get('key', {}).get('remoteJid')
-        print(f"Mensagem de {from_jid}: {message}")
-    
+        print(f"Message from {from_jid}: {message}")
+
     return jsonify({'received': True}), 200
 
 if __name__ == '__main__':
@@ -212,79 +209,79 @@ if __name__ == '__main__':
 
 ## RabbitMQ
 
-### Visão Geral
+### Overview
 
-Publica eventos em filas RabbitMQ (AMQP). Ideal para arquiteturas distribuídas que precisam de filas confiáveis e persistentes.
+Publishes events to RabbitMQ queues (AMQP). Ideal for distributed architectures that need reliable, persistent queues.
 
-### Características
+### Features
 
-- **Filas duráveis**: Mensagens não se perdem mesmo após reinicialização do servidor
-- **Alta disponibilidade**: Replicação automática entre nós
-- **Retry automático**: 3 tentativas com intervalo crescente
-- **Confirmações de entrega**: Garantia de que a mensagem foi recebida
-- **Heartbeat**: Monitoramento de conexão a cada 30 segundos
-- **Reconexão automática**: Reconecta automaticamente em caso de falha
+- **Durable queues**: Messages survive server restarts
+- **High availability**: Automatic replication across nodes
+- **Automatic retry**: 3 attempts with increasing intervals
+- **Delivery confirmations**: Confirms that the message was received
+- **Heartbeat**: Checks the connection every 30 seconds
+- **Automatic reconnection**: Reconnects automatically after a failure
 
-### Configuração
+### Configuration
 
-**Variáveis de Ambiente**:
+**Environment variables**:
 ```env
-# URL de conexão RabbitMQ
+# RabbitMQ connection URL
 AMQP_URL=amqp://user:password@localhost:5672/
 
-# Habilitar RabbitMQ global
+# Enable RabbitMQ globally
 AMQP_GLOBAL_ENABLED=true
 
-# Eventos globais (modo fallback)
+# Global events (fallback mode)
 AMQP_GLOBAL_EVENTS=MESSAGE,SEND_MESSAGE,GROUP,CALL
 
-# Eventos específicos (prioridade sobre global)
+# Specific events (takes priority over global)
 AMQP_SPECIFIC_EVENTS=message,sendmessage,groupinfo,calloffer
 ```
 
-### Tipos de Filas
+### Queue Types
 
-#### Modo 1: AMQP_SPECIFIC_EVENTS (Recomendado)
+#### Mode 1: AMQP_SPECIFIC_EVENTS (Recommended)
 
-Cria filas específicas para eventos exatos:
+Creates queues for exact events:
 
 ```env
 AMQP_SPECIFIC_EVENTS=message,sendmessage,receipt,presence
 ```
 
-**Filas criadas**:
-- `message` - Mensagens recebidas
-- `sendmessage` - Mensagens enviadas
-- `receipt` - Confirmações de leitura
-- `presence` - Status online/offline
+**Queues created**:
+- `message` - Received messages
+- `sendmessage` - Sent messages
+- `receipt` - Read receipts
+- `presence` - Online/offline status
 
-#### Modo 2: AMQP_GLOBAL_EVENTS (Fallback)
+#### Mode 2: AMQP_GLOBAL_EVENTS (Fallback)
 
-Mapeia eventos globais para múltiplas filas:
+Maps global events to multiple queues:
 
 ```env
 AMQP_GLOBAL_EVENTS=MESSAGE,CALL,CONNECTION
 ```
 
-**Mapeamento de Eventos**:
-- `MESSAGE` → fila `message`
-- `SEND_MESSAGE` → fila `sendmessage`
-- `READ_RECEIPT` → fila `receipt`
-- `PRESENCE` → fila `presence`
-- `CALL` → filas `calloffer`, `callaccept`, `callterminate`
-- `CONNECTION` → filas `connected`, `disconnected`, `loggedout`
-- `GROUP` → filas `groupinfo`, `joinedgroup`
-- `QRCODE` → filas `qrcode`, `qrtimeout`, `qrsuccess`
+**Event mapping**:
+- `MESSAGE` → queue `message`
+- `SEND_MESSAGE` → queue `sendmessage`
+- `READ_RECEIPT` → queue `receipt`
+- `PRESENCE` → queue `presence`
+- `CALL` → queues `calloffer`, `callaccept`, `callterminate`
+- `CONNECTION` → queues `connected`, `disconnected`, `loggedout`
+- `GROUP` → queues `groupinfo`, `joinedgroup`
+- `QRCODE` → queues `qrcode`, `qrtimeout`, `qrsuccess`
 
-### Propriedades das Filas
+### Queue Properties
 
-As filas RabbitMQ criadas pelo Evolution GO são configuradas com:
+RabbitMQ queues created by Evolution GO are configured with:
 
-- **Quorum queues**: Replicação automática para alta disponibilidade
-- **Durabilidade**: Mensagens persistem após restart do servidor
-- **Persistência**: Todas as mensagens são marcadas como persistentes
+- **Quorum queues**: Automatic replication for high availability
+- **Durability**: Messages persist after a server restart
+- **Persistence**: All messages are marked as persistent
 
-### Consumindo Mensagens
+### Consume Messages
 
 **Go (amqp091-go)**:
 ```go
@@ -326,12 +323,11 @@ func main() {
 
     go func() {
         for d := range msgs {
-            fmt.Printf("Recebido: %s
-", d.Body)
+            fmt.Printf("Received: %s\n", d.Body)
         }
     }()
 
-    fmt.Println("Aguardando mensagens...")
+    fmt.Println("Waiting for messages...")
     <-forever
 }
 ```
@@ -347,15 +343,15 @@ channel = connection.channel()
 
 def callback(ch, method, properties, body):
     data = json.loads(body)
-    print(f"Evento recebido: {data}")
-    
+    print(f"Received event: {data}")
+
     if data.get('event') == 'MESSAGE':
         message = data.get('data', {}).get('message', {}).get('conversation')
-        print(f"Mensagem: {message}")
+        print(f"Message: {message}")
 
 channel.basic_consume(queue='message', on_message_callback=callback, auto_ack=True)
 
-print('Aguardando mensagens...')
+print('Waiting for messages...')
 channel.start_consuming()
 ```
 
@@ -363,41 +359,41 @@ channel.start_consuming()
 
 ## NATS
 
-### Visão Geral
+### Overview
 
-Publica eventos em tópicos NATS. Ideal para comunicação em tempo real com latência mínima.
+Publishes events to NATS subjects. Ideal for real-time communication with minimal latency.
 
-### Características
+### Features
 
-- **Latência ultra-baixa**: Comunicação extremamente rápida
-- **Pub/Sub nativo**: Vários consumidores podem receber o mesmo evento
-- **Leve e rápido**: Menor overhead que RabbitMQ
-- **Clustering**: Suporte nativo a clusters distribuídos
+- **Ultra-low latency**: Extremely fast communication
+- **Native pub/sub**: Multiple consumers can receive the same event
+- **Lightweight and fast**: Less overhead than RabbitMQ
+- **Clustering**: Native support for distributed clusters
 
-### Configuração
+### Configuration
 
 ```env
-# URL de conexão NATS
+# NATS connection URL
 NATS_URL=nats://localhost:4222
 
-# Habilitar NATS
+# Enable NATS
 NATS_ENABLED=true
 ```
 
-### Tópicos
+### Subjects
 
-Eventos são publicados em tópicos no formato:
+Events are published to subjects in this format:
 
 ```
 evolution.{instance}.{event_type}
 ```
 
-**Exemplos**:
-- `evolution.vendas.message` - Mensagens da instância "vendas"
-- `evolution.suporte.calloffer` - Chamadas da instância "suporte"
-- `evolution.*.message` - Mensagens de todas as instâncias (wildcard)
+**Examples**:
+- `evolution.sales.message` - Messages from the "sales" instance
+- `evolution.support.calloffer` - Calls from the "support" instance
+- `evolution.*.message` - Messages from all instances (wildcard)
 
-### Consumindo Eventos
+### Consume Events
 
 **Go (nats.go)**:
 ```go
@@ -416,17 +412,16 @@ func main() {
     }
     defer nc.Close()
 
-    // Subscrever a eventos de mensagens de todas as instâncias
+    // Subscribe to message events from all instances
     sub, err := nc.Subscribe("evolution.*.message", func(m *nats.Msg) {
-        fmt.Printf("Recebido no tópico %s: %s
-", m.Subject, string(m.Data))
+        fmt.Printf("Received on subject %s: %s\n", m.Subject, string(m.Data))
     })
     if err != nil {
         log.Fatal(err)
     }
     defer sub.Unsubscribe()
 
-    // Manter rodando
+    // Keep running
     select {}
 }
 ```
@@ -435,82 +430,82 @@ func main() {
 
 ## WebSocket
 
-### Visão Geral
+### Overview
 
-Envia eventos através de uma conexão WebSocket persistente. Ideal para dashboards e aplicações web que precisam de atualizações em tempo real.
+Sends events through a persistent WebSocket connection. Ideal for dashboards and web applications that need real-time updates.
 
-### Características
+### Features
 
-- **Conexão bidirecional**: Comunicação em duas vias
-- **Baixa latência**: Perfeito para interfaces em tempo real
-- **Gerenciamento seguro**: Múltiplas conexões simultâneas
-- **Dois modos**: Broadcast (todos os eventos) ou específico por instância
+- **Two-way connection**: Bidirectional communication
+- **Low latency**: Ideal for real-time interfaces
+- **Secure management**: Multiple simultaneous connections
+- **Two modes**: Broadcast (all events) or per-instance
 
-### Tipos de Conexão
+### Connection Types
 
-#### 1. Conexão Específica (Por Instância)
+#### 1. Per-Instance Connection
 
-Recebe apenas eventos de uma instância:
+Receives events from a single instance:
 
 ```
-ws://localhost:4000/ws?token=TOKEN_DA_INSTANCIA&instanceId=vendas
+ws://localhost:4000/ws?token=INSTANCE_TOKEN&instanceId=sales
 ```
 
-#### 2. Conexão Broadcast
+#### 2. Broadcast Connection
 
-Recebe eventos de **todas as instâncias**:
+Receives events from **all instances**:
 
 ```
 ws://localhost:4000/ws?token=GLOBAL_API_KEY
 ```
 
-### Gerenciamento de Conexões
+### Connection Management
 
-O Evolution GO gerencia automaticamente as conexões WebSocket:
+Evolution GO manages WebSocket connections automatically:
 
-- **Conexões específicas**: Cada instância pode ter sua própria conexão
-- **Conexões broadcast**: Recebem eventos de todas as instâncias
-- **Desconexão automática**: Detecta e remove conexões inativas
-- **Thread-safe**: Múltiplas conexões podem ser gerenciadas simultaneamente
+- **Per-instance connections**: Each instance can have its own connection
+- **Broadcast connections**: Receive events from all instances
+- **Automatic disconnect**: Detects and removes inactive connections
+- **Thread-safe**: Multiple connections can be managed at once
 
-### Cliente JavaScript
+### JavaScript Client
 
 ```javascript
-// Conectar a instância específica
-const token = 'token-da-instancia-vendas';
-const instanceId = 'vendas';
+// Connect to a specific instance
+const token = 'sales-instance-token';
+const instanceId = 'sales';
 const ws = new WebSocket(`ws://localhost:4000/ws?token=${token}&instanceId=${instanceId}`);
 
 ws.onopen = () => {
-    console.log('WebSocket conectado!');
+    console.log('WebSocket connected!');
 };
 
 ws.onmessage = (event) => {
     const data = JSON.parse(event.data);
-    console.log('Evento recebido:', data.queue);
+    console.log('Received event:', data.queue);
     console.log('Payload:', JSON.parse(data.payload));
-    
+
     if (data.queue === 'message') {
         const message = JSON.parse(data.payload);
-        console.log('Nova mensagem:', message.data.message.conversation);
+        console.log('New message:', message.data.message.conversation);
     }
 };
 
 ws.onerror = (error) => {
-    console.error('Erro no WebSocket:', error);
+    console.error('WebSocket error:', error);
 };
 
 ws.onclose = () => {
-    console.log('WebSocket desconectado');
-    // Reconectar após 5 segundos
+    console.log('WebSocket disconnected');
+    // Reconnect after 5 seconds
     setTimeout(() => {
-        console.log('Reconectando...');
-        // Criar nova conexão
+        console.log('Reconnecting...');
+        // Create a new connection
     }, 5000);
 };
 ```
 
-### Cliente Python
+### Python Client
 
 ```python
 import asyncio
@@ -518,34 +513,34 @@ import websockets
 import json
 
 async def listen_events():
-    uri = "ws://localhost:4000/ws?token=TOKEN&instanceId=vendas"
-    
+    uri = "ws://localhost:4000/ws?token=TOKEN&instanceId=sales"
+
     async with websockets.connect(uri) as websocket:
-        print("WebSocket conectado!")
-        
+        print("WebSocket connected!")
+
         async for message in websocket:
             data = json.loads(message)
             queue = data.get('queue')
             payload = json.loads(data.get('payload'))
-            
-            print(f"Evento: {queue}")
-            
+
+            print(f"Event: {queue}")
+
             if queue == 'message':
                 msg_text = payload.get('data', {}).get('message', {}).get('conversation')
-                print(f"Mensagem recebida: {msg_text}")
+                print(f"Received message: {msg_text}")
 
 asyncio.run(listen_events())
 ```
 
 ---
 
-## Configuração
+## Configuration
 
-### Exemplo Completo (.env)
+### Complete Example (.env)
 
 ```env
 # ===== WEBHOOK =====
-WEBHOOK_URL=https://meu-servidor.com/webhook-global
+WEBHOOK_URL=https://my-server.com/global-webhook
 
 # ===== RABBITMQ =====
 AMQP_URL=amqp://admin:password@rabbitmq:5672/
@@ -557,18 +552,18 @@ NATS_URL=nats://nats:4222
 NATS_ENABLED=true
 
 # ===== WEBSOCKET =====
-# WebSocket é habilitado automaticamente
-# Acesse: ws://localhost:4000/ws
+# WebSocket is enabled automatically
+# Open: ws://localhost:4000/ws
 ```
 
-### Configuração por Instância
+### Per-Instance Configuration
 
 ```bash
 curl -X POST http://localhost:4000/instance/connect \
-  -H "apikey: token-da-instancia-vendas" \
+  -H "apikey: sales-instance-token" \
   -H "Content-Type: application/json" \
   -d '{
-    "webhookUrl": "https://meu-servidor.com/webhook-vendas",
+    "webhookUrl": "https://my-server.com/sales-webhook",
     "subscribe": ["MESSAGE", "GROUP", "CALL"],
     "rabbitmqEnabled": "enabled",
     "websocketEnable": "disabled",
@@ -576,164 +571,164 @@ curl -X POST http://localhost:4000/instance/connect \
   }'
 ```
 
-**Comportamento**:
-- `rabbitmqEnabled: "enabled"` ou `"disabled"` - Habilita/desabilita RabbitMQ para esta instância
-- `websocketEnable: "disabled"` ou outro valor - Habilita/desabilita WebSocket
-- `natsEnabled: "enabled"` ou `"disabled"` - Habilita/desabilita NATS
-- `webhookUrl` - URL específica para esta instância
-- `subscribe` - Array com categorias de eventos: `MESSAGE`, `READ_RECEIPT`, `PRESENCE`, `HISTORY_SYNC`, `CHAT_PRESENCE`, `CALL`, `CONNECTION`, `QRCODE`, `LABEL`, `CONTACT`, `GROUP`, `NEWSLETTER`, ou `ALL`
+**Behavior**:
+- `rabbitmqEnabled: "enabled"` or `"disabled"` - Enables/disables RabbitMQ for this instance
+- `websocketEnable: "disabled"` or another value - Enables/disables WebSocket
+- `natsEnabled: "enabled"` or `"disabled"` - Enables/disables NATS
+- `webhookUrl` - URL for this instance
+- `subscribe` - Array of event categories: `MESSAGE`, `READ_RECEIPT`, `PRESENCE`, `HISTORY_SYNC`, `CHAT_PRESENCE`, `CALL`, `CONNECTION`, `QRCODE`, `LABEL`, `CONTACT`, `GROUP`, `NEWSLETTER`, or `ALL`
 
 ---
 
-## Tipos de Eventos
+## Event Types
 
-### Categorias vs Eventos Individuais
+### Categories vs. Individual Events
 
-O Evolution GO usa dois níveis de classificação de eventos:
+Evolution GO uses two levels of event classification:
 
-**Categorias de Eventos** (usadas no `subscribe`):
-- São escritas em **MAIÚSCULAS**: `MESSAGE`, `GROUP`, `CALL`, etc.
-- Agrupam múltiplos eventos relacionados
-- Usadas para filtrar quais categorias você quer receber no `subscribe`
+**Event categories** (used in `subscribe`):
+- Written in **UPPERCASE**: `MESSAGE`, `GROUP`, `CALL`, etc.
+- Group multiple related events
+- Used to filter which event categories you receive through `subscribe`
 
-**Eventos Individuais** (nomes dos eventos emitidos):
-- São escritos em **minúsculas**: `message`, `groupinfo`, `calloffer`, etc.
-- São os eventos específicos que você receberá no webhook/fila
-- Cada categoria pode gerar múltiplos eventos individuais
+**Individual events** (names of emitted events):
+- Written in **lowercase**: `message`, `groupinfo`, `calloffer`, etc.
+- These are the specific events received through the webhook/queue
+- Each category can produce multiple individual events
 
-**Exemplo de mapeamento**:
+**Example mapping**:
 
-| Categoria (`subscribe`) | Eventos Individuais Emitidos |
-|------------------------|------------------------------|
-| `MESSAGE` | `Message` (evento recebido no webhook) |
+| Category (`subscribe`) | Individual events emitted |
+|------------------------|---------------------------|
+| `MESSAGE` | `Message` (event received by the webhook) |
 | `SEND_MESSAGE` | `SendMessage` |
 | `READ_RECEIPT` | `Receipt` |
 | `GROUP` | `GroupInfo`, `JoinedGroup` |
 | `CALL` | `CallOffer`, `CallAccept`, `CallTerminate` |
 | `CONNECTION` | `Connected`, `Disconnected`, `LoggedOut` |
-| `QRCODE` | `PairSuccess`, `Disconnected` (com QR) |
-| `ALL` | Todos os eventos |
+| `QRCODE` | `PairSuccess`, `Disconnected` (with QR) |
+| `ALL` | All events |
 
-**Exemplo prático**:
+**Practical example**:
 ```json
-// No connect, você filtra por categoria:
+// In connect, filter by category:
 {
   "subscribe": ["MESSAGE", "GROUP", "CALL"]
 }
 
-// No webhook, você recebe o evento individual:
+// The webhook receives the individual event:
 {
-  "event": "Message",  // ou "GroupInfo", "CallOffer", etc
+  "event": "Message",  // or "GroupInfo", "CallOffer", etc.
   "data": { ... }
 }
 ```
 
-### Eventos de Mensagens
+### Message Events
 
-**Categoria**: `MESSAGE` e `SEND_MESSAGE`
+**Categories**: `MESSAGE` and `SEND_MESSAGE`
 
-- `Message` - Mensagem recebida
-- `SendMessage` - Mensagem enviada
-- `Receipt` - Confirmação de leitura (`READ_RECEIPT`)
-- Reações, edições, deleções de mensagens
+- `Message` - Message received
+- `SendMessage` - Message sent
+- `Receipt` - Read receipt (`READ_RECEIPT`)
+- Reactions, edits, and message deletions
 
-### Eventos de Grupos
+### Group Events
 
-**Categoria**: `GROUP`
+**Category**: `GROUP`
 
-- `GroupInfo` - Informações do grupo atualizadas (nome, descrição, participantes)
-- `JoinedGroup` - Bot adicionado a um grupo
+- `GroupInfo` - Group information updated (name, description, participants)
+- `JoinedGroup` - Bot added to a group
 
-### Eventos de Chamadas
+### Call Events
 
-**Categoria**: `CALL`
+**Category**: `CALL`
 
-- `CallOffer` - Chamada recebida
-- `CallAccept` - Chamada aceita
-- `CallTerminate` - Chamada encerrada
+- `CallOffer` - Incoming call
+- `CallAccept` - Call accepted
+- `CallTerminate` - Call ended
 
-### Eventos de Conexão
+### Connection Events
 
-**Categoria**: `CONNECTION`
+**Category**: `CONNECTION`
 
-- `Connected` - Instância conectada com sucesso
-- `Disconnected` - Instância desconectada
-- `LoggedOut` - Logout realizado (por outra sessão ou WhatsApp)
-- `TemporaryBan` - Conta temporariamente banida
+- `Connected` - Instance connected successfully
+- `Disconnected` - Instance disconnected
+- `LoggedOut` - Logged out (by another session or WhatsApp)
+- `TemporaryBan` - Account temporarily banned
 
-### Eventos de QR Code
+### QR Code Events
 
-**Categoria**: `QRCODE`
+**Category**: `QRCODE`
 
-- `PairSuccess` - QR Code escaneado com sucesso
-- `Disconnected` - Desconectado (pode incluir informações de QR)
+- `PairSuccess` - QR code scanned successfully
+- `Disconnected` - Disconnected (may include QR information)
 
-### Eventos de Presença
+### Presence Events
 
-**Categoria**: `PRESENCE` e `CHAT_PRESENCE`
+**Categories**: `PRESENCE` and `CHAT_PRESENCE`
 
-- `Presence` - Status online/offline de contato
-- `ChatPresence` - Digitando/gravando áudio
+- `Presence` - Contact online/offline status
+- `ChatPresence` - Typing/recording audio
 
-### Eventos de Contatos
+### Contact Events
 
-**Categoria**: `CONTACT`
+**Category**: `CONTACT`
 
-- `Contact` - Informações de contato atualizadas
-- `PushName` - Nome do contato alterado
+- `Contact` - Contact information updated
+- `PushName` - Contact name changed
 
-### Eventos de Labels
+### Label Events
 
-**Categoria**: `LABEL`
+**Category**: `LABEL`
 
-- `LabelEdit` - Label criada/editada/deletada
-- `LabelAssociationChat` - Label associada a chat
-- `LabelAssociationMessage` - Label associada a mensagem
+- `LabelEdit` - Label created/edited/deleted
+- `LabelAssociationChat` - Label associated with a chat
+- `LabelAssociationMessage` - Label associated with a message
 
-### Eventos de Newsletter
+### Newsletter Events
 
-**Categoria**: `NEWSLETTER`
+**Category**: `NEWSLETTER`
 
-- `NewsletterJoin` - Inscrito em newsletter
-- `NewsletterLeave` - Saiu de newsletter
+- `NewsletterJoin` - Subscribed to a newsletter
+- `NewsletterLeave` - Left a newsletter
 
-### Sincronização de Histórico
+### History Synchronization
 
-**Categoria**: `HISTORY_SYNC`
+**Category**: `HISTORY_SYNC`
 
-- `HistorySync` - Sincronização de histórico do telefone
-- `OfflineSyncCompleted` - Sincronização offline concluída
+- `HistorySync` - Phone history synchronization
+- `OfflineSyncCompleted` - Offline synchronization completed
 
 ---
 
-## Formato de Payload
+## Payload Format
 
-> **📚 Exemplos Detalhados de Webhooks**
+> **📚 Detailed Webhook Examples**
 >
-> Para exemplos completos de JSON de todos os eventos de webhook, consulte nossa documentação detalhada:
+> For complete JSON examples of all webhook events, see our detailed documentation:
 >
-> 🔗 **[Webhook - Exemplos Completos (Notion)](https://atendai.notion.site/Webhook-11b50bf742da80d99acafe4d92ccd054?pvs=74)**
+> 🔗 **[Webhook - Complete Examples (Notion)](https://atendai.notion.site/Webhook-11b50bf742da80d99acafe4d92ccd054?pvs=74)**
 >
-> Este guia contém exemplos reais de payload para todos os tipos de eventos, incluindo mensagens de texto, mídia, grupos, chamadas, e muito mais.
+> This guide contains real payload examples for every event type, including text messages, media, groups, calls, and more.
 
-### Estrutura Padrão
+### Standard Structure
 
 ```json
 {
   "event": "MESSAGE",
-  "instance": "nome-da-instancia",
+  "instance": "instance-name",
   "data": {
-    // ... dados específicos do evento
+    // ... event-specific data
   }
 }
 ```
 
-### Exemplo: Mensagem Recebida
+### Example: Incoming Message
 
 ```json
 {
   "event": "MESSAGE",
-  "instance": "vendas",
+  "instance": "sales",
   "data": {
     "key": {
       "remoteJid": "5511999999999@s.whatsapp.net",
@@ -741,7 +736,7 @@ O Evolution GO usa dois níveis de classificação de eventos:
       "id": "3EB0C5A277F7F9B6C599"
     },
     "message": {
-      "conversation": "Olá! Gostaria de informações sobre produtos."
+      "conversation": "Hello! I would like information about your products."
     },
     "messageTimestamp": "1699999999",
     "pushName": "João Silva"
@@ -749,15 +744,15 @@ O Evolution GO usa dois níveis de classificação de eventos:
 }
 ```
 
-### Exemplo: Grupo Criado
+### Example: Group Created
 
 ```json
 {
   "event": "GROUP_UPDATE",
-  "instance": "suporte",
+  "instance": "support",
   "data": {
     "jid": "120363XXXXXXXXXX@g.us",
-    "subject": "Suporte Técnico",
+    "subject": "Technical Support",
     "announce": false,
     "participants": [
       "5511999999999@s.whatsapp.net",
@@ -767,12 +762,12 @@ O Evolution GO usa dois níveis de classificação de eventos:
 }
 ```
 
-### Exemplo: Chamada Recebida
+### Example: Incoming Call
 
 ```json
 {
   "event": "CALL",
-  "instance": "vendas",
+  "instance": "sales",
   "data": {
     "id": "ABC123",
     "from": "5511999999999@s.whatsapp.net",
@@ -785,13 +780,13 @@ O Evolution GO usa dois níveis de classificação de eventos:
 
 ---
 
-## Múltiplos Canais Simultâneos
+## Multiple Channels at Once
 
-### Cenário: Todos os Canais Ativos
+### Scenario: All Channels Active
 
 ```env
-# Habilitar tudo
-WEBHOOK_URL=https://api.exemplo.com/webhook
+# Enable everything
+WEBHOOK_URL=https://api.example.com/webhook
 AMQP_URL=amqp://localhost:5672/
 AMQP_GLOBAL_ENABLED=true
 NATS_URL=nats://localhost:4222
@@ -800,10 +795,10 @@ NATS_ENABLED=true
 
 ```bash
 curl -X POST http://localhost:4000/instance/connect \
-  -H "apikey: token-vendas" \
+  -H "apikey: sales-token" \
   -H "Content-Type: application/json" \
   -d '{
-    "webhookUrl": "https://api.exemplo.com/webhook-vendas",
+    "webhookUrl": "https://api.example.com/sales-webhook",
     "rabbitmqEnabled": "enabled",
     "websocketEnable": "disabled",
     "natsEnabled": "enabled",
@@ -811,53 +806,53 @@ curl -X POST http://localhost:4000/instance/connect \
   }'
 ```
 
-**Resultado**: Ao receber 1 mensagem, o evento será enviado para:
-1. ✅ Webhook global (`WEBHOOK_URL`)
-2. ✅ Webhook da instância (`webhookUrl`)
-3. ✅ Fila RabbitMQ `message`
-4. ✅ Tópico NATS `evolution.vendas.message`
-5. ✅ Clientes WebSocket conectados
+**Result**: When one message arrives, the event is sent to:
+1. ✅ Global webhook (`WEBHOOK_URL`)
+2. ✅ Instance webhook (`webhookUrl`)
+3. ✅ RabbitMQ `message` queue
+4. ✅ NATS subject `evolution.sales.message`
+5. ✅ Connected WebSocket clients
 
-**Total**: **5 destinos** para o mesmo evento!
+**Total**: **5 destinations** for the same event!
 
 ---
 
-## Exemplos Práticos
+## Practical Examples
 
-### 1. Setup Básico com Webhook
+### 1. Basic Webhook Setup
 
 ```bash
 # .env
-WEBHOOK_URL=https://meu-dominio.com/webhook
+WEBHOOK_URL=https://my-domain.com/webhook
 
-# Conectar instância
+# Connect an instance
 curl -X POST http://localhost:4000/instance/connect \
   -H "Content-Type: application/json" \
-  -H "apikey: token-bot-123" \
+  -H "apikey: bot-token-123" \
   -d '{
     "subscribe": ["MESSAGE"]
   }'
 
-# Servidor receptor
+# Receiver server
 node webhook-server.js
 ```
 
-### 2. Arquitetura Distribuída com RabbitMQ
+### 2. Distributed Architecture with RabbitMQ
 
 ```bash
 # Docker Compose
-docker run -d --name rabbitmq   -p 5672:5672   -p 15672:15672   rabbitmq:3-management
+ docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
 
 # .env
 AMQP_URL=amqp://guest:guest@localhost:5672/
 AMQP_GLOBAL_ENABLED=true
 AMQP_SPECIFIC_EVENTS=message,sendmessage
 
-# Consumidor em Python
+# Python consumer
 python rabbitmq-consumer.py
 ```
 
-### 3. Dashboard em Tempo Real com WebSocket
+### 3. Real-Time Dashboard with WebSocket
 
 ```html
 <!DOCTYPE html>
@@ -866,20 +861,20 @@ python rabbitmq-consumer.py
     <title>Evolution GO Dashboard</title>
 </head>
 <body>
-    <h1>Mensagens em Tempo Real</h1>
+    <h1>Real-Time Messages</h1>
     <div id="messages"></div>
 
     <script>
         const ws = new WebSocket('ws://localhost:4000/ws?token=GLOBAL_API_KEY');
-        
+
         ws.onmessage = (event) => {
             const data = JSON.parse(event.data);
             const payload = JSON.parse(data.payload);
-            
+
             if (data.queue === 'message') {
                 const message = payload.data.message.conversation;
                 const from = payload.data.pushName;
-                
+
                 const div = document.getElementById('messages');
                 div.innerHTML += `<p><strong>${from}:</strong> ${message}</p>`;
             }
@@ -889,87 +884,87 @@ python rabbitmq-consumer.py
 </html>
 ```
 
-### 4. Microserviços com NATS
+### 4. Microservices with NATS
 
 ```bash
-# Serviço 1: Processar mensagens
+# Service 1: Process messages
 nats-consumer-messages.py
 
-# Serviço 2: Processar chamadas
+# Service 2: Process calls
 nats-consumer-calls.py
 
-# Serviço 3: Analytics
+# Service 3: Analytics
 nats-consumer-analytics.py
 
-# Todos consomem independentemente
+# Each consumes independently
 ```
 
 ---
 
-## Boas Práticas
+## Best Practices
 
-### 1. Escolha o Canal Adequado
+### 1. Choose the Right Channel
 
-**Webhook** é ideal para:
-- Integração simples com APIs existentes
-- Aplicações que não precisam de garantias de entrega complexas
-- Quando você tem controle sobre o servidor receptor
+**Webhook** is ideal for:
+- Simple integration with existing APIs
+- Applications that do not need complex delivery guarantees
+- Cases where you control the receiving server
 
-**RabbitMQ** é ideal para:
-- Arquiteturas distribuídas com múltiplos consumidores
-- Quando precisa garantir que nenhuma mensagem seja perdida
-- Sistemas que exigem alta disponibilidade
+**RabbitMQ** is ideal for:
+- Distributed architectures with multiple consumers
+- Cases where you need to ensure no message is lost
+- Systems that require high availability
 
-**NATS** é ideal para:
-- Comunicação em tempo real com latência mínima
-- Arquiteturas de microserviços
-- Quando você precisa de alto volume de mensagens
+**NATS** is ideal for:
+- Real-time communication with minimal latency
+- Microservice architectures
+- High message volumes
 
-**WebSocket** é ideal para:
-- Dashboards e painéis de controle
-- Aplicações web que mostram dados em tempo real
-- Quando você precisa de atualização instantânea na interface
+**WebSocket** is ideal for:
+- Dashboards and control panels
+- Web applications showing real-time data
+- Instant interface updates
 
-### 2. Subscreva Apenas aos Eventos Necessários
+### 2. Subscribe Only to Necessary Events
 
-Configure apenas os eventos que sua aplicação realmente vai processar:
+Configure only the events your application will process:
 
 ```javascript
-// ❌ Evite: subscrever a todos os eventos
+// ❌ Avoid: subscribing to every event
 {"subscribe": ["ALL"]}
 
-// ✅ Melhor: especifique apenas o que você precisa
+// ✅ Better: specify only what you need
 {"subscribe": ["MESSAGE", "GROUP_UPDATE"]}
 ```
 
-### 3. Implemente Idempotência
+### 3. Implement Idempotency
 
-Em casos de retry, o mesmo evento pode ser recebido mais de uma vez. Implemente lógica para evitar processamento duplicado:
+With retries, the same event may arrive more than once. Add logic to avoid duplicate processing:
 
 ```python
 processed_messages = set()
 
 def process_event(message_id, content):
-    # Verifica se já foi processado
+    # Check whether it was already processed
     if message_id in processed_messages:
-        print(f"Evento {message_id} já processado, ignorando duplicata")
+        print(f"Event {message_id} already processed; ignoring duplicate")
         return
-    
-    # Processa o evento
-    print(f"Processando evento: {content}")
-    
-    # Marca como processado
+
+    # Process the event
+    print(f"Processing event: {content}")
+
+    # Mark it as processed
     processed_messages.add(message_id)
 ```
 
-### 4. Monitore Filas
+### 4. Monitor Queues
 
 **RabbitMQ**:
 ```bash
-# Verificar filas
+# Check queues
 rabbitmqctl list_queues name messages consumers
 
-# Interface web
+# Web interface
 http://localhost:15672
 ```
 
@@ -979,68 +974,68 @@ nats server list
 nats sub "evolution.>"
 ```
 
-### 5. Configure Dead Letter Queue
+### 5. Configure a Dead Letter Queue
 
-Para RabbitMQ, configure uma fila de mensagens com falha (Dead Letter Queue) para capturar eventos que não puderam ser processados após várias tentativas. Consulte a documentação do RabbitMQ para detalhes de configuração.
+For RabbitMQ, configure a dead letter queue to capture events that could not be processed after several attempts. See RabbitMQ documentation for configuration details.
 
 ---
 
 ## Troubleshooting
 
-### Webhook não está sendo chamado
+### Webhook Is Not Being Called
 
-**Diagnóstico**:
+**Diagnosis**:
 ```bash
-# Verificar logs da instância
+# Check instance logs
 GET /instance/logs/:instanceId?level=ERROR
 ```
 
-**Causas comuns**:
-1. URL inválida ou inacessível
-2. Firewall bloqueando requisições
-3. Servidor não retornando 2xx
+**Common causes**:
+1. Invalid or unreachable URL
+2. Firewall blocking requests
+3. Server not returning 2xx
 
-**Solução**:
+**Solution**:
 ```bash
-# Testar URL manualmente
-curl -X POST https://seu-webhook.com/endpoint   -H "Content-Type: application/json"   -d '{"test": true}'
+# Test the URL manually
+curl -X POST https://your-webhook.com/endpoint -H "Content-Type: application/json" -d '{"test": true}'
 ```
 
-### RabbitMQ não conecta
+### RabbitMQ Does Not Connect
 
-**Erro**: `failed to connect to RabbitMQ`
+**Error**: `failed to connect to RabbitMQ`
 
-**Soluções**:
-1. Verificar se RabbitMQ está rodando: `docker ps | grep rabbitmq`
-2. Testar conexão: `telnet localhost 5672`
-3. Verificar credenciais em `AMQP_URL`
+**Solutions**:
+1. Check that RabbitMQ is running: `docker ps | grep rabbitmq`
+2. Test the connection: `telnet localhost 5672`
+3. Check credentials in `AMQP_URL`
 
-### WebSocket desconecta constantemente
+### WebSocket Disconnects Constantly
 
-**Causas**:
-- Proxy/load balancer não suporta WebSocket
-- Timeout de idle connection
+**Causes**:
+- Proxy/load balancer does not support WebSocket
+- Idle connection timeout
 
-**Solução (Nginx)**:
+**Solution (Nginx)**:
 ```nginx
 location /ws {
     proxy_pass http://localhost:4000;
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
-    proxy_read_timeout 86400;  # 24 horas
+    proxy_read_timeout 86400;  # 24 hours
 }
 ```
 
 ---
 
-## Próximos Passos
+## Next Steps
 
-- [Armazenamento de Mídia](./media-storage.md) - MinIO/S3 para arquivos
-- [Conexão QR Code](./qrcode-connection.md) - Processo de autenticação
-- [Multi-Dispositivo](./multi-device.md) - Suporte Multi-Device
-- [API de Webhooks](../guias-api/api-webhooks.md) - Configurar webhooks via API
+- [Media Storage](./media-storage.md) - MinIO/S3 for files
+- [QR Code Connection](./qrcode-connection.md) - Authentication process
+- [Multi-Device](./multi-device.md) - Multi-Device support
+- [Webhooks API](../guias-api/api-webhooks.md) - Configure webhooks through the API
 
 ---
 
-**Documentação gerada para Evolution GO v1.0**
+**Documentation generated for Evolution GO v1.0**

@@ -45,13 +45,13 @@ func SendTelemetry(route string) {
 
 	data, err := json.Marshal(telemetry)
 	if err != nil {
-		log.Println("Erro ao serializar telemetria:", err)
+		log.Println("Error serializing telemetry:", err)
 		return
 	}
 
 	resp, err := http.Post(url, "application/json", bytes.NewBuffer(data))
 	if err != nil {
-		log.Println("Erro ao enviar telemetria:", err)
+		log.Println("Error sending telemetry:", err)
 		return
 	}
 	defer resp.Body.Close()

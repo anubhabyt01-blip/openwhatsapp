@@ -132,7 +132,7 @@ func setupRouter(db *gorm.DB, authDB *sql.DB, sqliteDB *sql.DB, config *config.C
 	webhookProducer := webhook_producer.NewWebhookProducer(config.WebhookUrl, loggerWrapper)
 	websocketProducer := websocket_producer.NewWebsocketProducer(loggerWrapper)
 
-	// Cria filas globais se o RabbitMQ global estiver habilitado
+	// Create global queues if global RabbitMQ is enabled
 	if config.AmqpGlobalEnabled && conn != nil {
 		logger.LogInfo("Creating global RabbitMQ queues...")
 		if err := rabbitmqProducer.CreateGlobalQueues(); err != nil {
@@ -197,7 +197,7 @@ func setupRouter(db *gorm.DB, authDB *sql.DB, sqliteDB *sql.DB, config *config.C
 	labelService := label_service.NewLabelService(clientPointer, whatsmeowService, labelRepository, loggerWrapper)
 	newsletterService := newsletter_service.NewNewsletterService(clientPointer, whatsmeowService, loggerWrapper)
 
-	// NOVO: PollHandler usando PollService já inicializado no whatsmeowService (evita dupla inicialização)
+	// PollHandler uses the PollService already initialized in whatsmeowService (avoids duplicate initialization)
 	pollHandler := poll_handler.NewPollHandler(whatsmeowService.GetPollService(), loggerWrapper)
 
 	r := gin.Default()
@@ -262,8 +262,8 @@ func setupRouter(db *gorm.DB, authDB *sql.DB, sqliteDB *sql.DB, config *config.C
 		instanceId := c.Query("instanceId")
 
 		if token != config.GlobalApiKey {
-			logger.LogError("Token inválido: %s", token)
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Token inválido"})
+			logger.LogError("Invalid token: %s", token)
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid token"})
 			return
 		}
 
@@ -320,21 +320,21 @@ func initPostgresAuthDB(config *config.Config) (*sql.DB, error) {
 
 	db, err := sql.Open("postgres", config.PostgresAuthDB)
 	if err != nil {
-		return nil, fmt.Errorf("erro ao conectar ao banco AUTH PostgreSQL: %v", err)
+		return nil, fmt.Errorf("error connecting to the AUTH PostgreSQL database: %v", err)
 	}
 
-	// Configurar pool de conexões para evitar conexões ociosas não fechadas
-	db.SetMaxOpenConns(25)                 // Máximo de 25 conexões abertas simultaneamente
-	db.SetMaxIdleConns(5)                  // Máximo de 5 conexões ociosas no pool
-	db.SetConnMaxLifetime(5 * time.Minute) // Reconectar após 5 minutos para evitar timeouts
-	db.SetConnMaxIdleTime(1 * time.Minute) // Fechar conexões ociosas após 1 minuto
+	// Configure the connection pool to avoid idle, unclosed connections
+	db.SetMaxOpenConns(25)                 // Maximum of 25 open connections at the same time
+	db.SetMaxIdleConns(5)                  // Maximum of 5 idle connections in the pool
+	db.SetConnMaxLifetime(5 * time.Minute) // Reconnect after 5 minutes to avoid timeouts
+	db.SetConnMaxIdleTime(1 * time.Minute) // Close idle connections after 1 minute
 
 	err = db.Ping()
 	if err != nil {
-		return nil, fmt.Errorf("erro ao pingar banco AUTH PostgreSQL: %v", err)
+		return nil, fmt.Errorf("error pinging the AUTH PostgreSQL database: %v", err)
 	}
 
-	logger.LogInfo("Conectado ao banco AUTH PostgreSQL com pool configurado")
+	logger.LogInfo("Connected to the AUTH PostgreSQL database with the pool configured")
 	return db, nil
 }
 
@@ -361,7 +361,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// Inicializar PostgreSQL AUTH
+	// Initialize PostgreSQL AUTH
 	authDB, err := initPostgresAuthDB(cfg)
 	if err != nil {
 		log.Fatal(err)
@@ -370,7 +370,7 @@ func main() {
 		defer authDB.Close()
 	}
 
-	// Manter inicialização do SQLite
+	// Keep SQLite initialization
 	sqliteDB, exPath, err := initAuthDB(cfg)
 	if err != nil {
 		log.Fatal(err)
@@ -435,7 +435,7 @@ func main() {
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 
 	go func() {
-		logger.LogInfo("Iniciando servidor na porta %s", os.Getenv("SERVER_PORT"))
+		logger.LogInfo("Starting server on port %s", os.Getenv("SERVER_PORT"))
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("server error: %v", err)
 		}

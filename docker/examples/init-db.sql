@@ -1,10 +1,10 @@
--- Script de inicialização dos bancos de dados Evolution GO
+-- Evolution GO database initialization script
 
--- Criar database para autenticação
+-- Create database for authentication
 CREATE DATABASE evogo_auth;
 
--- Criar database para dados de usuários
+-- Create database for user data
 CREATE DATABASE evogo_users;
 
--- Mensagem de confirmação
-SELECT 'Databases evogo_auth e evogo_users criados com sucesso!' as message;
+-- Confirmation message
+SELECT 'Databases evogo_auth and evogo_users created successfully!' as message;

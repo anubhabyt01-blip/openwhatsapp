@@ -2,7 +2,7 @@ package model
 
 import "time"
 
-// PollVote representa um voto em uma enquete do WhatsApp
+// PollVote represents a vote in a WhatsApp poll
 type PollVote struct {
 	ID              string    `json:"id"`
 	CompanyID       string    `json:"companyId"`
@@ -18,7 +18,7 @@ type PollVote struct {
 	ReceivedAt      time.Time `json:"receivedAt"`
 }
 
-// PollResults representa os resultados agregados de uma enquete
+// PollResults represents the aggregated results of a poll
 type PollResults struct {
 	PollMessageID string         `json:"pollMessageId"`
 	PollChatJid   string         `json:"pollChatJid"`
@@ -28,7 +28,7 @@ type PollResults struct {
 	Voters        []VoterInfo    `json:"voters"`
 }
 
-// VoterInfo representa informações de um votante
+// VoterInfo represents voter information
 type VoterInfo struct {
 	Jid             string    `json:"jid"`
 	Phone           string    `json:"phone,omitempty"`

@@ -6,14 +6,14 @@ services:
     networks:
       - papi
     environment:
-      # Servidor
+      # Server
       SERVER_PORT: 3300
       CLIENT_NAME: "evolution"
 
-      # Segurança (ALTERE a chave abaixo)
+      # Security (CHANGE the key below)
       GLOBAL_API_KEY: "429683C4C977415CAAFCCE10F7D57E11"
 
-      # Banco de Dados PostgreSQL (serviço 'postgres' já existente)
+      # PostgreSQL Database (existing 'postgres' service)
       POSTGRES_AUTH_DB: "postgresql://pastorini:pastorini123@postgres:5432/pastorini_api?sslmode=disable"
       POSTGRES_USERS_DB: "postgresql://pastorini:pastorini123@postgres:5432/pastorini_api?sslmode=disable"
       POSTGRES_HOST: "postgres"
@@ -32,18 +32,18 @@ services:
       LOG_MAX_AGE: "30"
       LOG_COMPRESS: "true"
 
-      # Conexão
+      # Connection
       CONNECT_ON_STARTUP: "true"
       WEBHOOKFILES: "true"
 
-      # Sistema
+      # System
       OS_NAME: "Linux"
 
-      # Eventos
+      # Events
       EVENT_IGNORE_GROUP: "false"
       EVENT_IGNORE_STATUS: "true"
 
-      # MinIO/S3 (Opcional)
+      # MinIO/S3 (Optional)
       MINIO_ENABLED: "false"
       MINIO_ENDPOINT: ""
       MINIO_ACCESS_KEY: ""

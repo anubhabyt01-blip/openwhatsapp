@@ -1,37 +1,37 @@
-# API de Usuários
+# Users API
 
-Documentação completa dos endpoints para gerenciar perfil, contatos e privacidade.
+Complete documentation for endpoints used to manage profiles, contacts, and privacy.
 
-## 📋 Índice
+## Table of Contents
 
-- [Informações do Usuário](#informações-do-usuário)
-- [Verificar Usuário no WhatsApp](#verificar-usuário-no-whatsapp)
-- [Avatar do Usuário](#avatar-do-usuário)
-- [Listar Contatos](#listar-contatos)
-- [Privacidade](#privacidade)
-  - [Consultar Privacidade](#consultar-privacidade)
-  - [Configurar Privacidade](#configurar-privacidade)
-- [Bloqueio de Contatos](#bloqueio-de-contatos)
-  - [Bloquear Contato](#bloquear-contato)
-  - [Desbloquear Contato](#desbloquear-contato)
-  - [Listar Bloqueados](#listar-bloqueados)
-- [Perfil](#perfil)
-  - [Alterar Foto de Perfil](#alterar-foto-de-perfil)
-  - [Alterar Nome](#alterar-nome)
-  - [Alterar Status/Recado](#alterar-statusrecado)
+- [User Information](#user-information)
+- [Check a WhatsApp User](#check-a-whatsapp-user)
+- [User Avatar](#user-avatar)
+- [List Contacts](#list-contacts)
+- [Privacy](#privacy)
+  - [Get Privacy Settings](#get-privacy-settings)
+  - [Set Privacy Settings](#set-privacy-settings)
+- [Contact Blocking](#contact-blocking)
+  - [Block a Contact](#block-a-contact)
+  - [Unblock a Contact](#unblock-a-contact)
+  - [List Blocked Contacts](#list-blocked-contacts)
+- [Profile](#profile)
+  - [Change Profile Picture](#change-profile-picture)
+  - [Change Name](#change-name)
+  - [Change Status/About](#change-statusabout)
 
 ---
 
-## Informações do Usuário
+## User Information
 
-Obtém informações detalhadas de um ou mais usuários WhatsApp.
+Gets detailed information about one or more WhatsApp users.
 
 **Endpoint**: `POST /user/info`
 
 **Headers**:
 ```
 Content-Type: application/json
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
 **Body**:
@@ -41,13 +41,13 @@ apikey: SUA-CHAVE-API
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `number` | array | ✅ Sim | Array de números a consultar |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | array | ✅ Yes | Array of numbers to look up |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -59,10 +59,10 @@ apikey: SUA-CHAVE-API
           "Details": {
             "Serial": 123,
             "Issuer": "WhatsApp",
-            "VerifiedName": "Empresa Verificada LTDA"
+            "VerifiedName": "Verified Company LLC"
           }
         },
-        "Status": "Olá! Estou usando WhatsApp.",
+        "Status": "Hello! I am using WhatsApp.",
         "PictureID": "abc123",
         "Devices": ["5511999999999.0:1@s.whatsapp.net"],
         "LID": "lid_string"
@@ -72,18 +72,18 @@ apikey: SUA-CHAVE-API
 }
 ```
 
-**Campos da Resposta**:
-- `VerifiedName`: Nome verificado (empresas) ou null
-- `Status`: Recado/status do usuário
-- `PictureID`: ID da foto de perfil
-- `Devices`: Lista de dispositivos conectados
-- `LID`: Local ID (se disponível)
+**Response fields**:
+- `VerifiedName`: Verified name (businesses) or null
+- `Status`: User's about/status text
+- `PictureID`: Profile picture ID
+- `Devices`: List of connected devices
+- `LID`: Local ID, if available
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/user/info \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": ["5511999999999"]
   }'
@@ -91,9 +91,9 @@ curl -X POST http://localhost:4000/user/info \
 
 ---
 
-## Verificar Usuário no WhatsApp
+## Check a WhatsApp User
 
-Verifica se um número existe no WhatsApp e retorna o JID correto para mensagens.
+Checks whether a number exists on WhatsApp and returns the correct JID for messaging.
 
 **Endpoint**: `POST /user/check`
 
@@ -105,16 +105,16 @@ Verifica se um número existe no WhatsApp e retorna o JID correto para mensagens
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `number` | array | ✅ Sim | Array de números em qualquer formato |
-| `formatJid` | bool | ❌ Não | Formatar número (padrão: false) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | array | ✅ Yes | Array of numbers in any format |
+| `formatJid` | bool | ❌ No | Format the number (default: false) |
 
-**Nota Importante**: Por padrão, `formatJid=false` para verificação. O sistema tenta automaticamente ambos os formatos se o primeiro falhar.
+**Important**: `formatJid=false` by default for checks. If the first format fails, the system automatically tries both formats.
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -126,7 +126,7 @@ Verifica se um número existe no WhatsApp e retorna o JID correto para mensagens
         "JID": "5511999999999@s.whatsapp.net",
         "RemoteJID": "5511999999999@s.whatsapp.net",
         "LID": "lid_string",
-        "VerifiedName": "Empresa LTDA"
+        "VerifiedName": "Verified Company LLC"
       },
       {
         "Query": "5511888888888",
@@ -141,19 +141,19 @@ Verifica se um número existe no WhatsApp e retorna o JID correto para mensagens
 }
 ```
 
-**Campos da Resposta**:
-- `Query`: Número original consultado
-- `IsInWhatsapp`: Se existe no WhatsApp
-- `JID`: JID do usuário (vazio se não existe)
-- `RemoteJID`: JID recomendado para envio de mensagens
+**Response fields**:
+- `Query`: Original number checked
+- `IsInWhatsapp`: Whether the number exists on WhatsApp
+- `JID`: User JID (empty if the number does not exist)
+- `RemoteJID`: Recommended JID for sending messages
 - `LID`: Local ID
-- `VerifiedName`: Nome verificado (empresas)
+- `VerifiedName`: Verified name (businesses)
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/user/check \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": ["5511999999999", "11888888888"]
   }'
@@ -161,9 +161,9 @@ curl -X POST http://localhost:4000/user/check \
 
 ---
 
-## Avatar do Usuário
+## User Avatar
 
-Obtém a URL da foto de perfil de um usuário.
+Gets the URL of a user's profile picture.
 
 **Endpoint**: `POST /user/avatar`
 
@@ -175,14 +175,14 @@ Obtém a URL da foto de perfil de um usuário.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `number` | string | ✅ Sim | Número do usuário |
-| `preview` | bool | ❌ Não | Se true, retorna preview (menor resolução) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | User's number |
+| `preview` | bool | ❌ No | If true, returns a lower-resolution preview |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -195,18 +195,18 @@ Obtém a URL da foto de perfil de um usuário.
 }
 ```
 
-**Resposta de Erro (500)**:
+**Error Response (500)**:
 ```json
 {
   "error": "no profile picture found"
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/user/avatar \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999",
     "preview": true
@@ -215,18 +215,18 @@ curl -X POST http://localhost:4000/user/avatar \
 
 ---
 
-## Listar Contatos
+## List Contacts
 
-Obtém todos os contatos salvos na conta WhatsApp.
+Gets all contacts saved in the WhatsApp account.
 
 **Endpoint**: `GET /user/contacts`
 
 **Headers**:
 ```
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -234,9 +234,9 @@ apikey: SUA-CHAVE-API
     {
       "Jid": "5511999999999@s.whatsapp.net",
       "Found": true,
-      "FirstName": "João",
-      "FullName": "João Silva",
-      "PushName": "João",
+      "FirstName": "John",
+      "FullName": "John Smith",
+      "PushName": "John",
       "BusinessName": ""
     },
     {
@@ -245,42 +245,42 @@ apikey: SUA-CHAVE-API
       "FirstName": "Maria",
       "FullName": "Maria Santos",
       "PushName": "Maria",
-      "BusinessName": "Loja da Maria"
+      "BusinessName": "Maria's Shop"
     }
   ]
 }
 ```
 
-**Campos da Resposta**:
-- `Jid`: JID do contato
-- `Found`: Se foi encontrado no WhatsApp
-- `FirstName`: Primeiro nome
-- `FullName`: Nome completo
-- `PushName`: Nome exibido no WhatsApp
-- `BusinessName`: Nome da empresa (se for conta comercial)
+**Response fields**:
+- `Jid`: Contact JID
+- `Found`: Whether the contact was found on WhatsApp
+- `FirstName`: First name
+- `FullName`: Full name
+- `PushName`: Name shown on WhatsApp
+- `BusinessName`: Company name, for business accounts
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X GET http://localhost:4000/user/contacts \
-  -H "apikey: SUA-CHAVE-API"
+  -H "apikey: YOUR-API-KEY"
 ```
 
 ---
 
-## Privacidade
+## Privacy
 
-### Consultar Privacidade
+### Get Privacy Settings
 
-Obtém as configurações atuais de privacidade da conta.
+Gets the account's current privacy settings.
 
 **Endpoint**: `GET /user/privacy`
 
 **Headers**:
 ```
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -296,24 +296,24 @@ apikey: SUA-CHAVE-API
 }
 ```
 
-**Valores Possíveis**:
-- `all` - Todos
-- `contacts` - Apenas contatos
-- `contact_blacklist` - Meus contatos exceto...
-- `none` - Ninguém
-- `match_last_seen` - Mesmo de "Visto por último"
+**Possible values**:
+- `all` - Everyone
+- `contacts` - Contacts only
+- `contact_blacklist` - My contacts except...
+- `none` - Nobody
+- `match_last_seen` - Same as "Last seen"
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X GET http://localhost:4000/user/privacy \
-  -H "apikey: SUA-CHAVE-API"
+  -H "apikey: YOUR-API-KEY"
 ```
 
 ---
 
-### Configurar Privacidade
+### Set Privacy Settings
 
-Define as configurações de privacidade da conta.
+Sets the account's privacy settings.
 
 **Endpoint**: `POST /user/privacy`
 
@@ -330,21 +330,21 @@ Define as configurações de privacidade da conta.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `groupAdd` | string | ✅ Sim | Quem pode me adicionar em grupos |
-| `lastSeen` | string | ✅ Sim | Quem vê meu "visto por último" |
-| `status` | string | ✅ Sim | Quem vê meu recado/status |
-| `profile` | string | ✅ Sim | Quem vê minha foto de perfil |
-| `readReceipts` | string | ✅ Sim | Confirmações de leitura |
-| `callAdd` | string | ✅ Sim | Quem pode me ligar |
-| `online` | string | ✅ Sim | Quem vê quando estou online |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `groupAdd` | string | ✅ Yes | Who can add me to groups |
+| `lastSeen` | string | ✅ Yes | Who can see my last seen |
+| `status` | string | ✅ Yes | Who can see my about/status |
+| `profile` | string | ✅ Yes | Who can see my profile picture |
+| `readReceipts` | string | ✅ Yes | Read receipts |
+| `callAdd` | string | ✅ Yes | Who can call me |
+| `online` | string | ✅ Yes | Who can see when I am online |
 
-**Valores Permitidos**: `all`, `contacts`, `contact_blacklist`, `none`, `match_last_seen`
+**Allowed values**: `all`, `contacts`, `contact_blacklist`, `none`, `match_last_seen`
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -360,11 +360,11 @@ Define as configurações de privacidade da conta.
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/user/privacy \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "groupAdd": "contacts",
     "lastSeen": "contacts",
@@ -378,11 +378,11 @@ curl -X POST http://localhost:4000/user/privacy \
 
 ---
 
-## Bloqueio de Contatos
+## Contact Blocking
 
-### Bloquear Contato
+### Block a Contact
 
-Bloqueia um contato no WhatsApp.
+Blocks a contact on WhatsApp.
 
 **Endpoint**: `POST /user/block`
 
@@ -393,13 +393,13 @@ Bloqueia um contato no WhatsApp.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `number` | string | ✅ Sim | Número do contato a bloquear |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Number of the contact to block |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -416,11 +416,11 @@ Bloqueia um contato no WhatsApp.
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/user/block \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999"
   }'
@@ -428,9 +428,9 @@ curl -X POST http://localhost:4000/user/block \
 
 ---
 
-### Desbloquear Contato
+### Unblock a Contact
 
-Desbloqueia um contato previamente bloqueado.
+Unblocks a previously blocked contact.
 
 **Endpoint**: `POST /user/unblock`
 
@@ -441,13 +441,13 @@ Desbloqueia um contato previamente bloqueado.
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `number` | string | ✅ Sim | Número do contato a desbloquear |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `number` | string | ✅ Yes | Number of the contact to unblock |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -464,11 +464,11 @@ Desbloqueia um contato previamente bloqueado.
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/user/unblock \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999"
   }'
@@ -476,18 +476,18 @@ curl -X POST http://localhost:4000/user/unblock \
 
 ---
 
-### Listar Bloqueados
+### List Blocked Contacts
 
-Obtém a lista de todos os contatos bloqueados.
+Gets the list of all blocked contacts.
 
 **Endpoint**: `GET /user/blocklist`
 
 **Headers**:
 ```
-apikey: SUA-CHAVE-API
+apikey: YOUR-API-KEY
 ```
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
@@ -507,173 +507,173 @@ apikey: SUA-CHAVE-API
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X GET http://localhost:4000/user/blocklist \
-  -H "apikey: SUA-CHAVE-API"
+  -H "apikey: YOUR-API-KEY"
 ```
 
 ---
 
-## Perfil
+## Profile
 
-### Alterar Foto de Perfil
+### Change Profile Picture
 
-Define a foto de perfil da conta WhatsApp.
+Sets the WhatsApp account's profile picture.
 
 **Endpoint**: `POST /user/profilePicture`
 
 **Body**:
 ```json
 {
-  "image": "https://exemplo.com/foto.jpg"
+  "image": "https://example.com/photo.jpg"
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `image` | string | ✅ Sim | URL da imagem |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `image` | string | ✅ Yes | Image URL |
 
-**Nota**: A imagem deve ser acessível via HTTP/HTTPS. Formatos aceitos: JPG, PNG.
+**Note**: The image must be accessible over HTTP/HTTPS. Accepted formats: JPG, PNG.
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
   "data": {
-    "image": "https://exemplo.com/foto.jpg"
+    "image": "https://example.com/photo.jpg"
   }
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/user/profilePicture \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
-    "image": "https://exemplo.com/minha-foto.jpg"
+    "image": "https://example.com/my-photo.jpg"
   }'
 ```
 
 ---
 
-### Alterar Nome
+### Change Name
 
-Define o nome de exibição da conta WhatsApp.
+Sets the display name for the WhatsApp account.
 
 **Endpoint**: `POST /user/profileName`
 
 **Body**:
 ```json
 {
-  "name": "João Silva"
+  "name": "John Smith"
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `name` | string | ✅ Sim | Novo nome de exibição |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | string | ✅ Yes | New display name |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
   "data": {
-    "name": "João Silva"
+    "name": "John Smith"
   }
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/user/profileName \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
-    "name": "Meu Novo Nome"
+    "name": "My New Name"
   }'
 ```
 
 ---
 
-### Alterar Status/Recado
+### Change Status/About
 
-Define o recado (status) da conta WhatsApp.
+Sets the WhatsApp account's about/status text.
 
 **Endpoint**: `POST /user/profileStatus`
 
 **Body**:
 ```json
 {
-  "status": "Disponível para atendimento 24h!"
+  "status": "Available to help 24/7!"
 }
 ```
 
-**Parâmetros**:
+**Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| `status` | string | ✅ Sim | Novo recado/status |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `status` | string | ✅ Yes | New about/status text |
 
-**Resposta de Sucesso (200)**:
+**Success Response (200)**:
 ```json
 {
   "message": "success",
   "data": {
-    "status": "Disponível para atendimento 24h!"
+    "status": "Available to help 24/7!"
   }
 }
 ```
 
-**Exemplo cURL**:
+**cURL Example**:
 ```bash
 curl -X POST http://localhost:4000/user/profileStatus \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
-    "status": "Olá! Como posso ajudar?"
+    "status": "Hello! How can I help?"
   }'
 ```
 
 ---
 
-## Casos de Uso Comuns
+## Common Use Cases
 
-### Validar Números Antes de Enviar
+### Validate Numbers Before Sending
 
-Sempre verifique se o número existe antes de tentar enviar mensagem:
+Always check whether a number exists before trying to send a message:
 
 ```bash
-# 1. Verificar número
+# 1. Check the number
 curl -X POST http://localhost:4000/user/check \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": ["5511999999999"]
   }'
 
-# 2. Se IsInWhatsapp=true, use RemoteJID para enviar
+# 2. If IsInWhatsapp=true, use RemoteJID to send
 curl -X POST http://localhost:4000/send/text \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "number": "5511999999999@s.whatsapp.net",
-    "text": "Olá!",
+    "text": "Hello!",
     "formatJid": false
   }'
 ```
 
-### Configurar Privacidade Máxima
+### Configure Maximum Privacy
 
 ```bash
 curl -X POST http://localhost:4000/user/privacy \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
+  -H "apikey: YOUR-API-KEY" \
   -d '{
     "groupAdd": "contacts",
     "lastSeen": "none",
@@ -685,71 +685,71 @@ curl -X POST http://localhost:4000/user/privacy \
   }'
 ```
 
-### Personalizar Perfil Completo
+### Customize the Full Profile
 
 ```bash
-# 1. Foto de perfil
+# 1. Profile picture
 curl -X POST http://localhost:4000/user/profilePicture \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{"image": "https://exemplo.com/logo.jpg"}'
+  -H "apikey: YOUR-API-KEY" \
+  -d '{"image": "https://example.com/logo.jpg"}'
 
-# 2. Nome
+# 2. Name
 curl -X POST http://localhost:4000/user/profileName \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{"name": "Empresa LTDA"}'
+  -H "apikey: YOUR-API-KEY" \
+  -d '{"name": "Example LLC"}'
 
 # 3. Status
 curl -X POST http://localhost:4000/user/profileStatus \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-CHAVE-API" \
-  -d '{"status": "Atendimento 24h - (11) 99999-9999"}'
+  -H "apikey: YOUR-API-KEY" \
+  -d '{"status": "24/7 support - (11) 99999-9999"}'
 ```
 
 ---
 
-## Códigos de Erro Comuns
+## Common Error Codes
 
-| Código | Erro | Solução |
-|--------|------|---------|
-| 400 | `phone number is required` | Forneça o campo `number` |
-| 400 | `image is required` | Forneça uma URL de imagem válida |
-| 500 | `instance not found` | Instância não conectada |
-| 500 | `no profile picture found` | Usuário não tem foto de perfil |
-| 500 | `invalid phone number` | Formato de número inválido |
-
----
-
-## Boas Práticas
-
-### 1. Cache de Verificações
-Evite verificar o mesmo número múltiplas vezes. Implemente um sistema de cache na sua aplicação:
-- Armazene o resultado da verificação por algumas horas
-- Antes de chamar a API, verifique se já tem o resultado em cache
-- Isso reduz requisições desnecessárias e melhora a performance
-
-### 2. Privacidade Responsável
-Configure privacidade adequada para contas comerciais:
-- `readReceipts: all` - Envie confirmações de leitura
-- `online: contacts` - Evite mostrar online para todos
-- `groupAdd: contacts` - Evite spam de grupos
-
-### 3. Validação de Imagens
-Ao alterar foto de perfil, certifique-se que a imagem:
-- Está acessível publicamente (HTTP/HTTPS)
-- É JPG ou PNG
-- Tem tamanho adequado (recomendado: 640x640px)
+| Code | Error | Solution |
+|------|-------|----------|
+| 400 | `phone number is required` | Provide the `number` field |
+| 400 | `image is required` | Provide a valid image URL |
+| 500 | `instance not found` | The instance is not connected |
+| 500 | `no profile picture found` | The user has no profile picture |
+| 500 | `invalid phone number` | Invalid number format |
 
 ---
 
-## Próximos Passos
+## Best Practices
 
-- [API de Mensagens](./api-messages.md) - Enviar e gerenciar mensagens
-- [API de Grupos](./api-groups.md) - Gerenciar grupos WhatsApp
-- [API de Chats](./api-chats.md) - Gerenciar conversas
-- [Visão Geral da API](./api-overview.md)
+### 1. Cache Checks
+Avoid checking the same number repeatedly. Add caching to your application:
+- Store the check result for a few hours.
+- Before calling the API, see whether a result is already cached.
+- This reduces unnecessary requests and improves performance.
+
+### 2. Responsible Privacy Settings
+Set appropriate privacy for business accounts:
+- `readReceipts: all` - Send read receipts.
+- `online: contacts` - Avoid showing online status to everyone.
+- `groupAdd: contacts` - Avoid unwanted group invitations.
+
+### 3. Validate Images
+Before changing a profile picture, make sure the image:
+- Is publicly accessible over HTTP/HTTPS.
+- Is JPG or PNG.
+- Has an appropriate size (640x640 px recommended).
 
 ---
 
-**Documentação gerada para Evolution GO v1.0**
+## Next Steps
+
+- [Messages API](./api-messages.md) - Send and manage messages
+- [Groups API](./api-groups.md) - Manage WhatsApp groups
+- [Chats API](./api-chats.md) - Manage conversations
+- [API Overview](./api-overview.md)
+
+---
+
+**Documentation generated for Evolution GO v1.0**

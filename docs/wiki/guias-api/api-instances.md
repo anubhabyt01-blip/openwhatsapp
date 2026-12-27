@@ -1,43 +1,43 @@
-# API de Instâncias
+# Instances API
 
-Documentação completa dos endpoints para gerenciar instâncias WhatsApp.
+Complete documentation for the endpoints used to manage WhatsApp instances.
 
-## Visão Geral
+## Overview
 
-Uma **instância** representa uma conexão individual com o WhatsApp. Cada instância mantém sua própria sessão, autenticação e configurações independentes.
+An **instance** represents an individual WhatsApp connection. Each instance has its own session, authentication, and independent settings.
 
-**Importante**: A maioria das rotas identifica a instância automaticamente através do header `apikey` (token da instância). Apenas rotas administrativas usam `:instanceId` na URL e exigem a `GLOBAL_API_KEY` configurada no ambiente.
+**Important**: Most routes identify the instance automatically through the `apikey` header (the instance token). Only administrative routes use `:instanceId` in the URL and require the `GLOBAL_API_KEY` configured in the environment.
 
-## Endpoints Disponíveis
+## Available Endpoints
 
-### Gerenciamento Básico (Administrativo - usa GLOBAL_API_KEY)
-- `POST /instance/create` - Criar nova instância
-- `GET /instance/all` - Listar todas as instâncias
-- `GET /instance/info/:instanceId` - Informações da instância
-- `DELETE /instance/delete/:instanceId` - Deletar instância
+### Basic Management (administrative - uses GLOBAL_API_KEY)
+- `POST /instance/create` - Create an instance
+- `GET /instance/all` - List all instances
+- `GET /instance/info/:instanceId` - Get instance information
+- `DELETE /instance/delete/:instanceId` - Delete an instance
 
-### Conexão (usa token da instância)
-- `POST /instance/connect` - Conectar via QR Code
-- `GET /instance/qr` - Obter QR Code
-- `POST /instance/pair` - Conectar via código de pareamento
-- `GET /instance/status` - Status da conexão
-- `POST /instance/disconnect` - Desconectar
-- `POST /instance/reconnect` - Reconectar
-- `DELETE /instance/logout` - Fazer logout
+### Connection (uses the instance token)
+- `POST /instance/connect` - Connect using a QR code
+- `GET /instance/qr` - Get the QR code
+- `POST /instance/pair` - Connect using a pairing code
+- `GET /instance/status` - Get connection status
+- `POST /instance/disconnect` - Disconnect
+- `POST /instance/reconnect` - Reconnect
+- `DELETE /instance/logout` - Log out
 
-### Gerenciamento Avançado (Administrativo - usa GLOBAL_API_KEY)
-- `POST /instance/proxy/:instanceId` - Configurar proxy
-- `DELETE /instance/proxy/:instanceId` - Remover proxy
-- `POST /instance/forcereconnect/:instanceId` - Forçar reconexão
-- `GET /instance/logs/:instanceId` - Obter logs
-- `GET /instance/:instanceId/advanced-settings` - Configurações avançadas
-- `PUT /instance/:instanceId/advanced-settings` - Atualizar configurações
+### Advanced Management (administrative - uses GLOBAL_API_KEY)
+- `POST /instance/proxy/:instanceId` - Configure a proxy
+- `DELETE /instance/proxy/:instanceId` - Remove a proxy
+- `POST /instance/forcereconnect/:instanceId` - Force a reconnection
+- `GET /instance/logs/:instanceId` - Get logs
+- `GET /instance/:instanceId/advanced-settings` - Get advanced settings
+- `PUT /instance/:instanceId/advanced-settings` - Update settings
 
 ---
 
-## Criar Instância
+## Create an Instance
 
-Cria uma nova instância WhatsApp.
+Creates a new WhatsApp instance.
 
 ### Endpoint
 ```
@@ -47,71 +47,71 @@ POST /instance/create
 ### Headers
 ```
 Content-Type: application/json
-apikey: SUA-GLOBAL-API-KEY
+apikey: YOUR-GLOBAL-API-KEY
 ```
 
-**⚠️ Atenção**: Esta rota usa a `GLOBAL_API_KEY` (variável de ambiente), não o token da instância.
+**Note**: This route uses the `GLOBAL_API_KEY` (an environment variable), not the instance token.
 
 ### Body
 ```json
 {
-  "name": "vendas",
-  "token": "token-seguro-unico",
-  "webhook": "https://seu-servidor.com/webhook",
+  "name": "sales",
+  "token": "unique-secure-token",
+  "webhook": "https://your-server.com/webhook",
   "webhookEvents": ["messages.upsert", "connection.update"],
   "proxy": {
-    "host": "proxy.exemplo.com",
+    "host": "proxy.example.com",
     "port": "8080",
-    "username": "usuario",
-    "password": "senha"
+    "username": "user",
+    "password": "password"
   }
 }
 ```
 
-### Parâmetros
+### Parameters
 
-| Campo | Tipo | Obrigatório | Descrição |
-|-------|------|-------------|-----------|
-| name | string | ✅ Sim | Nome único da instância |
-| token | string | ✅ Sim | Token de autenticação da instância |
-| webhook | string | ❌ Não | URL para receber webhooks |
-| webhookEvents | array | ❌ Não | Eventos específicos para webhook |
-| proxy | object | ❌ Não | Configuração de proxy |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| name | string | ✅ Yes | Unique instance name |
+| token | string | ✅ Yes | Instance authentication token |
+| webhook | string | ❌ No | URL for receiving webhooks |
+| webhookEvents | array | ❌ No | Specific events sent to the webhook |
+| proxy | object | ❌ No | Proxy configuration |
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success",
   "data": {
-    "name": "vendas",
-    "token": "token-seguro-unico",
-    "webhook": "https://seu-servidor.com/webhook",
+    "name": "sales",
+    "token": "unique-secure-token",
+    "webhook": "https://your-server.com/webhook",
     "status": "created",
     "createdAt": "2025-01-15T10:30:00Z"
   }
 }
 ```
 
-### Resposta Erro (400)
+### Error Response (400)
 ```json
 {
   "error": "name is required"
 }
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
-curl -X POST http://localhost:4000/instance/create   -H "Content-Type: application/json"   -H "apikey: SUA-CHAVE-API"   -d '{
-    "name": "vendas",
-    "token": "meu-token-seguro"
+curl -X POST http://localhost:4000/instance/create   -H "Content-Type: application/json"   -H "apikey: YOUR-API-KEY"   -d '{
+    "name": "sales",
+    "token": "my-secure-token"
   }'
 ```
 
 ---
 
-## Conectar Instância
+## Connect an Instance
 
-Inicia o processo de conexão via QR Code.
+Starts the connection process using a QR code.
 
 ### Endpoint
 ```
@@ -121,47 +121,47 @@ POST /instance/connect
 ### Headers
 ```
 Content-Type: application/json
-apikey: TOKEN-DA-INSTANCIA
+apikey: INSTANCE-TOKEN
 ```
 
-**⚠️ Atenção**: Use o `token` que você definiu ao criar a instância, NÃO a `GLOBAL_API_KEY`.
+**Note**: Use the `token` you set when creating the instance, not the `GLOBAL_API_KEY`.
 
 ### Body
 ```json
 {
-  "webhookUrl": "https://seu-servidor.com/webhook",
+  "webhookUrl": "https://your-server.com/webhook",
   "subscribe": ["messages.upsert", "connection.update"]
 }
 ```
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success",
   "data": {
     "jid": "5511999999999@s.whatsapp.net",
-    "webhookUrl": "https://seu-servidor.com/webhook",
+    "webhookUrl": "https://your-server.com/webhook",
     "eventString": "messages.upsert,connection.update"
   }
 }
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
 curl -X POST http://localhost:4000/instance/connect \
   -H "Content-Type: application/json" \
-  -H "apikey: token-da-instancia-vendas" \
+  -H "apikey: sales-instance-token" \
   -d '{
-    "webhookUrl": "https://seu-servidor.com/webhook",
+    "webhookUrl": "https://your-server.com/webhook",
     "subscribe": ["messages.upsert"]
   }'
 ```
 
 ---
 
-## Obter QR Code
+## Get the QR Code
 
-Retorna o QR Code para escanear com WhatsApp.
+Returns the QR code to scan with WhatsApp.
 
 ### Endpoint
 ```
@@ -170,12 +170,12 @@ GET /instance/qr
 
 ### Headers
 ```
-apikey: TOKEN-DA-INSTANCIA
+apikey: INSTANCE-TOKEN
 ```
 
-**Importante**: A instância é identificada automaticamente pelo token no header.
+**Note**: The instance is identified automatically by the token in the header.
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success",
@@ -186,17 +186,17 @@ apikey: TOKEN-DA-INSTANCIA
 }
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
 curl "http://localhost:4000/instance/qr" \
-  -H "apikey: token-da-instancia-vendas"
+  -H "apikey: sales-instance-token"
 ```
 
 ---
 
-## Conectar via Código de Pareamento
+## Connect with a Pairing Code
 
-Conecta usando código de 8 dígitos em vez de QR Code.
+Connects using an 8-digit code instead of a QR code.
 
 ### Endpoint
 ```
@@ -206,7 +206,7 @@ POST /instance/pair
 ### Headers
 ```
 Content-Type: application/json
-apikey: TOKEN-DA-INSTANCIA
+apikey: INSTANCE-TOKEN
 ```
 
 ### Body
@@ -216,7 +216,7 @@ apikey: TOKEN-DA-INSTANCIA
 }
 ```
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success",
@@ -226,25 +226,25 @@ apikey: TOKEN-DA-INSTANCIA
 }
 ```
 
-### Como Usar
-1. Faça a requisição com seu número
-2. Receba o código de 8 dígitos
-3. No WhatsApp: Aparelhos conectados > Conectar dispositivo > Conectar com número de telefone
-4. Digite o código recebido
+### How to Use
+1. Make the request with your phone number.
+2. Receive the 8-digit code.
+3. In WhatsApp, go to Linked devices > Link a device > Link with phone number.
+4. Enter the code.
 
-### Exemplo cURL
+### cURL Example
 ```bash
 curl -X POST http://localhost:4000/instance/pair \
   -H "Content-Type: application/json" \
-  -H "apikey: token-da-instancia-vendas" \
+  -H "apikey: sales-instance-token" \
   -d '{"phone": "5511999999999"}'
 ```
 
 ---
 
-## Status da Conexão
+## Connection Status
 
-Verifica o status atual da instância.
+Checks the current instance status.
 
 ### Endpoint
 ```
@@ -253,39 +253,39 @@ GET /instance/status
 
 ### Headers
 ```
-apikey: TOKEN-DA-INSTANCIA
+apikey: INSTANCE-TOKEN
 ```
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success",
   "data": {
     "connected": true,
     "loggedIn": true,
-    "name": "Minha Empresa",
+    "name": "My Company",
     "myJid": "5511999999999@s.whatsapp.net"
   }
 }
 ```
 
-### Status Possíveis
-- `connected: false, loggedIn: false` - Instância criada mas não conectada
-- `connected: true, loggedIn: false` - Conectando (aguardando QR Code)
-- `connected: true, loggedIn: true` - Conectado e ativo
-- `connected: false, loggedIn: true` - Sessão válida mas desconectado temporariamente
+### Possible Statuses
+- `connected: false, loggedIn: false` - Instance created but not connected
+- `connected: true, loggedIn: false` - Connecting (waiting for a QR code)
+- `connected: true, loggedIn: true` - Connected and active
+- `connected: false, loggedIn: true` - Valid session but temporarily disconnected
 
-### Exemplo cURL
+### cURL Example
 ```bash
 curl "http://localhost:4000/instance/status" \
-  -H "apikey: token-da-instancia-vendas"
+  -H "apikey: sales-instance-token"
 ```
 
 ---
 
-## Listar Todas as Instâncias
+## List All Instances
 
-Retorna todas as instâncias cadastradas.
+Returns all registered instances.
 
 ### Endpoint
 ```
@@ -294,25 +294,25 @@ GET /instance/all
 
 ### Headers
 ```
-apikey: SUA-GLOBAL-API-KEY
+apikey: YOUR-GLOBAL-API-KEY
 ```
 
-**⚠️ Atenção**: Esta rota usa a `GLOBAL_API_KEY` (administrativa).
+**Note**: This administrative route uses the `GLOBAL_API_KEY`.
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success",
   "data": [
     {
       "id": "abc123",
-      "name": "vendas",
+      "name": "sales",
       "connected": true,
       "jid": "5511999999999@s.whatsapp.net"
     },
     {
       "id": "def456",
-      "name": "suporte",
+      "name": "support",
       "connected": false,
       "jid": null
     }
@@ -320,17 +320,17 @@ apikey: SUA-GLOBAL-API-KEY
 }
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
 curl "http://localhost:4000/instance/all" \
-  -H "apikey: SUA-GLOBAL-API-KEY"
+  -H "apikey: YOUR-GLOBAL-API-KEY"
 ```
 
 ---
 
-## Informações da Instância
+## Instance Information
 
-Obtém informações detalhadas de uma instância específica.
+Gets detailed information about a specific instance.
 
 ### Endpoint
 ```
@@ -339,20 +339,20 @@ GET /instance/info/:instanceId
 
 ### Headers
 ```
-apikey: SUA-GLOBAL-API-KEY
+apikey: YOUR-GLOBAL-API-KEY
 ```
 
-**⚠️ Atenção**: Esta rota usa a `GLOBAL_API_KEY` (administrativa) e o ID da instância no path.
+**Note**: This administrative route uses `GLOBAL_API_KEY` and the instance ID in the path.
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success",
   "data": {
     "id": "abc123",
-    "name": "vendas",
-    "token": "token-seguro",
-    "webhook": "https://seu-servidor.com/webhook",
+    "name": "sales",
+    "token": "secure-token",
+    "webhook": "https://your-server.com/webhook",
     "events": "messages.upsert,connection.update",
     "connected": true,
     "jid": "5511999999999@s.whatsapp.net",
@@ -361,17 +361,17 @@ apikey: SUA-GLOBAL-API-KEY
 }
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
-curl "http://localhost:4000/instance/info/vendas" \
-  -H "apikey: SUA-GLOBAL-API-KEY"
+curl "http://localhost:4000/instance/info/sales" \
+  -H "apikey: YOUR-GLOBAL-API-KEY"
 ```
 
 ---
 
-## Desconectar Instância
+## Disconnect an Instance
 
-Desconecta a instância mas mantém os dados.
+Disconnects the instance but keeps its data.
 
 ### Endpoint
 ```
@@ -380,7 +380,7 @@ POST /instance/disconnect
 
 ### Headers
 ```
-apikey: TOKEN-DA-INSTANCIA
+apikey: INSTANCE-TOKEN
 ```
 
 ### Body
@@ -388,28 +388,28 @@ apikey: TOKEN-DA-INSTANCIA
 {}
 ```
 
-**Nota**: O body pode ser vazio. A instância é identificada pelo header apikey.
+**Note**: The body can be empty. The instance is identified by the `apikey` header.
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success"
 }
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
 curl -X POST http://localhost:4000/instance/disconnect \
   -H "Content-Type: application/json" \
-  -H "apikey: token-da-instancia-vendas" \
+  -H "apikey: sales-instance-token" \
   -d '{}'
 ```
 
 ---
 
-## Reconectar Instância
+## Reconnect an Instance
 
-Reconecta uma instância desconectada.
+Reconnects a disconnected instance.
 
 ### Endpoint
 ```
@@ -418,7 +418,7 @@ POST /instance/reconnect
 
 ### Headers
 ```
-apikey: TOKEN-DA-INSTANCIA
+apikey: INSTANCE-TOKEN
 ```
 
 ### Body
@@ -426,26 +426,26 @@ apikey: TOKEN-DA-INSTANCIA
 {}
 ```
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success"
 }
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
 curl -X POST http://localhost:4000/instance/reconnect \
   -H "Content-Type: application/json" \
-  -H "apikey: token-da-instancia-vendas" \
+  -H "apikey: sales-instance-token" \
   -d '{}'
 ```
 
 ---
 
-## Logout
+## Log Out
 
-Faz logout completo, removendo a sessão WhatsApp.
+Logs out completely and removes the WhatsApp session.
 
 ### Endpoint
 ```
@@ -454,7 +454,7 @@ DELETE /instance/logout
 
 ### Headers
 ```
-apikey: TOKEN-DA-INSTANCIA
+apikey: INSTANCE-TOKEN
 ```
 
 ### Body
@@ -462,28 +462,28 @@ apikey: TOKEN-DA-INSTANCIA
 {}
 ```
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success"
 }
 ```
 
-**⚠️ Atenção**: Após logout, será necessário escanear QR Code novamente.
+**Note**: After logging out, you must scan the QR code again.
 
-### Exemplo cURL
+### cURL Example
 ```bash
 curl -X DELETE http://localhost:4000/instance/logout \
   -H "Content-Type: application/json" \
-  -H "apikey: token-da-instancia-vendas" \
+  -H "apikey: sales-instance-token" \
   -d '{}'
 ```
 
 ---
 
-## Deletar Instância
+## Delete an Instance
 
-Remove completamente a instância e todos os seus dados.
+Completely removes the instance and all its data.
 
 ### Endpoint
 ```
@@ -492,29 +492,29 @@ DELETE /instance/delete/:instanceId
 
 ### Headers
 ```
-apikey: SUA-GLOBAL-API-KEY
+apikey: YOUR-GLOBAL-API-KEY
 ```
 
-**⚠️ Atenção**: Esta rota usa a `GLOBAL_API_KEY` (administrativa). Esta ação é irreversível!
+**Note**: This route uses the administrative `GLOBAL_API_KEY`. This action cannot be undone.
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success"
 }
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
-curl -X DELETE "http://localhost:4000/instance/delete/vendas" \
-  -H "apikey: SUA-GLOBAL-API-KEY"
+curl -X DELETE "http://localhost:4000/instance/delete/sales" \
+  -H "apikey: YOUR-GLOBAL-API-KEY"
 ```
 
 ---
 
-## Configurar Proxy
+## Configure a Proxy
 
-Configura proxy HTTP para a instância.
+Configures an HTTP proxy for the instance.
 
 ### Endpoint
 ```
@@ -524,49 +524,49 @@ POST /instance/proxy/:instanceId
 ### Headers
 ```
 Content-Type: application/json
-apikey: SUA-GLOBAL-API-KEY
+apikey: YOUR-GLOBAL-API-KEY
 ```
 
 ### Body
 ```json
 {
-  "host": "proxy.exemplo.com",
+  "host": "proxy.example.com",
   "port": "8080",
-  "username": "usuario",
-  "password": "senha"
+  "username": "user",
+  "password": "password"
 }
 ```
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success",
   "data": {
-    "host": "proxy.exemplo.com",
+    "host": "proxy.example.com",
     "port": "8080",
     "hasAuth": true
   }
 }
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
-curl -X POST "http://localhost:4000/instance/proxy/vendas" \
+curl -X POST "http://localhost:4000/instance/proxy/sales" \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-GLOBAL-API-KEY" \
+  -H "apikey: YOUR-GLOBAL-API-KEY" \
   -d '{
-    "host": "proxy.exemplo.com",
+    "host": "proxy.example.com",
     "port": "8080",
-    "username": "usuario",
-    "password": "senha"
+    "username": "user",
+    "password": "password"
   }'
 ```
 
 ---
 
-## Remover Proxy
+## Remove a Proxy
 
-Remove configuração de proxy da instância.
+Removes the proxy configuration from an instance.
 
 ### Endpoint
 ```
@@ -575,27 +575,27 @@ DELETE /instance/proxy/:instanceId
 
 ### Headers
 ```
-apikey: SUA-GLOBAL-API-KEY
+apikey: YOUR-GLOBAL-API-KEY
 ```
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success"
 }
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
-curl -X DELETE "http://localhost:4000/instance/proxy/vendas" \
-  -H "apikey: SUA-GLOBAL-API-KEY"
+curl -X DELETE "http://localhost:4000/instance/proxy/sales" \
+  -H "apikey: YOUR-GLOBAL-API-KEY"
 ```
 
 ---
 
-## Forçar Reconexão
+## Force a Reconnection
 
-Força reconexão com número específico (útil para resolver problemas).
+Forces a reconnection with a specific number (useful for troubleshooting).
 
 ### Endpoint
 ```
@@ -605,7 +605,7 @@ POST /instance/forcereconnect/:instanceId
 ### Headers
 ```
 Content-Type: application/json
-apikey: SUA-GLOBAL-API-KEY
+apikey: YOUR-GLOBAL-API-KEY
 ```
 
 ### Body
@@ -615,68 +615,68 @@ apikey: SUA-GLOBAL-API-KEY
 }
 ```
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 {
   "message": "success"
 }
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
-curl -X POST "http://localhost:4000/instance/forcereconnect/vendas" \
+curl -X POST "http://localhost:4000/instance/forcereconnect/sales" \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-GLOBAL-API-KEY" \
+  -H "apikey: YOUR-GLOBAL-API-KEY" \
   -d '{"number": "5511999999999"}'
 ```
 
 ---
 
-## Obter Logs
+## Get Logs
 
-Obtém logs da instância.
+Gets instance logs.
 
 ### Endpoint
 ```
-GET /instance/logs/:instanceId?start_date=DATA&end_date=DATA&level=NIVEL&limit=N
+GET /instance/logs/:instanceId?start_date=DATE&end_date=DATE&level=LEVEL&limit=N
 ```
 
 ### Headers
 ```
-apikey: SUA-GLOBAL-API-KEY
+apikey: YOUR-GLOBAL-API-KEY
 ```
 
 ### Query Parameters
-| Parâmetro | Tipo | Obrigatório | Descrição |
-|-----------|------|-------------|-----------|
-| start_date | string | ❌ Não | Data inicial (YYYY-MM-DD) |
-| end_date | string | ❌ Não | Data final (YYYY-MM-DD) |
-| level | string | ❌ Não | Nível do log (INFO, DEBUG, ERROR) |
-| limit | integer | ❌ Não | Número de registros (padrão: 100) |
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| start_date | string | ❌ No | Start date (YYYY-MM-DD) |
+| end_date | string | ❌ No | End date (YYYY-MM-DD) |
+| level | string | ❌ No | Log level (INFO, DEBUG, ERROR) |
+| limit | integer | ❌ No | Number of records (default: 100) |
 
-### Resposta Sucesso (200)
+### Success Response (200)
 ```json
 [
   {
     "timestamp": "2025-01-15T10:30:00Z",
     "level": "INFO",
     "message": "Instance connected successfully",
-    "instanceId": "vendas"
+    "instanceId": "sales"
   }
 ]
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
-curl "http://localhost:4000/instance/logs/vendas?start_date=2025-01-01&limit=50" \
-  -H "apikey: SUA-GLOBAL-API-KEY"
+curl "http://localhost:4000/instance/logs/sales?start_date=2025-01-01&limit=50" \
+  -H "apikey: YOUR-GLOBAL-API-KEY"
 ```
 
 ---
 
-## Configurações Avançadas
+## Advanced Settings
 
-### Obter Configurações
+### Get Settings
 
 ```
 GET /instance/:instanceId/advanced-settings
@@ -684,14 +684,14 @@ GET /instance/:instanceId/advanced-settings
 
 ### Headers
 ```
-apikey: SUA-GLOBAL-API-KEY
+apikey: YOUR-GLOBAL-API-KEY
 ```
 
-### Resposta (200)
+### Response (200)
 ```json
 {
   "rejectCall": false,
-  "msgCall": "Não estou disponível para chamadas",
+  "msgCall": "I am unavailable for calls",
   "groupsIgnore": true,
   "alwaysOnline": false,
   "readMessages": false,
@@ -700,7 +700,7 @@ apikey: SUA-GLOBAL-API-KEY
 }
 ```
 
-### Atualizar Configurações
+### Update Settings
 
 ```
 PUT /instance/:instanceId/advanced-settings
@@ -709,14 +709,14 @@ PUT /instance/:instanceId/advanced-settings
 ### Headers
 ```
 Content-Type: application/json
-apikey: SUA-GLOBAL-API-KEY
+apikey: YOUR-GLOBAL-API-KEY
 ```
 
 ### Body
 ```json
 {
   "rejectCall": true,
-  "msgCall": "Por favor, envie mensagem",
+  "msgCall": "Please send a message",
   "groupsIgnore": false,
   "alwaysOnline": true,
   "readMessages": true,
@@ -725,11 +725,11 @@ apikey: SUA-GLOBAL-API-KEY
 }
 ```
 
-### Exemplo cURL
+### cURL Example
 ```bash
-curl -X PUT "http://localhost:4000/instance/vendas/advanced-settings" \
+curl -X PUT "http://localhost:4000/instance/sales/advanced-settings" \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-GLOBAL-API-KEY" \
+  -H "apikey: YOUR-GLOBAL-API-KEY" \
   -d '{
     "rejectCall": true,
     "alwaysOnline": true
@@ -738,116 +738,116 @@ curl -X PUT "http://localhost:4000/instance/vendas/advanced-settings" \
 
 ---
 
-## Fluxo Completo de Uso
+## Complete Usage Flow
 
-### 1. Criar Instância (Administrativo)
+### 1. Create an Instance (Administrative)
 ```bash
 curl -X POST http://localhost:4000/instance/create \
   -H "Content-Type: application/json" \
-  -H "apikey: SUA-GLOBAL-API-KEY" \
+  -H "apikey: YOUR-GLOBAL-API-KEY" \
   -d '{
-    "name": "vendas",
-    "token": "token-vendas-123"
+    "name": "sales",
+    "token": "sales-token-123"
   }'
 ```
 
-### 2. Conectar (Usando Token da Instância)
+### 2. Connect (Using the Instance Token)
 ```bash
 curl -X POST http://localhost:4000/instance/connect \
   -H "Content-Type: application/json" \
-  -H "apikey: token-vendas-123" \
+  -H "apikey: sales-token-123" \
   -d '{
-    "webhookUrl": "https://meu-servidor.com/webhook",
+    "webhookUrl": "https://my-server.com/webhook",
     "subscribe": ["messages.upsert"]
   }'
 ```
 
-### 3. Obter QR Code
+### 3. Get the QR Code
 ```bash
 curl "http://localhost:4000/instance/qr" \
-  -H "apikey: token-vendas-123"
+  -H "apikey: sales-token-123"
 ```
 
-### 4. Escanear QR Code com WhatsApp
+### 4. Scan the QR Code with WhatsApp
 
-Abra o WhatsApp → Aparelhos conectados → Conectar um aparelho → Escanear QR Code
+Open WhatsApp > Linked devices > Link a device > Scan the QR code.
 
-### 5. Verificar Status
+### 5. Check the Status
 ```bash
 curl "http://localhost:4000/instance/status" \
-  -H "apikey: token-vendas-123"
+  -H "apikey: sales-token-123"
 ```
 
 ---
 
-## Boas Práticas
+## Best Practices
 
-### 1. Gestão de Tokens
+### 1. Token Management
 
 **GLOBAL_API_KEY**:
-- Use para rotas administrativas (criar, deletar, listar instâncias)
-- Mantenha em segredo (variável de ambiente)
-- Nunca exponha em código frontend
-- Rotacione periodicamente
+- Use it for administrative routes (create, delete, and list instances).
+- Keep it secret in an environment variable.
+- Never expose it in frontend code.
+- Rotate it periodically.
 
-**Token da Instância**:
-- Defina ao criar a instância (`token` no body)
-- Use para operações da instância específica (enviar mensagens, obter status)
-- Um token único por instância
-- Use UUIDs: `uuidgen` ou `python3 -c "import uuid; print(uuid.uuid4())"`
+**Instance token**:
+- Set it when creating the instance (`token` in the body).
+- Use it for operations on that instance (send messages, get status).
+- Use a unique token for each instance.
+- Use UUIDs: `uuidgen` or `python3 -c "import uuid; print(uuid.uuid4())"`
 
-### 2. Nome de Instância
-- Use nomes descritivos e únicos
-- Apenas letras, números e hífen
-- Exemplo: `vendas-empresa`, `suporte-01`
+### 2. Instance Names
+- Use descriptive, unique names.
+- Use only letters, numbers, and hyphens.
+- Examples: `sales-company`, `support-01`
 
 ### 3. Webhooks
-- Configure webhook para receber eventos em tempo real
-- Use HTTPS em produção
-- Valide os eventos recebidos
-- Retorne status 200 rapidamente
+- Configure a webhook to receive events in real time.
+- Use HTTPS in production.
+- Validate incoming events.
+- Return status 200 quickly.
 
-### 4. Gerenciamento
-- Monitore o status das instâncias regularmente
-- Configure reconexão automática se necessário
-- Mantenha logs para debug
-- Use configurações avançadas conforme necessário
-
----
-
-## Erros Comuns
-
-### "not authorized"
-**Causa**: API key incorreta ou ausente
-**Solução**:
-- Rotas administrativas: Use `GLOBAL_API_KEY`
-- Rotas de operação: Use token da instância
-
-### "instance not found"
-**Causa**: Instância não existe ou token incorreto
-**Solução**: Verifique se a instância foi criada e se está usando o token correto
-
-### "name is required"
-**Causa**: Campo obrigatório não enviado
-**Solução**: Inclua todos os campos obrigatórios no body
-
-### QR Code Expira
-**Causa**: QR Code tem validade de ~40 segundos
-**Solução**: Use `/instance/reconnect` para gerar novo QR
-
-### "session already logged in"
-**Causa**: Tentou obter QR Code de instância já conectada
-**Solução**: Instância já está conectada, não precisa de QR Code
+### 4. Management
+- Monitor instance status regularly.
+- Configure automatic reconnection if needed.
+- Keep logs for debugging.
+- Use advanced settings as needed.
 
 ---
 
-## Próximos Passos
+## Common Errors
 
-- [API de Mensagens](./api-messages.md) - Enviar diferentes tipos de mensagens
-- [API de Usuários](./api-user.md) - Gerenciar perfil e contatos
-- [Sistema de Eventos](../recursos-avancados/events-system.md) - Webhooks e eventos
-- [Configuração](../fundamentos/configuration.md) - Variáveis de ambiente
+### `not authorized`
+**Cause**: Incorrect or missing API key.
+**Solution**:
+- Administrative routes: Use `GLOBAL_API_KEY`.
+- Operational routes: Use the instance token.
+
+### `instance not found`
+**Cause**: The instance does not exist or the token is incorrect.
+**Solution**: Confirm the instance was created and that you are using the correct token.
+
+### `name is required`
+**Cause**: A required field was not sent.
+**Solution**: Include all required fields in the body.
+
+### QR Code Expires
+**Cause**: QR codes are valid for about 40 seconds.
+**Solution**: Use `/instance/reconnect` to generate a new QR code.
+
+### `session already logged in`
+**Cause**: You tried to get a QR code for an instance that is already connected.
+**Solution**: The instance is connected and does not need a QR code.
 
 ---
 
-**Dica**: Use o Swagger em `http://localhost:4000/swagger/index.html` para testar os endpoints interativamente!
+## Next Steps
+
+- [Messages API](./api-messages.md) - Send different types of messages
+- [Users API](./api-user.md) - Manage profile and contacts
+- [Events System](../recursos-avancados/events-system.md) - Webhooks and events
+- [Configuration](../fundamentos/configuration.md) - Environment variables
+
+---
+
+**Tip**: Use Swagger at `http://localhost:4000/swagger/index.html` to test endpoints interactively!

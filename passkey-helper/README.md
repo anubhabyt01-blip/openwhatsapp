@@ -1,66 +1,65 @@
 # Evolution Passkey Helper
 
-Extensão de navegador que conclui o pareamento por **chave de acesso (passkey)**
-do WhatsApp Web para o Evolution GO.
+A browser extension that completes **passkey** pairing from WhatsApp Web to Evolution GO.
 
-Desde que o WhatsApp passou a exigir passkey ao vincular um novo dispositivo, o
-QR Code sozinho não basta em algumas contas: é preciso executar uma cerimônia
-WebAuthn (`navigator.credentials.get`), e o navegador só permite isso quando o
-código roda no origin da _relying party_ — `whatsapp.com`. Esta extensão roda
-**somente** em `web.whatsapp.com` e serve apenas como "palco" com o origin
-correto para a biometria/PIN. Ela **não** interage com o login do WhatsApp Web e
-**não** coleta nem envia dados para terceiros.
+Since WhatsApp started requiring a passkey when linking a new device, the QR code
+alone is not enough for some accounts: a WebAuthn ceremony
+(`navigator.credentials.get`) must be performed, and the browser only allows this
+when the code runs on the relying party origin — `whatsapp.com`. This extension
+runs **only** on `web.whatsapp.com` and provides the correct origin context for
+biometric/PIN authentication. It does **not** interact with WhatsApp
+Web login and does **not** collect or send data to third parties.
 
-## Como funciona
+## How it works
 
-1. Você escaneia o QR normalmente no Evolution (manager). Se a conta exigir
-   passkey, o painel de conexão mostra o botão **"Abrir WhatsApp Web"**.
-2. Esse botão abre `https://web.whatsapp.com/#wapk=<payload>`, onde `payload` é
-   um base64url de `{ "t": "<token da instância>", "b": "<url base da API>" }`.
-3. O content script lê esse payload, consulta o status da cerimônia na API,
-   executa a cerimônia WebAuthn no origin `whatsapp.com` e envia a assinatura de
-   volta para o Evolution.
-4. Se o pareamento exigir confirmação manual do código, o painel mostra o código
-   e um botão **"Confirmar código"**. Na maioria dos casos (QR escaneado antes),
-   o Evolution confirma automaticamente e você só precisa voltar ao manager.
+1. Scan the QR code as usual in Evolution (manager). If the account requires a
+   passkey, the connection panel displays the **"Open WhatsApp Web"** button.
+2. The button opens `https://web.whatsapp.com/#wapk=<payload>`, where `payload` is
+   a base64url value of `{ "t": "<instance token>", "b": "<API base URL>" }`.
+3. The content script reads this payload, checks the ceremony status through the
+   API, performs the WebAuthn ceremony on the `whatsapp.com` origin, and sends the
+   signature back to Evolution.
+4. If pairing requires manual code confirmation, the panel displays the code
+   and a **"Confirm code"** button. In most cases (when the QR code was scanned
+   first), Evolution confirms automatically and you only need to return to the manager.
 
-Nenhuma `host_permission` é necessária: as chamadas partem do origin
-`web.whatsapp.com` e o backend do Evolution já libera CORS para essa origem.
+No `host_permission` is required: requests originate from `web.whatsapp.com`,
+and the Evolution backend already allows CORS for this origin.
 
-## Endpoints usados (Evolution GO)
+## Endpoints used (Evolution GO)
 
-- `GET  {base}/passkey-ceremony/{token}` — status/desafio da cerimônia
-- `POST {base}/passkey-ceremony/{token}/response` — envia a assertion WebAuthn
-- `POST {base}/passkey-ceremony/{token}/confirm` — confirma o código (quando aplicável)
+- `GET  {base}/passkey-ceremony/{token}` — ceremony status/challenge
+- `POST {base}/passkey-ceremony/{token}/response` — sends the WebAuthn assertion
+- `POST {base}/passkey-ceremony/{token}/confirm` — confirms the code (when applicable)
 
-Onde `base` é a URL da sua API Evolution e `token` é o token da instância.
+Here, `base` is the URL of your Evolution API and `token` is the instance token.
 
-## Instalar no Google Chrome
+## Install in Google Chrome
 
-1. Baixe/descompacte esta pasta (a que contém `manifest.json`).
-2. Abra `chrome://extensions`.
-3. Ative o **Modo do desenvolvedor** (canto superior direito).
-4. Clique em **Carregar sem compactação**.
-5. Selecione esta pasta.
-6. Volte ao Evolution e clique em **"Abrir WhatsApp Web"**.
+1. Download/unzip this folder (the one containing `manifest.json`).
+2. Open `chrome://extensions`.
+3. Enable **Developer mode** (top-right corner).
+4. Click **Load unpacked**.
+5. Select this folder.
+6. Return to Evolution and click **"Open WhatsApp Web"**.
 
-## Instalar no Microsoft Edge
+## Install in Microsoft Edge
 
-1. Baixe/descompacte esta pasta (a que contém `manifest.json`).
-2. Abra `edge://extensions`.
-3. Ative o **Modo de desenvolvedor** (canto inferior esquerdo).
-4. Clique em **Carregar sem pacote**.
-5. Selecione esta pasta.
-6. Volte ao Evolution e clique em **"Abrir WhatsApp Web"**.
+1. Download/unzip this folder (the one containing `manifest.json`).
+2. Open `edge://extensions`.
+3. Enable **Developer mode** (bottom-left corner).
+4. Click **Load unpacked**.
+5. Select this folder.
+6. Return to Evolution and click **"Open WhatsApp Web"**.
 
-## Dicas
+## Tips
 
-- Use o navegador logado na mesma conta (Google/iCloud) onde a passkey do
-  WhatsApp está salva, ou tenha o celular por perto para o fluxo de biometria.
-- A cerimônia tem validade curta. Se expirar, gere um novo QR no Evolution.
+- Use a browser signed in to the same account (Google/iCloud) where your
+  WhatsApp passkey is saved, or keep your phone nearby for biometric authentication.
+- The ceremony expires quickly. If it expires, generate a new QR code in Evolution.
 
 ## Whitelabel
 
-A extensão é genérica: nada de URL ou token fica embutido no código — tudo vem
-no `payload` da URL. Para personalizar nome/ícone, edite o `manifest.json` e o
-título/descrição do painel em `content.js`.
+The extension is generic: no URL or token is embedded in the code — everything
+comes from the URL `payload`. To customize the name/icon, edit `manifest.json`
+and the panel title/description in `content.js`.

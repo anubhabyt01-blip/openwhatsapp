@@ -1,211 +1,211 @@
-# 🚀 Guia Rápido de Comandos
+# 🚀 Quick Command Guide
 
-Comandos mais usados no dia a dia de desenvolvimento do Evolution GO.
+Most commonly used commands for day-to-day Evolution GO development.
 
-## 📋 Comandos Essenciais
+## 📋 Essential Commands
 
-### Desenvolvimento
+### Development
 
 ```bash
-# Ver todos os comandos disponíveis
+# View all available commands
 make help
 
-# Rodar em modo desenvolvimento
+# Run in development mode
 make dev
 
-# Rodar com hot reload (recarrega automaticamente ao salvar)
+# Run with hot reload (automatically reloads on save)
 make watch
 ```
 
-### Build e Instalação
+### Build and Installation
 
 ```bash
-# Compilar a aplicação
+# Compile the application
 make build
 
-# Compilar para todas as plataformas (Linux, Windows, macOS)
+# Compile for all platforms (Linux, Windows, macOS)
 make build-all
 
-# Instalar no GOPATH
+# Install to GOPATH
 make install
 ```
 
-### Testes
+### Tests
 
 ```bash
-# Rodar todos os testes
+# Run all tests
 make test
 
-# Rodar testes com relatório de cobertura
+# Run tests with a coverage report
 make test-coverage
 
-# Rodar testes com verificação de race conditions
+# Run tests with race condition detection
 make test-race
 
-# Rodar benchmarks
+# Run benchmarks
 make bench
 ```
 
-### Qualidade de Código
+### Code Quality
 
 ```bash
-# Formatar código
+# Format code
 make fmt
 
-# Executar linter
+# Run the linter
 make lint
 
-# Executar go vet
+# Run go vet
 make vet
 
-# Executar todas as verificações (fmt + vet + lint + test)
+# Run all checks (fmt + vet + lint + test)
 make check
 ```
 
 ### Docker
 
 ```bash
-# Build da imagem Docker
+# Build the Docker image
 make docker-build
 
-# Rodar container Docker
+# Run the Docker container
 make docker-run
 
-# Iniciar todos os serviços com docker-compose
+# Start all services with docker-compose
 make docker-compose-up
 
-# Parar todos os serviços
+# Stop all services
 make docker-compose-down
 
-# Ver logs do docker-compose
+# View docker-compose logs
 make docker-compose-logs
 ```
 
-### Banco de Dados
+### Database
 
 ```bash
-# Executar migrations
+# Run migrations
 make migrate-up
 
-# Reverter migrations
+# Roll back migrations
 make migrate-down
 ```
 
-### Documentação
+### Documentation
 
 ```bash
-# Gerar documentação Swagger
+# Generate Swagger documentation
 make swagger
 
-# Abrir documentação local
+# Open local documentation
 make docs
 ```
 
-### Dependências
+### Dependencies
 
 ```bash
-# Instalar dependências
+# Install dependencies
 make deps
 
-# Atualizar dependências
+# Update dependencies
 make deps-update
 
-# Limpar dependências não utilizadas
+# Clean unused dependencies
 make deps-clean
 ```
 
-### Limpeza
+### Cleanup
 
 ```bash
-# Remover arquivos de build
+# Remove build files
 make clean
 
-# Limpeza completa (incluindo cache do Go)
+# Full cleanup (including the Go cache)
 make clean-all
 ```
 
-## 🎯 Workflows Comuns
+## 🎯 Common Workflows
 
-### Setup Inicial
+### Initial Setup
 
 ```bash
-# 1. Clone o repositório
+# 1. Clone the repository
 git clone https://git.evoai.app/Evolution/evolution-go.git
 cd evolution-go
 
-# 2. Setup completo do ambiente
+# 2. Set up the complete environment
 make setup
 
-# 3. Configure o .env
+# 3. Configure .env
 cp .env.example .env
-# Edite o .env com suas configurações
+# Edit .env with your settings
 
-# 4. Rode em modo desenvolvimento
+# 4. Run in development mode
 make dev
 ```
 
-### Desenvolvimento Diário
+### Daily Development
 
 ```bash
-# Rodar com hot reload
+# Run with hot reload
 make watch
 
-# Em outro terminal, rodar testes em watch mode
-# (requer: go install github.com/cespare/reflex@latest)
+# In another terminal, run tests in watch mode
+# (requires: go install github.com/cespare/reflex@latest)
 reflex -r '\.go$' -s -- make test
 ```
 
-### Antes de Fazer Commit
+### Before Committing
 
 ```bash
-# Executar todas as verificações
+# Run all checks
 make check
 
-# Se tudo passar, commit e push
+# If everything passes, commit and push
 git add .
-git commit -m "feat: sua feature"
+git commit -m "feat: your feature"
 git push
 ```
 
-### Preparar para Deploy
+### Preparing for Deployment
 
 ```bash
-# 1. Rodar todos os testes
+# 1. Run all tests
 make test
 
-# 2. Build da imagem Docker
+# 2. Build the Docker image
 make docker-build
 
-# 3. Testar localmente
+# 3. Test locally
 make docker-run
 
-# 4. Se tudo ok, fazer tag e push
-docker tag evolution-go:latest seu-registry/evolution-go:v1.0.0
-docker push seu-registry/evolution-go:v1.0.0
+# 4. If everything looks good, tag and push
+docker tag evolution-go:latest your-registry/evolution-go:v1.0.0
+docker push your-registry/evolution-go:v1.0.0
 ```
 
-### Debug e Profiling
+### Debugging and Profiling
 
 ```bash
-# Ver status da aplicação
+# View application status
 make status
 
-# Ver logs em tempo real
+# View live logs
 make logs
 
-# Profile de CPU (aplicação deve estar rodando)
+# Profile CPU (application must be running)
 make profile-cpu
 
-# Profile de memória (aplicação deve estar rodando)
+# Profile memory (application must be running)
 make profile-mem
 
-# Ver informações de versão
+# View version information
 make version
 ```
 
-## 🔧 Ferramentas Opcionais
+## 🔧 Optional Tools
 
-Instale estas ferramentas para habilitar recursos adicionais:
+Install these tools to enable additional features:
 
 ```bash
 # Hot reload
@@ -217,49 +217,48 @@ go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
 # Swagger generator
 go install github.com/swaggo/swag/cmd/swag@latest
 
-# Watch mode para testes
+# Watch mode for tests
 go install github.com/cespare/reflex@latest
 ```
 
-## 💡 Dicas
+## 💡 Tips
 
-1. **Use `make help`** sempre que esquecer um comando
-2. **Use `make watch`** durante desenvolvimento para hot reload automático
-3. **Use `make check`** antes de fazer commit
-4. **Use `make setup`** em uma nova máquina para configurar tudo de uma vez
-5. **Configure seu IDE** para rodar `make fmt` ao salvar arquivos
+1. **Use `make help`** whenever you forget a command
+2. **Use `make watch`** during development for automatic hot reload
+3. **Use `make check`** before committing
+4. **Use `make setup`** on a new machine to configure everything at once
+5. **Configure your IDE** to run `make fmt` when saving files
 
-## 📚 Documentação Completa
+## 📚 Complete Documentation
 
-Para documentação completa da API e guias detalhados:
+For complete API documentation and detailed guides:
 
-- **[Documentação Oficial](./docs/wiki/README.md)** - Guias, tutoriais e referência
-- **[API Swagger](http://localhost:4000/swagger/index.html)** - Documentação interativa (quando servidor estiver rodando)
+- **[Official Documentation](./docs/wiki/README.md)** - Guides, tutorials, and reference
+- **[Swagger API](http://localhost:4000/swagger/index.html)** - Interactive documentation (when the server is running)
 
-## ❓ Problemas Comuns
+## ❓ Common Issues
 
 ### "make: command not found"
 - **macOS**: `xcode-select --install`
 - **Ubuntu/Debian**: `sudo apt-get install build-essential`
-- **Windows**: Use WSL ou instale Make para Windows
+- **Windows**: Use WSL or install Make for Windows
 
-### "air: command not found" ao usar `make watch`
+### "air: command not found" when using `make watch`
 ```bash
 go install github.com/cosmtrek/air@latest
 ```
 
-### "golangci-lint: command not found" ao usar `make lint`
+### "golangci-lint: command not found" when using `make lint`
 ```bash
 go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
 ```
 
-### Porta 4000 já em uso
+### Port 4000 is already in use
 ```bash
-# Mude a porta no .env
+# Change the port in .env
 SERVER_PORT=8080
 ```
 
 ---
 
-**Dica Final**: Rode `make help` para ver a lista completa e atualizada de comandos!
-
+**Final tip**: Run `make help` to see the complete, up-to-date list of commands!

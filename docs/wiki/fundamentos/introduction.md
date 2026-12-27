@@ -1,242 +1,242 @@
-# Introdução ao Evolution GO
+# Introduction to Evolution GO
 
-## Visão Geral
+## Overview
 
-Evolution GO é um gateway de API WhatsApp construído em Go que fornece uma interface RESTful para integração com o protocolo WhatsApp Web. Funciona como camada de abstração entre aplicações e o WhatsApp, permitindo automação de mensagens, gerenciamento de múltiplas instâncias e integração através de APIs padronizadas.
+Evolution GO is a WhatsApp API gateway built with Go that provides a RESTful interface for integrating with the WhatsApp Web protocol. It acts as an abstraction layer between applications and WhatsApp, enabling message automation, management of multiple instances, and integration through standardized APIs.
 
-O projeto utiliza a biblioteca [whatsmeow](https://github.com/tulir/whatsmeow), uma implementação Go do protocolo WhatsApp Web Multi-Device, e adiciona sobre ela recursos empresariais como APIs REST, sistema de eventos, persistência de dados e gerenciamento multi-instância.
+The project uses the [whatsmeow](https://github.com/tulir/whatsmeow) library, a Go implementation of the WhatsApp Web Multi-Device protocol, and adds business-oriented features such as REST APIs, an event system, data persistence, and multi-instance management.
 
-## O que o Evolution GO oferece
+## What Evolution GO Offers
 
-### Comunicação via API REST
+### REST API Communication
 
-Envie e receba mensagens do WhatsApp através de requisições HTTP padrão:
-- Mensagens de texto com formatação
-- Mídia (imagens, vídeos, áudios, documentos)
-- Localização, contatos e stickers
-- Mensagens interativas (botões, listas, enquetes)
-- Grupos e comunidades
+Send and receive WhatsApp messages through standard HTTP requests:
+- Formatted text messages
+- Media (images, videos, audio, and documents)
+- Locations, contacts, and stickers
+- Interactive messages (buttons, lists, and polls)
+- Groups and communities
 
-### Gerenciamento Multi-Instância
+### Multi-Instance Management
 
-- Conecte múltiplas contas WhatsApp simultaneamente
-- Cada instância opera de forma independente
-- Gerenciamento de ciclo de vida completo
-- Configuração de proxy por instância
-- Logs isolados por instância
+- Connect multiple WhatsApp accounts at the same time
+- Each instance operates independently
+- Full lifecycle management
+- Per-instance proxy configuration
+- Isolated logs for each instance
 
-### Sistema de Eventos
+### Event System
 
-Receba notificações em tempo real através de:
-- **Webhooks** - Callbacks HTTP para serviços externos
-- **RabbitMQ** - Filas de mensagens para processamento assíncrono
-- **NATS** - Mensageria leve para eventos distribuídos
-- **WebSocket** - Conexões em tempo real
+Receive real-time notifications through:
+- **Webhooks** - HTTP callbacks to external services
+- **RabbitMQ** - Message queues for asynchronous processing
+- **NATS** - Lightweight messaging for distributed events
+- **WebSocket** - Real-time connections
 
-### Armazenamento Empresarial
+### Enterprise Storage
 
-- **Dual Database** - Separação entre dados de autenticação e usuários
-- **PostgreSQL** - Banco principal para produção
-- **SQLite** - Alternativa para desenvolvimento
-- **MinIO/S3** - Armazenamento de mídia escalável
-- Pool de conexões otimizado
+- **Dual database** - Separate authentication and user data
+- **PostgreSQL** - Primary database for production
+- **SQLite** - Alternative for development
+- **MinIO/S3** - Scalable media storage
+- Optimized connection pooling
 
-## Arquitetura
+## Architecture
 
-O Evolution GO segue arquitetura em camadas:
+Evolution GO follows a layered architecture:
 
 ```
 ┌─────────────────────────────────────────┐
-│         Camada Handler (HTTP)           │
-│    Validação e Roteamento de Requests  │
+│         Handler Layer (HTTP)            │
+│    Request validation and routing       │
 ├─────────────────────────────────────────┤
-│         Camada Service                  │
-│       Lógica de Negócio e Regras       │
+│         Service Layer                   │
+│       Business logic and rules          │
 ├─────────────────────────────────────────┤
-│       Camada Repository                 │
-│    Persistência e Acesso a Dados       │
+│       Repository Layer                  │
+│    Persistence and data access          │
 └─────────────────────────────────────────┘
 ```
 
-### Componentes Principais
+### Main Components
 
-- **Instance Manager** - Gerencia ciclo de vida das sessões WhatsApp
-- **Whatsmeow Service** - Wrapper sobre a biblioteca whatsmeow
-- **Message Service** - Processamento e entrega de mensagens
-- **Event System** - Propagação multi-canal de eventos
-- **Storage Service** - Gerenciamento de mídia
-- **User Service** - Perfis, contatos e configurações
-- **Group Service** - Administração de grupos
-- **Community Service** - Gerenciamento de comunidades
+- **Instance Manager** - Manages the lifecycle of WhatsApp sessions
+- **Whatsmeow Service** - Wrapper around the whatsmeow library
+- **Message Service** - Processes and delivers messages
+- **Event System** - Distributes events across multiple channels
+- **Storage Service** - Manages media
+- **User Service** - Profiles, contacts, and settings
+- **Group Service** - Group administration
+- **Community Service** - Community management
 
-### Biblioteca Whatsmeow
+### Whatsmeow Library
 
-A [whatsmeow](https://github.com/tulir/whatsmeow) implementa o protocolo WhatsApp Web Multi-Device:
-- Comunicação direta com servidores WhatsApp
-- Criptografia end-to-end
-- Suporte a multi-dispositivos
-- Sincronização de mensagens
-- Gerenciamento de sessões
+[whatsmeow](https://github.com/tulir/whatsmeow) implements the WhatsApp Web Multi-Device protocol:
+- Direct communication with WhatsApp servers
+- End-to-end encryption
+- Multi-device support
+- Message synchronization
+- Session management
 
-O Evolution GO utiliza a whatsmeow como base e adiciona camada empresarial com APIs REST, gerenciamento de múltiplas instâncias, sistema de eventos e persistência.
+Evolution GO uses whatsmeow as its foundation and adds a business-oriented layer with REST APIs, multi-instance management, an event system, and persistence.
 
-## Casos de Uso
+## Use Cases
 
-**Automação de Atendimento**
-- Chatbots com respostas automáticas
-- Integração com sistemas de tickets
-- Roteamento inteligente de conversas
+**Customer Support Automation**
+- Chatbots with automatic replies
+- Integration with ticketing systems
+- Intelligent conversation routing
 
-**Notificações Transacionais**
-- Confirmações de pedidos
-- Alertas de pagamento
-- Atualizações de status
-- Lembretes automáticos
+**Transactional Notifications**
+- Order confirmations
+- Payment alerts
+- Status updates
+- Automatic reminders
 
-**Marketing e Campanhas**
-- Envio de mensagens em massa
-- Segmentação de públicos
-- Tracking de engajamento
+**Marketing and Campaigns**
+- Bulk messaging
+- Audience segmentation
+- Engagement tracking
 
-**Integração com CRM**
-- Canal WhatsApp no CRM
-- Histórico unificado
-- Automação de fluxos
+**CRM Integration**
+- WhatsApp channel in a CRM
+- Unified history
+- Workflow automation
 
-**Comunicação Corporativa**
-- Notificações internas
-- Alertas de sistemas
-- Integração com ERPs
+**Corporate Communication**
+- Internal notifications
+- System alerts
+- ERP integration
 
-## Stack Tecnológico
+## Technology Stack
 
-- **Linguagem**: Go 1.24+
-- **Framework Web**: Gin
-- **Protocolo WhatsApp**: whatsmeow
+- **Language**: Go 1.24+
+- **Web framework**: Gin
+- **WhatsApp protocol**: whatsmeow
 - **ORM**: GORM
-- **Banco de Dados**: PostgreSQL / SQLite
-- **Filas**: RabbitMQ (AMQP), NATS
+- **Database**: PostgreSQL / SQLite
+- **Queues**: RabbitMQ (AMQP), NATS
 - **Storage**: MinIO (S3-compatible)
-- **Documentação**: Swagger/OpenAPI
+- **Documentation**: Swagger/OpenAPI
 - **Containers**: Docker multi-stage builds
 
-## Endpoints Disponíveis
+## Available Endpoints
 
-### Instâncias
-- Criar, conectar e gerenciar instâncias
-- QR Code para autenticação
-- Status e informações de conexão
-- Configuração de proxy
+### Instances
+- Create, connect, and manage instances
+- QR code authentication
+- Connection status and information
+- Proxy configuration
 
-### Mensagens
-- Envio de texto, mídia, localização
-- Botões, listas e enquetes
-- Reações e respostas
-- Histórico de conversas
+### Messages
+- Send text, media, and locations
+- Buttons, lists, and polls
+- Reactions and replies
+- Conversation history
 
-### Usuários
-- Gerenciamento de perfil
-- Contatos e privacidade
-- Bloqueios e configurações
+### Users
+- Profile management
+- Contacts and privacy
+- Blocking and settings
 
-### Grupos
-- Criação e administração
-- Gerenciamento de participantes
-- Configurações e permissões
+### Groups
+- Creation and administration
+- Participant management
+- Settings and permissions
 
 ### Chats
-- Pin, mute, archive
-- Marcação de leitura
-- Busca e filtros
+- Pin, mute, and archive
+- Mark as read
+- Search and filters
 
-### Outros
-- Labels (etiquetas)
-- Chamadas
-- Comunidades
-- Newsletters/Canais
+### Other
+- Labels
+- Calls
+- Communities
+- Newsletters/channels
 
-## Segurança e Privacidade
+## Security and Privacy
 
-- Criptografia end-to-end mantida (protocolo WhatsApp)
-- Autenticação via API Key
-- Suporte a HTTPS
-- Logs de auditoria
+- End-to-end encryption is maintained by the WhatsApp protocol
+- API key authentication
+- HTTPS support
+- Audit logs
 - Secrets management
-- Isolamento de instâncias
+- Instance isolation
 
-## Telemetria
+## Telemetry
 
-O sistema coleta métricas anônimas para melhorias:
-- Rotas mais utilizadas
-- Versão da API em uso
-- Estatísticas de performance
+The system collects anonymous metrics to guide improvements:
+- Most-used routes
+- API version in use
+- Performance statistics
 
-**Não são coletados**: mensagens, números de telefone, nomes ou dados pessoais.
+**Not collected**: messages, phone numbers, names, or personal data.
 
-## Primeiros Passos
+## Getting Started
 
-### Requisitos
+### Requirements
 
-- Go 1.24+ (instalação local) ou Docker 20.10+
-- PostgreSQL 12+ ou SQLite
-- Chave de API para autenticação
+- Go 1.24+ (local installation) or Docker 20.10+
+- PostgreSQL 12+ or SQLite
+- API key for authentication
 
-### Instalação Rápida
+### Quick Installation
 
 ```bash
-# Clonar repositório
+# Clone the repository
 git clone https://git.evoai.app/Evolution/evolution-go.git
 cd evolution-go
 
-# Configurar ambiente
+# Configure the environment
 cp .env.example .env
 
-# Executar com Docker
+# Run with Docker
 docker-compose up -d
 
-# Ou executar localmente
+# Or run locally
 make dev
 ```
 
-O servidor estará disponível em `http://localhost:4000` com documentação Swagger em `/swagger/index.html`.
+The server will be available at `http://localhost:4000`, with Swagger documentation at `/swagger/index.html`.
 
-## Diferencial
+## How It Differs
 
-| Aspecto | Evolution GO | WhatsApp Business API |
+| Aspect | Evolution GO | WhatsApp Business API |
 |---------|--------------|----------------------|
-| Licença | Apache 2.0 | Proprietária |
-| Custo | Gratuito | Pago por mensagem |
-| Aprovação | Não requer | Requer aprovação Meta |
-| Setup | Minutos | Semanas/meses |
-| Multi-instância | Ilimitado | Limitado por contrato |
-| Flexibilidade | Total | Limitada por políticas |
-| Recursos | Completo | Subconjunto aprovado |
+| License | Apache 2.0 | Proprietary |
+| Cost | Free | Pay per message |
+| Approval | Not required | Meta approval required |
+| Setup | Minutes | Weeks/months |
+| Multi-instance | Unlimited | Contract-limited |
+| Flexibility | Full | Limited by policies |
+| Features | Complete | Approved subset |
 
-## Documentação
+## Documentation
 
-- **[Instalação](./installation.md)** - Guia completo de instalação
-- **[Configuração](./configuration.md)** - Variáveis de ambiente
-- **[Início Rápido](./quickstart.md)** - Primeiro uso prático
-- **[API Overview](../guias-api/api-overview.md)** - Estrutura da API
-- **[Arquitetura](../conceitos-core/architecture.md)** - Design do sistema
+- **[Installation](./installation.md)** - Complete installation guide
+- **[Configuration](./configuration.md)** - Environment variables
+- **[Quickstart](./quickstart.md)** - First hands-on use
+- **[API Overview](../guias-api/api-overview.md)** - API structure
+- **[Architecture](../conceitos-core/architecture.md)** - System design
 
-## Suporte
+## Support
 
-- **Grupo WhatsApp**: [evolution-api.com/whatsapp](https://evolution-api.com/whatsapp)
+- **WhatsApp group**: [evolution-api.com/whatsapp](https://evolution-api.com/whatsapp)
 - **Discord**: [evolution-api.com/discord](https://evolution-api.com/discord)
 - **GitHub Issues**: [github.com/evolution-foundation/evolution-go](https://github.com/evolution-foundation/evolution-go/issues)
-- **Documentação**: [doc.evolution-api.com](https://doc.evolution-api.com)
+- **Documentation**: [doc.evolution-api.com](https://doc.evolution-api.com)
 
-## Licença
+## License
 
-Apache License 2.0 com condições adicionais:
+Apache License 2.0 with additional conditions:
 
-1. Logo e informações de copyright não podem ser removidas das interfaces
-2. Uso do Evolution GO deve ser notificado/creditado no sistema que o utiliza
+1. The logo and copyright information may not be removed from interfaces
+2. Use of Evolution GO must be disclosed/credited in the system that uses it
 
-Detalhes completos: [apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0)
+Full details: [apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0)
 
 ---
 
-**Versão**: 1.0.0
-**Mantido por**: Equipe Evolution API
+**Version**: 1.0.0
+**Maintained by**: Evolution API Team
